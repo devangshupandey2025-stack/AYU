@@ -1,0 +1,14 @@
+# Local reference documents — do not commit or push.
+/CARDIOSENTINEL_ROADMAP.md
+/docs/audit/FRONTEND_AUDIT.md
+
+# Installed dependencies, build output, and local machine files.
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Local environment values; keep only documented example configuration.
+.env
+.env.*
+!.env.example

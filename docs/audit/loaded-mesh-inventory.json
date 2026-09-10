@@ -1,0 +1,464 @@
+[
+  {
+    "name": "VH_M_mitral_valve",
+    "parent": "VH_M_heart_valve",
+    "vertices": 3234,
+    "triangles": 6468,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.00437428663,
+      0.456529,
+      -0.00353920925
+    ],
+    "worldMax": [
+      0.040971268,
+      0.497614324,
+      0.0269172415
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_tricuspid_valve",
+    "parent": "VH_M_heart_valve",
+    "vertices": 6245,
+    "triangles": 12490,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      -0.0243575852,
+      0.4368461,
+      0.0268870462
+    ],
+    "worldMax": [
+      0.0133703193,
+      0.483038574,
+      0.06448795
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_aortic_valve",
+    "parent": "VH_M_heart_valve",
+    "vertices": 1372,
+    "triangles": 2680,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      -0.005520916,
+      0.486516178,
+      0.0179098155
+    ],
+    "worldMax": [
+      0.0191530641,
+      0.511926651,
+      0.03936688
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_pulmonary_valve",
+    "parent": "VH_M_heart_valve",
+    "vertices": 6644,
+    "triangles": 13288,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.00436516153,
+      0.496385247,
+      0.03076936
+    ],
+    "worldMax": [
+      0.0300822947,
+      0.52060616,
+      0.0537916347
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_papillary_muscle_of_heart_anterior",
+    "parent": "VH_M_papillary_muscle_of_heart",
+    "vertices": 341,
+    "triangles": 638,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.00733006652,
+      0.4457935,
+      0.0689485744
+    ],
+    "worldMax": [
+      0.0305818059,
+      0.4602303,
+      0.0853312
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+    "parent": "VH_M_papillary_muscle_of_heart",
+    "vertices": 261,
+    "triangles": 518,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.03084978,
+      0.4550368,
+      0.02344627
+    ],
+    "worldMax": [
+      0.0600966066,
+      0.4836225,
+      0.0604038052
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_papillary_muscle_of_heart_medial",
+    "parent": "VH_M_papillary_muscle_of_heart",
+    "vertices": 90,
+    "triangles": 152,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.0212490726,
+      0.440913379,
+      0.0503119752
+    ],
+    "worldMax": [
+      0.02756081,
+      0.447040677,
+      0.0588073544
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_papillary_muscle_of_heart_posterior",
+    "parent": "VH_M_papillary_muscle_of_heart",
+    "vertices": 77,
+    "triangles": 131,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.008377033,
+      0.431416184,
+      0.0553210527
+    ],
+    "worldMax": [
+      0.01677544,
+      0.436867118,
+      0.0621636
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+    "parent": "VH_M_papillary_muscle_of_heart",
+    "vertices": 290,
+    "triangles": 576,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.0318378471,
+      0.451972723,
+      0.0250845
+    ],
+    "worldMax": [
+      0.0590670966,
+      0.464549541,
+      0.0587493964
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_left_cardiac_atrium",
+    "parent": "VH_M_cardiac_chamber",
+    "vertices": 16967,
+    "triangles": 33946,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      -0.03211241,
+      0.4565565,
+      -0.0150267193
+    ],
+    "worldMax": [
+      0.0408494659,
+      0.5287121,
+      0.0319449268
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_right_cardiac_atrium",
+    "parent": "VH_M_cardiac_chamber",
+    "vertices": 24068,
+    "triangles": 48186,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      -0.04344825,
+      0.433007568,
+      0.00297307852
+    ],
+    "worldMax": [
+      0.008695033,
+      0.5288064,
+      0.0657831654
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_heart_right_ventricle",
+    "parent": "VH_M_cardiac_chamber",
+    "vertices": 13761,
+    "triangles": 27622,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      -0.0238987412,
+      0.423371166,
+      0.0248448085
+    ],
+    "worldMax": [
+      0.059220206,
+      0.5210455,
+      0.09018852
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_interventricular_septum",
+    "parent": "VH_M_cardiac_chamber",
+    "vertices": 4039,
+    "triangles": 8074,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.006640857,
+      0.4270136,
+      0.0167534444
+    ],
+    "worldMax": [
+      0.0585137829,
+      0.499496251,
+      0.08351639
+    ],
+    "morphTargets": []
+  },
+  {
+    "name": "VH_M_heart_left_ventricle",
+    "parent": "VH_M_cardiac_chamber",
+    "vertices": 4677,
+    "triangles": 9350,
+    "position": [
+      0,
+      0,
+      0
+    ],
+    "quaternion": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      1,
+      1,
+      1
+    ],
+    "worldMin": [
+      0.00453871535,
+      0.4258946,
+      -0.004836521
+    ],
+    "worldMax": [
+      0.0809029341,
+      0.5027066,
+      0.08776849
+    ],
+    "morphTargets": []
+  }
+]

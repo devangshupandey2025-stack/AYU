@@ -1,0 +1,223 @@
+/**
+ * style.css
+ * 
+ * Clean, minimal foundation for the 3D Anatomical Heart Webpage.
+ * Centerpiece: 3D Anatomical Human Heart.
+ */
+
+:root {
+  /* Color Palette - Modern Clean Neutrals */
+  --color-bg: #000000;
+  --color-surface: #0a0a0a;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-border: #1e293b;
+
+  /* Typography */
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --line-height-base: 1.5;
+
+  /* Spacing Tokens */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* Layout */
+  --max-content-width: 1200px;
+}
+
+/* Modern CSS Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+  line-height: var(--line-height-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* 3D WebGL Canvas Container */
+#webgl-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  touch-action: none;
+  overflow: hidden;
+  outline: none;
+  background-color: var(--color-bg);
+}
+
+#webgl-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+
+#webgl-container canvas:active {
+  cursor: grabbing;
+}
+
+/* Blank App Foundation Container (Overlayed for future components) */
+.app-container {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.hero {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 2rem;
+  pointer-events: none;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.eyebrow {
+  color: #5eead4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1, h2 { letter-spacing: -0.045em; }
+
+h1 {
+  margin-top: 0.65rem;
+  font-size: clamp(3rem, 7vw, 6.25rem);
+  line-height: 0.92;
+}
+
+.hero-copy { margin-top: 1.25rem; max-width: 26rem; color: var(--color-text-secondary); font-size: 1.06rem; }
+
+.scene-controls { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.75rem; pointer-events: auto; }
+button {
+  appearance: none; border: 1px solid rgba(203, 213, 225, 0.28); border-radius: 999px;
+  padding: 0.62rem 0.9rem; color: #e2e8f0; background: rgba(8, 15, 30, 0.72);
+  font: inherit; font-size: 0.84rem; cursor: pointer; transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+button:hover, button:focus-visible { background: rgba(45, 212, 191, 0.16); border-color: #5eead4; outline: none; transform: translateY(-1px); }
+.chamber-tooltip { min-height: 1.5rem; margin-top: .65rem; color: #ccfbf1; font-weight: 650; text-align: center; }
+
+.information { display: grid; gap: 18vh; padding: 14vh 0 20vh; pointer-events: none; }
+.info-card {
+  width: min(39rem, 100%); padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid rgba(148, 163, 184, 0.20);
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 1.5rem; background: rgba(2, 6, 23, 0.68); box-shadow: 0 1.5rem 5rem rgba(0,0,0,.35);
+  backdrop-filter: blur(14px); pointer-events: auto;
+}
+.info-card:focus { outline: 1px solid rgba(94, 234, 212, 0.6); outline-offset: 4px; }
+.info-card:nth-child(even) { margin-left: auto; margin-right: auto; }
+.info-card h2 { margin-top: .55rem; font-size: clamp(2.1rem, 5vw, 4.25rem); line-height: .95; }
+.info-card > p:not(.eyebrow) { max-width: 35rem; margin-top: 1.25rem; color: #cbd5e1; font-size: 1.05rem; }
+.view-in-3d { margin-top: 1.5rem; }
+
+/* Loading Overlay */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.25rem;
+  background-color: var(--color-bg);
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.loading-overlay.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: none !important;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  animation: spin 0.85s linear infinite;
+}
+
+.loading-text {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Tablet & Mobile Layout Adjustments */
+@media (max-width: 1024px) {
+  .app-container {
+    padding: var(--spacing-lg);
+  }
+}
+
+@media (max-width: 640px) {
+  .app-container {
+    padding: var(--spacing-md);
+  }
+  .hero { justify-content: flex-end; padding-bottom: 12vh; }
+  .information { gap: 10vh; padding-top: 8vh; }
+  .info-card:nth-child(even) { margin-left: auto; margin-right: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+    border-top-color: rgba(255, 255, 255, 0.6);
+  }
+  .loading-overlay {
+    transition: opacity 0.2s ease;
+  }
+}

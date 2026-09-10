@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { margin: 0; background: #000; overflow: hidden; }
+    #canvas { width: 100vw; height: 100vh; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="container"></div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const highlight = params.get('mesh'); // e.g. "aortic_valve" or "all"
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.set(0.0, 0.1, 4.3);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x222222, 1.0);
+    scene.add(hemi);
+    const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+    dir.position.set(3, 4, 3);
+    scene.add(dir);
+
+    const colors = [
+      0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff,
+      0xff8800, 0x88ff00, 0x0088ff, 0xff0088, 0x8800ff, 0x00ff88,
+      0xffffff, 0x888888
+    ];
+
+    const loader = new GLTFLoader();
+    loader.load('VH_M_Heart.glb', (gltf) => {
+      const root = gltf.scene;
+      
+      const box = new THREE.Box3().setFromObject(root);
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      box.getCenter(center);
+      box.getSize(size);
+      const scale = 2.65 / Math.max(size.x, size.y, size.z);
+
+      root.position.x = -center.x * scale;
+      root.position.y = -center.y * scale;
+      root.position.z = -center.z * scale;
+      root.scale.setScalar(scale);
+
+      const group = new THREE.Group();
+      group.add(root);
+      group.rotation.set(0.06, -0.15, 0.24);
+      scene.add(group);
+
+      let colorIdx = 0;
+      root.traverse((c) => {
+        if (c.isMesh) {
+          if (highlight && highlight !== 'all') {
+            if (c.name.toLowerCase().includes(highlight.toLowerCase())) {
+              c.material = new THREE.MeshStandardMaterial({
+                color: 0x00ff00,
+                roughness: 0.2,
+                wireframe: params.get('wireframe') === 'true'
+              });
+              c.visible = true;
+            } else {
+              c.material = new THREE.MeshStandardMaterial({
+                color: 0x333333,
+                transparent: true,
+                opacity: 0.15,
+                depthWrite: false
+              });
+              c.visible = true;
+            }
+          } else {
+            c.material = new THREE.MeshStandardMaterial({
+              color: colors[colorIdx % colors.length],
+              roughness: 0.2,
+              wireframe: params.get('wireframe') === 'true'
+            });
+            colorIdx++;
+          }
+        }
+      });
+
+      renderer.render(scene, camera);
+      window.__ready = true;
+    });
+  </script>
+</body>
+</html>
