@@ -112,6 +112,16 @@ export const DEFAULT_STORY_TIMING: StoryTimingConfig = {
   cardTargetDepthOffset: 0.0,
 };
 
+export interface DirectFocusVisualConfig {
+  isolationStart: number;
+  isolationEnd: number;
+}
+
+export const DIRECT_FOCUS_VISUAL_CONFIG: DirectFocusVisualConfig = {
+  isolationStart: 0.08,
+  isolationEnd: 0.40,
+};
+
 export const CHAMBER_MOTION_CONFIG: Record<ChamberId, ChamberMotionConfig> = {
   'right-atrium': {
     detachOffset: new THREE.Vector3(0.12, 0.22, 0.16),

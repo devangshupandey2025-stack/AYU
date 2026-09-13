@@ -19,7 +19,12 @@ interface HeartChamberProps {
     id: ChamberId;
     meshName: string;
     solidMesh: THREE.Mesh;
+    chamberFadeUniform: { value: number };
+    rimMesh: THREE.Mesh;
     rimMaterial: THREE.ShaderMaterial;
+    linesMaterialRef: React.MutableRefObject<THREE.LineBasicMaterial | null>;
+    nodesMaterialRef: React.MutableRefObject<THREE.PointsMaterial | null>;
+    overlayGroupRef: React.MutableRefObject<THREE.Group | null>;
     scrollGroup: THREE.Group;
     hoverGroup: THREE.Group;
     baseGroup: THREE.Group;
@@ -80,6 +85,24 @@ export function HeartChamber({
   const scaleGroupRef = useRef<THREE.Group>(null);
   const offsetGroupRef = useRef<THREE.Group>(null);
 
+  // Overlay materials & group refs for direct-focus isolation fade
+  const linesMaterialRef = useRef<THREE.LineBasicMaterial | null>(null);
+  const nodesMaterialRef = useRef<THREE.PointsMaterial | null>(null);
+  const overlayGroupRef = useRef<THREE.Group | null>(null);
+
+  const handleRegisterOverlayMaterials = (materials: {
+    linesMaterial: THREE.LineBasicMaterial;
+    nodesMaterial: THREE.PointsMaterial;
+    group: THREE.Group;
+  }) => {
+    linesMaterialRef.current = materials.linesMaterial;
+    nodesMaterialRef.current = materials.nodesMaterial;
+    overlayGroupRef.current = materials.group;
+  };
+
+  // Chamber dissolve uniform for direct-focus isolation
+  const chamberFadeUniform = useRef<{ value: number }>({ value: 0.0 });
+
   // 1. Capture dynamic base transforms and local geometry center
   const { basePosition, baseQuaternion, baseScale, localGeometryCenter, negLocalGeometryCenter } =
     useMemo(() => {
@@ -100,7 +123,7 @@ export function HeartChamber({
 
   // 2. Outer Chamber Surface Material (opaque glossy PBR surface, cloned per chamber)
   const chamberMaterial = useMemo(() => {
-    return new THREE.MeshPhysicalMaterial({
+    const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0x7a1724),
       roughness: 0.34,
       metalness: 0.06,
@@ -116,6 +139,23 @@ export function HeartChamber({
       emissive: new THREE.Color(0x000000),
       emissiveIntensity: 0.0,
     });
+
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.chamberFade = chamberFadeUniform.current;
+      shader.fragmentShader = `
+        uniform float chamberFade;
+        ${shader.fragmentShader}
+      `;
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        #include <dithering_fragment>
+        gl_FragColor.rgb *= (1.0 - clamp(chamberFade, 0.0, 1.0));
+        `
+      );
+    };
+
+    return mat;
   }, []);
 
   // 3. Smooth Rim Glow Material (Razor-thin silhouette edge contour)
@@ -172,7 +212,12 @@ export function HeartChamber({
         id: metadata.id,
         meshName: metadata.meshName,
         solidMesh: chamberMesh,
+        chamberFadeUniform: chamberFadeUniform.current,
+        rimMesh,
         rimMaterial,
+        linesMaterialRef,
+        nodesMaterialRef,
+        overlayGroupRef,
         scrollGroup: scrollGroupRef.current,
         hoverGroup: hoverGroupRef.current,
         baseGroup: baseGroupRef.current,
@@ -189,6 +234,7 @@ export function HeartChamber({
   }, [
     metadata,
     chamberMesh,
+    rimMesh,
     rimMaterial,
     basePosition,
     baseQuaternion,
@@ -207,6 +253,7 @@ export function HeartChamber({
           mode="chamber"
           chamberId={metadata.id}
           particleTexture={particleTexture}
+          onRegisterMaterials={handleRegisterOverlayMaterials}
         />
       )}
 

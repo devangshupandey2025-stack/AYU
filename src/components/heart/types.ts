@@ -74,24 +74,24 @@ export interface ChamberAccentStyle {
 
 export const CHAMBER_ACCENT_COLORS: Record<ChamberId, ChamberAccentStyle> = {
   'right-atrium': {
-    color: '#38bdf8', // Cyan / Blue
-    glowColor: 'rgba(56, 189, 248, 0.35)',
-    rgb: [56, 189, 248],
+    color: '#5F6F82', // Muted steel blue / slate
+    glowColor: 'rgba(20, 28, 38, 0.25)',
+    rgb: [95, 111, 130],
   },
   'right-ventricle': {
-    color: '#c084fc', // Violet
-    glowColor: 'rgba(192, 132, 252, 0.35)',
-    rgb: [192, 132, 252],
+    color: '#5F6F82',
+    glowColor: 'rgba(20, 28, 38, 0.25)',
+    rgb: [95, 111, 130],
   },
   'left-atrium': {
-    color: '#fb7185', // Pink / Coral Rose
-    glowColor: 'rgba(251, 113, 133, 0.35)',
-    rgb: [251, 113, 133],
+    color: '#5F6F82',
+    glowColor: 'rgba(20, 28, 38, 0.25)',
+    rgb: [95, 111, 130],
   },
   'left-ventricle': {
-    color: '#fbbf24', // Amber / Warm Orange
-    glowColor: 'rgba(251, 191, 36, 0.35)',
-    rgb: [251, 191, 36],
+    color: '#5F6F82',
+    glowColor: 'rgba(20, 28, 38, 0.25)',
+    rgb: [95, 111, 130],
   },
 };
 

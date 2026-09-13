@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { GeneratedNetworkData } from './HeartNetworkGenerator';
 import type { ChamberId } from './types';
@@ -8,6 +8,11 @@ interface HeartVisualOverlaysProps {
   mode?: 'global' | 'chamber';
   chamberId?: ChamberId; // If mode is 'chamber', render for specific chamber
   particleTexture: THREE.Texture;
+  onRegisterMaterials?: (materials: {
+    linesMaterial: THREE.LineBasicMaterial;
+    nodesMaterial: THREE.PointsMaterial;
+    group: THREE.Group;
+  }) => void;
 }
 
 export function HeartVisualOverlays({
@@ -15,6 +20,7 @@ export function HeartVisualOverlays({
   mode = 'chamber',
   chamberId,
   particleTexture,
+  onRegisterMaterials,
 }: HeartVisualOverlaysProps) {
   // Shared materials for wireframe lines and glowing nodes
   const linesMaterial = useMemo(
@@ -91,11 +97,23 @@ export function HeartVisualOverlays({
     };
   }, [linesGeometry, nodesGeometry]);
 
+  const groupRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    if (onRegisterMaterials && groupRef.current) {
+      onRegisterMaterials({
+        linesMaterial,
+        nodesMaterial,
+        group: groupRef.current,
+      });
+    }
+  }, [linesMaterial, nodesMaterial, onRegisterMaterials]);
+
   const hasLines = linesGeometry.attributes.position && linesGeometry.attributes.position.count > 0;
   const hasNodes = nodesGeometry.attributes.position && nodesGeometry.attributes.position.count > 0;
 
   return (
-    <group name={chamberId ? `Overlays_${chamberId}` : 'Global_HeartOverlays'}>
+    <group ref={groupRef} name={chamberId ? `Overlays_${chamberId}` : 'Global_HeartOverlays'}>
       {hasLines && (
         <lineSegments
           geometry={linesGeometry}

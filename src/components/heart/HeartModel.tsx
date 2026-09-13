@@ -19,6 +19,7 @@ import { HeartVisualOverlays } from './HeartVisualOverlays';
 import {
   CHAMBER_MOTION_CONFIG,
   DEFAULT_STORY_TIMING,
+  DIRECT_FOCUS_VISUAL_CONFIG,
   HERO_TOP_EPSILON,
   isAtHeroTop,
 } from './heartScrollConfig';
@@ -42,7 +43,12 @@ const BLACK_INTERNAL_COLOR = new THREE.Color(0x000000);
 interface RegisteredChamber {
   id: ChamberId;
   solidMesh: THREE.Mesh;
+  chamberFadeUniform?: { value: number };
+  rimMesh?: THREE.Mesh;
   rimMaterial?: THREE.ShaderMaterial;
+  linesMaterialRef?: React.MutableRefObject<THREE.LineBasicMaterial | null>;
+  nodesMaterialRef?: React.MutableRefObject<THREE.PointsMaterial | null>;
+  overlayGroupRef?: React.MutableRefObject<THREE.Group | null>;
   scrollGroup: THREE.Group;
   hoverGroup: THREE.Group;
   baseGroup: THREE.Group;
@@ -194,7 +200,12 @@ export function HeartModel({
     id: ChamberId;
     meshName: string;
     solidMesh: THREE.Mesh;
+    chamberFadeUniform: { value: number };
+    rimMesh: THREE.Mesh;
     rimMaterial: THREE.ShaderMaterial;
+    linesMaterialRef: React.MutableRefObject<THREE.LineBasicMaterial | null>;
+    nodesMaterialRef: React.MutableRefObject<THREE.PointsMaterial | null>;
+    overlayGroupRef: React.MutableRefObject<THREE.Group | null>;
     scrollGroup: THREE.Group;
     hoverGroup: THREE.Group;
     baseGroup: THREE.Group;
@@ -240,6 +251,7 @@ export function HeartModel({
       invParentRot: new THREE.Matrix4(),
       dimmedColor: new THREE.Color(0x7a1724).multiplyScalar(0.78),
       normalColor: new THREE.Color(0x7a1724),
+      blackColor: new THREE.Color(0x000000),
       // Scroll choreography preallocated objects
       storyPlane: new THREE.Plane(),
       storyPlaneNormal: new THREE.Vector3(),
@@ -376,13 +388,39 @@ export function HeartModel({
     const focusStartScrollY = scrollSnapshotRef?.current?.focusStartScrollY ?? 0;
     const focusTargetScrollY = scrollSnapshotRef?.current?.focusTargetScrollY ?? 0;
 
+    // Direct focus progress and isolation progress
+    const directFocusProgress =
+      navigationMode === 'direct-focus'
+        ? inverseLerpSafe(focusStartScrollY, focusTargetScrollY, scrollY)
+        : 0;
+
+    const directFocusIsolationProgress =
+      navigationMode === 'direct-focus'
+        ? (prefersReducedMotion
+            ? (directFocusProgress > 0.05 ? 1.0 : 0.0)
+            : smoothstep(
+                DIRECT_FOCUS_VISUAL_CONFIG.isolationStart,
+                DIRECT_FOCUS_VISUAL_CONFIG.isolationEnd,
+                directFocusProgress
+              ))
+        : 0;
+
     // Internal anatomy appearance control (Seamless fragment shader dissolve)
     if (internalGroupRef.current) {
       if (navigationMode === 'direct-focus') {
-        // Direct focus: internal anatomy stays assembled, visible, baseline color
-        internalGroupRef.current.visible = true;
-        internalFadeUniform.value = 0.0;
-        internalMaterial.color.copy(BASE_INTERNAL_COLOR);
+        // Direct focus: internal anatomy dissolves seamlessly into black background
+        internalFadeUniform.value = directFocusIsolationProgress;
+        internalMaterial.color.lerpColors(
+          BASE_INTERNAL_COLOR,
+          BLACK_INTERNAL_COLOR,
+          directFocusIsolationProgress
+        );
+        // Cleanly hide when fully dissolved into background (>= 0.999)
+        if (directFocusIsolationProgress >= 0.999) {
+          internalGroupRef.current.visible = false;
+        } else {
+          internalGroupRef.current.visible = true;
+        }
       } else {
         // Natural scroll: darkens from #3d0b16 toward black and dissolves via shader
         const fadeProgress = prefersReducedMotion
@@ -438,34 +476,91 @@ export function HeartModel({
       const beatScale = 1.0 - systole * chamber.metadata.contractionFactor;
       chamber.scaleGroup.scale.setScalar(beatScale);
 
-      // --- 3. Material Emissive Highlight, Rim Emphasis & Visual Dimming ---
+      // --- 3. Material Emissive Highlight, Rim Emphasis & Visual Isolation Fade ---
       const mat = chamber.solidMesh.material;
-      if (mat instanceof THREE.MeshPhysicalMaterial) {
-        // Keep emissive contribution very subtle to preserve authoritative rich glossy red (#7a1724)
-        // High cyan emissive (0.28 / 0.65) was desaturating red toward pale milky white.
-        const targetEmissiveIntensity =
-          (isSelected ? 0.04 : isHovered ? 0.02 : 0.0) * interactionFactor;
-        mat.emissive.setHex(isSelected || isHovered ? 0x2dd4bf : 0x000000);
-        mat.emissiveIntensity = THREE.MathUtils.lerp(
-          mat.emissiveIntensity,
-          targetEmissiveIntensity,
-          motionSmoothing
-        );
+      const isNonFocusedInDirectMode =
+        navigationMode === 'direct-focus' && chamber.id !== focusedChamber;
 
-        // Visual dimming contrast: unselected chambers deepen slightly to darker red
-        const targetColor = isDimmed ? scratch.dimmedColor : scratch.normalColor;
-        mat.color.lerp(targetColor, motionSmoothing);
-      }
+      if (isNonFocusedInDirectMode) {
+        // Direct-Focus Non-Focused Chamber: smoothly dissolve into black background
+        const nonFocusedVis = Math.max(0, 1.0 - directFocusIsolationProgress);
 
-      // Edge rim emphasis on hover / selection without washing out chamber surface
-      if (chamber.rimMaterial) {
-        const rimBoost = isSelected ? 0.45 : isHovered ? 0.25 : 0.0;
-        const targetRimOpacity = 0.40 + rimBoost * interactionFactor;
-        chamber.rimMaterial.uniforms.uSilhouetteOpacity.value = THREE.MathUtils.lerp(
-          chamber.rimMaterial.uniforms.uSilhouetteOpacity.value,
-          targetRimOpacity,
-          motionSmoothing
-        );
+        if (chamber.chamberFadeUniform) {
+          chamber.chamberFadeUniform.value = directFocusIsolationProgress;
+        }
+
+        if (mat instanceof THREE.MeshPhysicalMaterial) {
+          mat.color.lerpColors(
+            scratch.normalColor,
+            scratch.blackColor,
+            directFocusIsolationProgress
+          );
+          mat.emissiveIntensity = 0.0;
+        }
+
+        if (chamber.rimMaterial) {
+          chamber.rimMaterial.uniforms.uSilhouetteOpacity.value = 0.40 * nonFocusedVis;
+        }
+
+        if (chamber.linesMaterialRef?.current) {
+          chamber.linesMaterialRef.current.opacity = 0.14 * nonFocusedVis;
+        }
+
+        if (chamber.nodesMaterialRef?.current) {
+          chamber.nodesMaterialRef.current.opacity = 0.78 * nonFocusedVis;
+        }
+
+        const isFullyHidden = directFocusIsolationProgress >= 0.999;
+        chamber.solidMesh.visible = !isFullyHidden;
+        if (chamber.rimMesh) chamber.rimMesh.visible = !isFullyHidden;
+        if (chamber.overlayGroupRef?.current) {
+          chamber.overlayGroupRef.current.visible = !isFullyHidden;
+        }
+      } else {
+        // Focused Chamber OR Natural Scroll: fully visible, standard material & rim response
+        if (chamber.chamberFadeUniform) {
+          chamber.chamberFadeUniform.value = 0.0;
+        }
+
+        chamber.solidMesh.visible = true;
+        if (chamber.rimMesh) chamber.rimMesh.visible = true;
+        if (chamber.overlayGroupRef?.current) {
+          chamber.overlayGroupRef.current.visible = true;
+        }
+
+        if (chamber.linesMaterialRef?.current) {
+          chamber.linesMaterialRef.current.opacity = 0.14;
+        }
+
+        if (chamber.nodesMaterialRef?.current) {
+          chamber.nodesMaterialRef.current.opacity = 0.78;
+        }
+
+        if (mat instanceof THREE.MeshPhysicalMaterial) {
+          const targetEmissiveIntensity =
+            (isSelected ? 0.04 : isHovered ? 0.02 : 0.0) * interactionFactor;
+          mat.emissive.setHex(isSelected || isHovered ? 0x2dd4bf : 0x000000);
+          mat.emissiveIntensity = THREE.MathUtils.lerp(
+            mat.emissiveIntensity,
+            targetEmissiveIntensity,
+            motionSmoothing
+          );
+
+          // Visual dimming contrast: unselected chambers deepen slightly to darker red
+          const targetColor = isDimmed ? scratch.dimmedColor : scratch.normalColor;
+          mat.color.lerp(targetColor, motionSmoothing);
+        }
+
+        // Edge rim emphasis on hover / selection without washing out chamber surface
+        if (chamber.rimMaterial) {
+          const rimBoost = isSelected ? 0.45 : isHovered ? 0.25 : 0.0;
+          const targetRimOpacity = 0.40 + rimBoost * interactionFactor;
+          chamber.rimMaterial.uniforms.uSilhouetteOpacity.value = THREE.MathUtils.lerp(
+            chamber.rimMaterial.uniforms.uSilhouetteOpacity.value,
+            targetRimOpacity,
+            motionSmoothing
+          );
+        }
       }
 
       // --- 4. Scroll-Driven Chamber Choreography (Deterministic Multi-Segment Transform) ---
@@ -493,7 +588,6 @@ export function HeartModel({
           const dockSnapshot =
             scrollSnapshotRef?.current?.docks?.[chamber.id] ??
             scrollSnapshotRef?.current?.cards?.[chamber.id];
-          const directFocusProgress = inverseLerpSafe(focusStartScrollY, focusTargetScrollY, scrollY);
 
           if (directFocusProgress <= 0.12) {
             // Phase 1: selected chamber pop-out (0 -> 0.12)

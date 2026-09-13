@@ -1,6 +1,5 @@
 import type { RefObject } from 'react';
 import type { ChamberId } from '../heart/types';
-import { CHAMBER_ACCENT_COLORS } from '../heart/types';
 import { ChamberConnector } from './ChamberConnector';
 
 interface ChamberStoryRowProps {
@@ -28,8 +27,6 @@ export function ChamberStoryRow({
   progress,
   side,
 }: ChamberStoryRowProps) {
-  const accent = CHAMBER_ACCENT_COLORS[chamberId];
-
   // Card entrance subtlety: subtle opacity and translation as chamber arrives
   const cardActive = progress >= 0.7;
   const cardOpacity = Math.min(1.0, Math.max(0.65, 0.65 + 0.35 * progress));
@@ -44,24 +41,14 @@ export function ChamberStoryRow({
       style={{
         opacity: cardOpacity,
         transform: `translateY(${cardTranslateY}px)`,
-        borderColor: cardActive ? accent.color : undefined,
-        boxShadow: cardActive
-          ? `0 1.5rem 5rem rgba(0, 0, 0, 0.6), 0 0 24px ${accent.glowColor}`
-          : undefined,
       }}
     >
-      <p className="eyebrow" style={{ color: accent.color }}>
-        {eyebrow}
-      </p>
+      <p className="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
       <p>{description}</p>
       <button
         type="button"
         className="view-in-3d"
-        style={{
-          color: accent.color,
-          borderColor: accent.color,
-        }}
         onClick={() => onSelectChamber(chamberId)}
       >
         View in 3D
@@ -69,18 +56,14 @@ export function ChamberStoryRow({
     </article>
   );
 
+  // Logical dock container: retains layout dimensions and DOM rect measurement without any decorative circle
   const dockElement = (
     <div
       ref={dockRef}
       className="chamber-dock"
       aria-hidden="true"
       data-chamber-dock={chamberId}
-    >
-      <div
-        className="chamber-dock-marker"
-        style={{ borderColor: accent.color }}
-      />
-    </div>
+    />
   );
 
   const connectorElement = (
@@ -115,3 +98,4 @@ export function ChamberStoryRow({
     </section>
   );
 }
+
