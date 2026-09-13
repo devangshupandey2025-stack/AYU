@@ -127,39 +127,119 @@
   pointer-events: none;
 }
 
-/* Educational Cards Overlay Container */
+/* Educational Infographic Overlay Container */
 .landing-overlay-container {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1400px;
   margin-left: auto;
   margin-right: auto;
-  padding: 1.5rem;
+  padding: 2rem clamp(1rem, 3.5vw, 3rem);
   display: flex;
   flex-direction: column;
   pointer-events: none;
 }
 
-/* Educational Information Section Cards */
+/* Educational Information Section Rows */
 .information {
-  display: grid;
-  gap: 18vh;
-  padding: 10vh 0 20vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12vh;
+  padding: 10vh 0 24vh;
   pointer-events: none;
 }
 
+/* Alternating Infographic Story Row */
+.chamber-story-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84svh;
+  min-height: 84dvh;
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.chamber-story-row.side-left {
+  flex-direction: row;
+}
+
+.chamber-story-row.side-right {
+  flex-direction: row;
+}
+
+/* 3D Chamber Projection Dock Zone */
+.chamber-dock {
+  flex: 0 0 45%;
+  max-width: 520px;
+  height: clamp(340px, 46vh, 460px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Subtle Technical Targeting Ring */
+.chamber-dock-marker {
+  width: clamp(220px, 28vw, 300px);
+  height: clamp(220px, 28vw, 300px);
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  opacity: 0.3;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Connector Wrapper & SVGs */
+.chamber-connector-wrapper {
+  flex: 1 1 auto;
+  min-width: 60px;
+  max-width: 180px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  pointer-events: none;
+}
+
+.chamber-connector {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.connector-svg-desktop {
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+  display: block;
+}
+
+.connector-svg-mobile {
+  display: none;
+}
+
+/* Info Card */
 .info-card {
-  width: min(39rem, 100%);
-  padding: clamp(1.5rem, 5vw, 3rem);
+  flex: 0 0 45%;
+  max-width: 500px;
+  padding: clamp(1.6rem, 3.8vw, 2.85rem);
   border: 1px solid rgba(148, 163, 184, 0.2);
-  margin-left: auto;
-  margin-right: auto;
   border-radius: 1.5rem;
-  background: rgba(2, 6, 23, 0.75);
-  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(14px);
+  background: rgba(4, 10, 24, 0.78);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   pointer-events: auto;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease, opacity 0.25s ease;
 }
 
 .info-card:focus {
@@ -168,12 +248,12 @@
 }
 
 .info-card .eyebrow {
-  color: #5eead4;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin-bottom: 0.5rem;
+  transition: color 0.3s ease;
 }
 
 .info-card h2 {
@@ -194,7 +274,7 @@
   appearance: none;
   border: 1px solid rgba(94, 234, 212, 0.4);
   border-radius: 999px;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.1rem;
   color: #5eead4;
   background: rgba(15, 23, 42, 0.6);
   font: inherit;
@@ -248,8 +328,8 @@
   background: #000;
 }
 
-/* Responsive mobile & narrow screen adjustments */
-@media (max-width: 640px) {
+/* Responsive mobile & tablet adjustments */
+@media (max-width: 768px) {
   .scene-controls {
     gap: 0.5rem;
   }
@@ -262,6 +342,51 @@
       clamp(16px, 3vh, 36px),
       calc(env(safe-area-inset-bottom, 0px) + 12px)
     );
+  }
+
+  .information {
+    gap: 6vh;
+    padding: 6vh 0 16vh;
+  }
+
+  .chamber-story-row {
+    flex-direction: column !important;
+    min-height: auto;
+    gap: 0.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .chamber-story-row .chamber-dock {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+    height: 260px;
+  }
+
+  .chamber-story-row .chamber-connector-wrapper {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+  }
+
+  .connector-svg-desktop {
+    display: none;
+  }
+
+  .connector-svg-mobile {
+    display: block;
+    width: 24px;
+    height: 48px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .chamber-story-row .info-card {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0.5rem;
   }
 }
 

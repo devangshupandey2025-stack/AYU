@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { LandingScrollSnapshot } from './heartScrollConfig';
 
 export type ChamberMeshName =
   | 'VH_M_right_cardiac_atrium'
@@ -11,6 +12,8 @@ export type ChamberId =
   | 'right-ventricle'
   | 'left-atrium'
   | 'left-ventricle';
+
+export type HeartNavigationMode = 'natural-scroll' | 'direct-focus';
 
 export interface ChamberMetadata {
   meshName: ChamberMeshName;
@@ -63,6 +66,35 @@ export const CHAMBER_BY_ID: Record<ChamberId, ChamberMetadata> = {
   'left-ventricle': CHAMBER_DEFINITIONS.VH_M_heart_left_ventricle,
 };
 
+export interface ChamberAccentStyle {
+  color: string;
+  glowColor: string;
+  rgb: [number, number, number];
+}
+
+export const CHAMBER_ACCENT_COLORS: Record<ChamberId, ChamberAccentStyle> = {
+  'right-atrium': {
+    color: '#38bdf8', // Cyan / Blue
+    glowColor: 'rgba(56, 189, 248, 0.35)',
+    rgb: [56, 189, 248],
+  },
+  'right-ventricle': {
+    color: '#c084fc', // Violet
+    glowColor: 'rgba(192, 132, 252, 0.35)',
+    rgb: [192, 132, 252],
+  },
+  'left-atrium': {
+    color: '#fb7185', // Pink / Coral Rose
+    glowColor: 'rgba(251, 113, 133, 0.35)',
+    rgb: [251, 113, 133],
+  },
+  'left-ventricle': {
+    color: '#fbbf24', // Amber / Warm Orange
+    glowColor: 'rgba(251, 191, 36, 0.35)',
+    rgb: [251, 191, 36],
+  },
+};
+
 export interface ChamberBaseTransform {
   basePosition: THREE.Vector3;
   baseQuaternion: THREE.Quaternion;
@@ -102,4 +134,6 @@ export interface HeartModelProps {
   onSelectChamber?: (id: ChamberId) => void;
   /** Callback fired when hover state changes. */
   onHoverChamber?: (id: ChamberId | null) => void;
+  /** Mutable layout and scroll snapshot for scroll-driven chamber choreography. */
+  scrollSnapshotRef?: React.RefObject<LandingScrollSnapshot>;
 }

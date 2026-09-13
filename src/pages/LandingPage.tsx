@@ -1,9 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './LandingPage.css';
 import { HeartCanvas } from '../components/heart/HeartCanvas';
 import { LandingHeartScene } from '../components/heart/LandingHeartScene';
 import { HeartModel } from '../components/heart/HeartModel';
 import { CHAMBER_BY_ID, type ChamberId } from '../components/heart/types';
+import { useLandingHeartScroll } from '../components/heart/useLandingHeartScroll';
+import { useChamberFocusNavigation } from '../components/heart/useChamberFocusNavigation';
+import {
+  CHAMBER_MOTION_CONFIG,
+  DEFAULT_STORY_TIMING,
+  isAtHeroTop,
+} from '../components/heart/heartScrollConfig';
+import { getTravelProgress, smoothstep } from '../components/heart/heartScrollMath';
+import { ChamberStoryRow } from '../components/landing/ChamberStoryRow';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
@@ -20,7 +29,10 @@ export function LandingPage() {
   const [heartbeatEnabled, setHeartbeatEnabled] = useState(true);
   const [resetToken, setResetToken] = useState(0);
 
-  // Section refs for header-compensated smooth scrolling
+  // Hero section ref for story scroll range derivation
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  // Section refs for header-compensated smooth scrolling and card bounds
   const chamberSectionRefs: Record<ChamberId, React.RefObject<HTMLElement | null>> = {
     'right-atrium': useRef<HTMLElement>(null),
     'right-ventricle': useRef<HTMLElement>(null),
@@ -28,23 +40,169 @@ export function LandingPage() {
     'left-ventricle': useRef<HTMLElement>(null),
   };
 
+  // Chamber 3D projection dock target refs for alternating layout
+  const chamberDockRefs: Record<ChamberId, React.RefObject<HTMLDivElement | null>> = {
+    'right-atrium': useRef<HTMLDivElement>(null),
+    'right-ventricle': useRef<HTMLDivElement>(null),
+    'left-atrium': useRef<HTMLDivElement>(null),
+    'left-ventricle': useRef<HTMLDivElement>(null),
+  };
+
+  // Dedicated landing heart scroll controller snapshot
+  const scrollSnapshotRef = useLandingHeartScroll({
+    heroRef,
+    cardRefs: chamberSectionRefs,
+    dockRefs: chamberDockRefs,
+  });
+
+  // Chamber arrival progress state for connector lines and visual activation
+  const [chamberProgress, setChamberProgress] = useState<Record<ChamberId, number>>({
+    'right-atrium': 0,
+    'right-ventricle': 0,
+    'left-atrium': 0,
+    'left-ventricle': 0,
+  });
+
+  // Synchronize chamber arrival progress with scroll position for DOM connector animation
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    let rAFId = 0;
+    const updateProgress = () => {
+      const snap = scrollSnapshotRef.current;
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+      const isReady = snap.ready;
+
+      if (!isReady || isAtHeroTop(scrollY)) {
+        setChamberProgress((prev) => {
+          if (
+            prev['right-atrium'] === 0 &&
+            prev['right-ventricle'] === 0 &&
+            prev['left-atrium'] === 0 &&
+            prev['left-ventricle'] === 0
+          ) {
+            return prev;
+          }
+          return {
+            'right-atrium': 0,
+            'right-ventricle': 0,
+            'left-atrium': 0,
+            'left-ventricle': 0,
+          };
+        });
+        return;
+      }
+
+      const navigationMode = snap.navigationMode;
+      const focusedChamber = snap.focusedChamber;
+      const focusStartScrollY = snap.focusStartScrollY;
+      const focusTargetScrollY = snap.focusTargetScrollY;
+
+      const chamberIds: ChamberId[] = [
+        'right-atrium',
+        'right-ventricle',
+        'left-atrium',
+        'left-ventricle',
+      ];
+
+      const next: Record<ChamberId, number> = {
+        'right-atrium': 0,
+        'right-ventricle': 0,
+        'left-atrium': 0,
+        'left-ventricle': 0,
+      };
+
+      for (const id of chamberIds) {
+        if (navigationMode === 'direct-focus') {
+          if (focusedChamber === id) {
+            next[id] = smoothstep(focusStartScrollY, focusTargetScrollY, scrollY);
+          } else {
+            next[id] = 0;
+          }
+        } else {
+          // Natural scroll mode
+          const motionConfig = CHAMBER_MOTION_CONFIG[id];
+          const dockSnapshot = snap.docks?.[id] ?? snap.cards?.[id];
+          if (dockSnapshot && dockSnapshot.height > 0) {
+            const dockDocTop = dockSnapshot.documentTop;
+            const rawTravelStart = dockDocTop - viewportHeight * motionConfig.travelStartFactor;
+            const travelStartScroll = Math.max(DEFAULT_STORY_TIMING.clearanceEndScroll, rawTravelStart);
+            let travelEndScroll = dockDocTop - viewportHeight * motionConfig.travelEndFactor;
+            if (travelEndScroll <= travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance) {
+              travelEndScroll = travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance;
+            }
+            next[id] = getTravelProgress(scrollY, travelStartScroll, travelEndScroll);
+          } else {
+            next[id] = 0;
+          }
+        }
+      }
+
+      setChamberProgress((prev) => {
+        let changed = false;
+        for (const id of chamberIds) {
+          if (
+            Math.abs(prev[id] - next[id]) > 0.012 ||
+            (next[id] === 0 && prev[id] !== 0) ||
+            (next[id] >= 0.99 && prev[id] < 0.99)
+          ) {
+            changed = true;
+            break;
+          }
+        }
+        return changed ? next : prev;
+      });
+    };
+
+    const handleScroll = () => {
+      cancelAnimationFrame(rAFId);
+      rAFId = requestAnimationFrame(updateProgress);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    updateProgress();
+
+    return () => {
+      cancelAnimationFrame(rAFId);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [scrollSnapshotRef]);
+
+  // Direct focus programmatic scroll controller
+  const {
+    beginFocusNavigation,
+    resetNavigation,
+  } = useChamberFocusNavigation({
+    scrollSnapshotRef,
+  });
+
   const handleSelectChamber = (id: ChamberId) => {
     setSelectedChamber(id);
     const elem = chamberSectionRefs[id]?.current;
     if (elem) {
-      window.requestAnimationFrame(() => {
-        const sectionTop = elem.getBoundingClientRect().top + window.scrollY;
-        const targetTop = Math.max(0, sectionTop - window.innerHeight * 0.22);
+      const sectionTop = elem.getBoundingClientRect().top + window.scrollY;
+      const targetTop = Math.max(0, sectionTop - window.innerHeight * 0.22);
+
+      if (isAtHeroTop(window.scrollY)) {
+        // Direct Focus Mode initiated from hero
+        beginFocusNavigation(id, targetTop, () => {
+          elem.focus({ preventScroll: true });
+        });
+      } else {
+        // Mid-page or info card button: semantic selection, standard smooth scroll
         window.scrollTo({ top: targetTop, behavior: 'smooth' });
-        window.setTimeout(() => elem.focus({ preventScroll: true }), 700);
-      });
+        window.setTimeout(() => elem.focus({ preventScroll: true }), 500);
+      }
     }
   };
 
   const handleReset = () => {
     setSelectedChamber(null);
     setHoveredChamber(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    resetNavigation();
     setResetToken((prev) => prev + 1);
   };
 
@@ -85,11 +243,15 @@ export function LandingPage() {
       <h1 className="sr-only">Interactive anatomical heart</h1>
 
       {/* 3D Heart Stage establishing positioning context for Canvas and Controls */}
-      <div className="heart-stage">
+      <div ref={heroRef} className="heart-stage">
         {/* Fixed/Full 3D WebGL Canvas Stage */}
         <div className="landing-webgl-container">
           <HeartCanvas>
-            <LandingHeartScene autoRotate={autoRotate} resetToken={resetToken}>
+            <LandingHeartScene
+              autoRotate={autoRotate}
+              resetToken={resetToken}
+              scrollSnapshotRef={scrollSnapshotRef}
+            >
               <HeartModel
                 bpm={LANDING_BPM}
                 heartbeatEnabled={heartbeatEnabled}
@@ -97,6 +259,7 @@ export function LandingPage() {
                 hoveredChamber={hoveredChamber}
                 onSelectChamber={handleSelectChamber}
                 onHoverChamber={setHoveredChamber}
+                scrollSnapshotRef={scrollSnapshotRef}
               />
             </LandingHeartScene>
           </HeartCanvas>
@@ -136,88 +299,60 @@ export function LandingPage() {
         </section>
       </div>
 
-      {/* Educational Section Cards Overlay Container */}
+      {/* Educational Infographic Story Rows Container */}
       <div className="landing-overlay-container">
         <section className="information" aria-label="Heart chamber information">
-          <article
-            id="right-atrium-info"
-            ref={chamberSectionRefs['right-atrium']}
-            className="info-card"
-            tabIndex={-1}
-          >
-            <p className="eyebrow">01 · Right side</p>
-            <h2>Right Atrium</h2>
-            <p>
-              Receives oxygen-poor blood from the body through the superior and inferior vena cava, then passes it through the tricuspid valve.
-            </p>
-            <button
-              type="button"
-              className="view-in-3d"
-              onClick={() => handleSelectChamber('right-atrium')}
-            >
-              View in 3D
-            </button>
-          </article>
+          <ChamberStoryRow
+            chamberId="right-atrium"
+            index={1}
+            eyebrow="01 · Right side"
+            title="Right Atrium"
+            description="Receives oxygen-poor blood from the body through the superior and inferior vena cava, then passes it through the tricuspid valve."
+            dockRef={chamberDockRefs['right-atrium']}
+            cardRef={chamberSectionRefs['right-atrium']}
+            onSelectChamber={handleSelectChamber}
+            progress={chamberProgress['right-atrium']}
+            side="left"
+          />
 
-          <article
-            id="right-ventricle-info"
-            ref={chamberSectionRefs['right-ventricle']}
-            className="info-card"
-            tabIndex={-1}
-          >
-            <p className="eyebrow">02 · Pulmonary circuit</p>
-            <h2>Right Ventricle</h2>
-            <p>
-              Pumps oxygen-poor blood through the pulmonary valve into the pulmonary arteries and toward the lungs.
-            </p>
-            <button
-              type="button"
-              className="view-in-3d"
-              onClick={() => handleSelectChamber('right-ventricle')}
-            >
-              View in 3D
-            </button>
-          </article>
+          <ChamberStoryRow
+            chamberId="right-ventricle"
+            index={2}
+            eyebrow="02 · Pulmonary circuit"
+            title="Right Ventricle"
+            description="Pumps oxygen-poor blood through the pulmonary valve into the pulmonary arteries and toward the lungs."
+            dockRef={chamberDockRefs['right-ventricle']}
+            cardRef={chamberSectionRefs['right-ventricle']}
+            onSelectChamber={handleSelectChamber}
+            progress={chamberProgress['right-ventricle']}
+            side="right"
+          />
 
-          <article
-            id="left-atrium-info"
-            ref={chamberSectionRefs['left-atrium']}
-            className="info-card"
-            tabIndex={-1}
-          >
-            <p className="eyebrow">03 · Left side</p>
-            <h2>Left Atrium</h2>
-            <p>
-              Receives oxygen-rich blood returning from the lungs through the pulmonary veins and directs it through the mitral valve.
-            </p>
-            <button
-              type="button"
-              className="view-in-3d"
-              onClick={() => handleSelectChamber('left-atrium')}
-            >
-              View in 3D
-            </button>
-          </article>
+          <ChamberStoryRow
+            chamberId="left-atrium"
+            index={3}
+            eyebrow="03 · Left side"
+            title="Left Atrium"
+            description="Receives oxygen-rich blood returning from the lungs through the pulmonary veins and directs it through the mitral valve."
+            dockRef={chamberDockRefs['left-atrium']}
+            cardRef={chamberSectionRefs['left-atrium']}
+            onSelectChamber={handleSelectChamber}
+            progress={chamberProgress['left-atrium']}
+            side="left"
+          />
 
-          <article
-            id="left-ventricle-info"
-            ref={chamberSectionRefs['left-ventricle']}
-            className="info-card"
-            tabIndex={-1}
-          >
-            <p className="eyebrow">04 · Systemic circuit</p>
-            <h2>Left Ventricle</h2>
-            <p>
-              The heart’s strongest pumping chamber sends oxygen-rich blood through the aortic valve to the entire body.
-            </p>
-            <button
-              type="button"
-              className="view-in-3d"
-              onClick={() => handleSelectChamber('left-ventricle')}
-            >
-              View in 3D
-            </button>
-          </article>
+          <ChamberStoryRow
+            chamberId="left-ventricle"
+            index={4}
+            eyebrow="04 · Systemic circuit"
+            title="Left Ventricle"
+            description="The heart’s strongest pumping chamber sends oxygen-rich blood through the aortic valve to the entire body."
+            dockRef={chamberDockRefs['left-ventricle']}
+            cardRef={chamberSectionRefs['left-ventricle']}
+            onSelectChamber={handleSelectChamber}
+            progress={chamberProgress['left-ventricle']}
+            side="right"
+          />
         </section>
       </div>
 

@@ -1,13 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { DEFAULT_STORY_TIMING, HERO_TOP_EPSILON, isAtHeroTop, type LandingScrollSnapshot } from './heartScrollConfig';
+import { smoothstep } from './heartScrollMath';
 
 interface LandingHeartSceneProps {
   autoRotate?: boolean;
   resetToken?: number;
+  scrollSnapshotRef?: React.RefObject<LandingScrollSnapshot>;
   children?: React.ReactNode;
 }
 
@@ -22,6 +25,7 @@ const LOCKED_POLAR_ANGLE = Math.acos(0.1 / Math.hypot(0.1, 4.8));
 export function LandingHeartScene({
   autoRotate = false,
   resetToken = 0,
+  scrollSnapshotRef,
   children,
 }: LandingHeartSceneProps) {
   const { gl, scene, camera, size } = useThree();
@@ -40,6 +44,58 @@ export function LandingHeartScene({
     mql.addEventListener('change', handler);
     return () => mql.removeEventListener('change', handler);
   }, []);
+
+  // Story camera handoff state refs
+  const entryCameraPos = useRef<THREE.Vector3>(new THREE.Vector3().copy(CAMERA_DEFAULT_POS));
+  const entryCaptured = useRef<boolean>(false);
+
+  // Centralized frame loop for deterministic camera handoff & OrbitControls ownership
+  useFrame(() => {
+    const scrollY =
+      scrollSnapshotRef?.current?.scrollY ??
+      (typeof window !== 'undefined' ? window.scrollY : 0);
+
+    const atHeroTop = isAtHeroTop(scrollY);
+
+    if (controlsRef.current) {
+      controlsRef.current.enableZoom = false;
+      controlsRef.current.enablePan = false;
+
+      if (atHeroTop) {
+        // HERO MODE: OrbitControls owns camera orientation completely.
+        // DO NOT write to camera.position every frame — allows manual drag & auto-rotate to persist!
+        entryCaptured.current = false;
+        controlsRef.current.enabled = true;
+        controlsRef.current.enableRotate = true;
+        controlsRef.current.autoRotate = autoRotate && !prefersReducedMotion;
+        controlsRef.current.update();
+      } else {
+        // STORY MODE: Deterministic story camera owns camera.
+        controlsRef.current.enableRotate = false;
+        controlsRef.current.autoRotate = false;
+        controlsRef.current.target.copy(CONTROLS_DEFAULT_TARGET);
+        controlsRef.current.update();
+
+        // Capture hero camera position once upon crossing HERO_TOP_EPSILON
+        if (!entryCaptured.current) {
+          entryCameraPos.current.copy(camera.position);
+          entryCaptured.current = true;
+        }
+
+        const handoffProgress = smoothstep(
+          HERO_TOP_EPSILON,
+          DEFAULT_STORY_TIMING.handoffEndScroll,
+          scrollY
+        );
+
+        if (handoffProgress < 1.0) {
+          camera.position.lerpVectors(entryCameraPos.current, CAMERA_DEFAULT_POS, handoffProgress);
+        } else {
+          camera.position.copy(CAMERA_DEFAULT_POS);
+        }
+      }
+    }
+  });
 
   const effectiveAutoRotate = autoRotate && !prefersReducedMotion;
 

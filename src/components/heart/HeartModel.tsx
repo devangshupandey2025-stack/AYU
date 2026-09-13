@@ -16,12 +16,33 @@ import {
   type GeneratedNetworkData,
 } from './HeartNetworkGenerator';
 import { HeartVisualOverlays } from './HeartVisualOverlays';
+import {
+  CHAMBER_MOTION_CONFIG,
+  DEFAULT_STORY_TIMING,
+  HERO_TOP_EPSILON,
+  isAtHeroTop,
+} from './heartScrollConfig';
+import {
+  calculateCardScreenAnchor,
+  cubicBezierVector,
+  getDetachProgress,
+  getTravelProgress,
+  inverseLerpSafe,
+  screenToWorldTarget,
+  smoothstep,
+} from './heartScrollMath';
+import { HeartScrollDebug } from './HeartScrollDebug';
+import { validateChamberTrajectories } from './heartCollisionValidator';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/VH_M_Heart.glb`;
+
+const BASE_INTERNAL_COLOR = new THREE.Color(0x3d0b16);
+const BLACK_INTERNAL_COLOR = new THREE.Color(0x000000);
 
 interface RegisteredChamber {
   id: ChamberId;
   solidMesh: THREE.Mesh;
+  rimMaterial?: THREE.ShaderMaterial;
   scrollGroup: THREE.Group;
   hoverGroup: THREE.Group;
   baseGroup: THREE.Group;
@@ -32,6 +53,7 @@ interface RegisteredChamber {
   basePosition: THREE.Vector3;
   baseQuaternion: THREE.Quaternion;
   baseScale: THREE.Vector3;
+  assembledAnchorLocal: THREE.Vector3;
   metadata: ChamberMetadata;
 }
 
@@ -42,9 +64,13 @@ export function HeartModel({
   hoveredChamber = null,
   onSelectChamber,
   onHoverChamber,
+  scrollSnapshotRef,
 }: HeartModelProps) {
   const { scene: gltfScene } = useGLTF(MODEL_URL);
   const { camera } = useThree();
+
+  // Ref to internal anatomy group for fade and visibility control
+  const internalGroupRef = useRef<THREE.Group>(null);
 
   // Mode for network: defaults to scroll-ready 'chamber' (CP6B), supports 'global' (CP6A)
   const [networkMode] = useState<'chamber' | 'global'>('chamber');
@@ -93,9 +119,11 @@ export function HeartModel({
     return { chamberMeshes: chambers, internalMeshes: internal };
   }, [clonedScene]);
 
-  // 3. Shared material for internal anatomy (valves, septum, papillary muscles)
+  // 3. Shared material for internal anatomy with seamless fragment shader dissolve
+  const internalFadeUniform = useMemo(() => ({ value: 0.0 }), []);
+
   const internalMaterial = useMemo(() => {
-    return new THREE.MeshPhysicalMaterial({
+    const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0x3d0b16),
       roughness: 0.4,
       metalness: 0.02,
@@ -105,7 +133,24 @@ export function HeartModel({
       depthWrite: true,
       side: THREE.FrontSide,
     });
-  }, []);
+
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.internalFade = internalFadeUniform;
+      shader.fragmentShader = `
+        uniform float internalFade;
+        ${shader.fragmentShader}
+      `;
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        #include <dithering_fragment>
+        gl_FragColor.rgb *= (1.0 - clamp(internalFade, 0.0, 1.0));
+        `
+      );
+    };
+
+    return mat;
+  }, [internalFadeUniform]);
 
   useEffect(() => {
     internalMeshes.forEach((mesh) => {
@@ -145,11 +190,41 @@ export function HeartModel({
   // Chamber registry for kinematic frame loop
   const chamberRegistryRef = useRef<Map<ChamberId, RegisteredChamber>>(new Map());
 
-  const handleRegisterChamber = (entry: RegisteredChamber) => {
-    chamberRegistryRef.current.set(entry.id, entry);
+  const handleRegisterChamber = (entry: {
+    id: ChamberId;
+    meshName: string;
+    solidMesh: THREE.Mesh;
+    rimMaterial: THREE.ShaderMaterial;
+    scrollGroup: THREE.Group;
+    hoverGroup: THREE.Group;
+    baseGroup: THREE.Group;
+    pivotGroup: THREE.Group;
+    scaleGroup: THREE.Group;
+    offsetGroup: THREE.Group;
+    localGeometryCenter: THREE.Vector3;
+    basePosition: THREE.Vector3;
+    baseQuaternion: THREE.Quaternion;
+    baseScale: THREE.Vector3;
+    metadata: ChamberMetadata;
+  }) => {
+    const assembledAnchor = new THREE.Vector3()
+      .copy(entry.localGeometryCenter)
+      .multiply(entry.baseScale)
+      .applyQuaternion(entry.baseQuaternion)
+      .add(entry.basePosition);
+
+    chamberRegistryRef.current.set(entry.id, {
+      ...entry,
+      assembledAnchorLocal: assembledAnchor,
+    });
   };
 
-  // 6. Continuous Phase & Kinematic State Refs
+  // 6. Development static trajectory collision check
+  useEffect(() => {
+    validateChamberTrajectories(scaleFactor);
+  }, [scaleFactor]);
+
+  // Continuous Phase & Kinematic State Refs
   const phaseRef = useRef<number>(0);
   const amplitudeRef = useRef<number>(0);
 
@@ -165,6 +240,29 @@ export function HeartModel({
       invParentRot: new THREE.Matrix4(),
       dimmedColor: new THREE.Color(0x7a1724).multiplyScalar(0.78),
       normalColor: new THREE.Color(0x7a1724),
+      // Scroll choreography preallocated objects
+      storyPlane: new THREE.Plane(),
+      storyPlaneNormal: new THREE.Vector3(),
+      storyPlanePoint: new THREE.Vector3(0, 0, DEFAULT_STORY_TIMING.cardTargetDepthOffset),
+      raycaster: new THREE.Raycaster(),
+      cardScreenAnchor: { x: 0, y: 0 },
+      cardWorldTarget: new THREE.Vector3(),
+      cardLocalTarget: new THREE.Vector3(),
+      cardStableWorldTarget: new THREE.Vector3(),
+      cardStableLocalTarget: new THREE.Vector3(),
+      bezierP0: new THREE.Vector3(),
+      bezierP1: new THREE.Vector3(),
+      bezierP2: new THREE.Vector3(),
+      bezierP3: new THREE.Vector3(),
+      bezierP3Stable: new THREE.Vector3(),
+      bezierP3Live: new THREE.Vector3(),
+      scratchCopyTarget: new THREE.Vector3(),
+      detachLocal: new THREE.Vector3(),
+      clearanceLocal: new THREE.Vector3(),
+      clearanceControlLocal: new THREE.Vector3(),
+      exitControlLocal: new THREE.Vector3(),
+      approachControlLocal: new THREE.Vector3(),
+      camWorldDir: new THREE.Vector3(),
     }),
     []
   );
@@ -241,13 +339,87 @@ export function HeartModel({
     camera.getWorldPosition(scratch.cameraWorldPos);
     const motionSmoothing = prefersReducedMotion ? 1.0 : 1.0 - Math.exp(-boundedDelta * 5.5);
 
+    // Scroll state extraction
+    const scrollY =
+      scrollSnapshotRef?.current?.scrollY ??
+      (typeof window !== 'undefined' ? window.scrollY : 0);
+    const scrollX =
+      scrollSnapshotRef?.current?.scrollX ??
+      (typeof window !== 'undefined' ? window.scrollX : 0);
+    const viewportWidth =
+      scrollSnapshotRef?.current?.viewportWidth ??
+      (typeof window !== 'undefined' ? window.innerWidth : 1280);
+    const viewportHeight =
+      scrollSnapshotRef?.current?.viewportHeight ??
+      (typeof window !== 'undefined' ? window.innerHeight : 800);
+    const isSnapshotReady = Boolean(scrollSnapshotRef?.current?.ready);
+
+    // Story plane setup (facing camera through story target plane point)
+    camera.getWorldDirection(scratch.camWorldDir);
+    scratch.storyPlaneNormal.copy(scratch.camWorldDir).negate().normalize();
+    scratch.storyPlanePoint.set(0, 0, DEFAULT_STORY_TIMING.cardTargetDepthOffset);
+    scratch.storyPlane.setFromNormalAndCoplanarPoint(
+      scratch.storyPlaneNormal,
+      scratch.storyPlanePoint
+    );
+
+    // Update parent matrix world once per frame for accurate worldToLocal conversions
+    const firstChamber = chamberRegistryRef.current.values().next().value;
+    if (firstChamber?.scrollGroup.parent) {
+      firstChamber.scrollGroup.parent.updateMatrixWorld();
+    }
+
+    // Navigation mode & focus state extraction
+    const navigationMode =
+      scrollSnapshotRef?.current?.navigationMode ?? 'natural-scroll';
+    const focusedChamber = scrollSnapshotRef?.current?.focusedChamber ?? null;
+    const focusStartScrollY = scrollSnapshotRef?.current?.focusStartScrollY ?? 0;
+    const focusTargetScrollY = scrollSnapshotRef?.current?.focusTargetScrollY ?? 0;
+
+    // Internal anatomy appearance control (Seamless fragment shader dissolve)
+    if (internalGroupRef.current) {
+      if (navigationMode === 'direct-focus') {
+        // Direct focus: internal anatomy stays assembled, visible, baseline color
+        internalGroupRef.current.visible = true;
+        internalFadeUniform.value = 0.0;
+        internalMaterial.color.copy(BASE_INTERNAL_COLOR);
+      } else {
+        // Natural scroll: darkens from #3d0b16 toward black and dissolves via shader
+        const fadeProgress = prefersReducedMotion
+          ? 0
+          : smoothstep(
+              DEFAULT_STORY_TIMING.internalFadeStart,
+              DEFAULT_STORY_TIMING.internalFadeEnd,
+              scrollY
+            );
+
+        internalFadeUniform.value = fadeProgress;
+        internalMaterial.color.lerpColors(
+          BASE_INTERNAL_COLOR,
+          BLACK_INTERNAL_COLOR,
+          fadeProgress
+        );
+
+        // Disappear completely only when fully dissolved into background (fadeProgress >= 0.999)
+        if (fadeProgress >= 0.999) {
+          internalGroupRef.current.visible = false;
+        } else {
+          internalGroupRef.current.visible = true;
+        }
+      }
+    }
+
+    // Interaction fade: hover and selection offsets gracefully fade to 0 when story is active
+    const interactionFactor =
+      1.0 - smoothstep(HERO_TOP_EPSILON, DEFAULT_STORY_TIMING.handoffEndScroll, scrollY);
+
     // Update each registered chamber
     for (const chamber of chamberRegistryRef.current.values()) {
       const isSelected = selectedChamber === chamber.id;
       const isHovered = hoveredChamber === chamber.id;
       const isDimmed = selectedChamber !== null && !isSelected;
 
-      // --- 1. Hover / Selection displacement offset ---
+      // --- 1. Hover / Selection displacement offset (fades to 0 during scroll) ---
       chamber.solidMesh.getWorldPosition(scratch.chamberWorldPos);
       scratch.worldDir.copy(scratch.cameraWorldPos).sub(scratch.chamberWorldPos).normalize();
 
@@ -255,21 +427,24 @@ export function HeartModel({
       scratch.invParentRot.copy(scratch.parentWorldRot).invert();
       scratch.localDir.copy(scratch.worldDir).transformDirection(scratch.invParentRot);
 
-      const emphasis = isSelected ? 0.24 : isHovered ? 0.035 : 0.0;
+      const emphasis = (isSelected ? 0.24 : isHovered ? 0.035 : 0.0) * interactionFactor;
       scratch.targetHoverOffset.copy(scratch.localDir).multiplyScalar(emphasis);
       chamber.hoverGroup.position.lerp(scratch.targetHoverOffset, motionSmoothing);
 
-      // --- 2. Systolic contraction around localGeometryCenter ---
+      // --- 2. Systolic contraction around localGeometryCenter (preserved during travel) ---
       const phase = (phaseRef.current + chamber.metadata.phaseOffset) % 1;
       const systole =
         amplitudeRef.current * Math.pow(Math.max(0, Math.sin(phase * Math.PI)), 5);
       const beatScale = 1.0 - systole * chamber.metadata.contractionFactor;
       chamber.scaleGroup.scale.setScalar(beatScale);
 
-      // --- 3. Material Emissive Highlight & Visual Dimming ---
+      // --- 3. Material Emissive Highlight, Rim Emphasis & Visual Dimming ---
       const mat = chamber.solidMesh.material;
       if (mat instanceof THREE.MeshPhysicalMaterial) {
-        const targetEmissiveIntensity = isSelected ? 0.65 : isHovered ? 0.28 : 0.0;
+        // Keep emissive contribution very subtle to preserve authoritative rich glossy red (#7a1724)
+        // High cyan emissive (0.28 / 0.65) was desaturating red toward pale milky white.
+        const targetEmissiveIntensity =
+          (isSelected ? 0.04 : isHovered ? 0.02 : 0.0) * interactionFactor;
         mat.emissive.setHex(isSelected || isHovered ? 0x2dd4bf : 0x000000);
         mat.emissiveIntensity = THREE.MathUtils.lerp(
           mat.emissiveIntensity,
@@ -277,9 +452,273 @@ export function HeartModel({
           motionSmoothing
         );
 
-        // Visual dimming contrast without depth sorting artifacts
+        // Visual dimming contrast: unselected chambers deepen slightly to darker red
         const targetColor = isDimmed ? scratch.dimmedColor : scratch.normalColor;
         mat.color.lerp(targetColor, motionSmoothing);
+      }
+
+      // Edge rim emphasis on hover / selection without washing out chamber surface
+      if (chamber.rimMaterial) {
+        const rimBoost = isSelected ? 0.45 : isHovered ? 0.25 : 0.0;
+        const targetRimOpacity = 0.40 + rimBoost * interactionFactor;
+        chamber.rimMaterial.uniforms.uSilhouetteOpacity.value = THREE.MathUtils.lerp(
+          chamber.rimMaterial.uniforms.uSilhouetteOpacity.value,
+          targetRimOpacity,
+          motionSmoothing
+        );
+      }
+
+      // --- 4. Scroll-Driven Chamber Choreography (Deterministic Multi-Segment Transform) ---
+      if (prefersReducedMotion || isAtHeroTop(scrollY)) {
+        chamber.scrollGroup.position.set(0, 0, 0);
+        chamber.scrollGroup.quaternion.identity();
+        chamber.scrollGroup.scale.set(1, 1, 1);
+      } else if (navigationMode === 'direct-focus') {
+        // Direct Focus Mode: ONLY the focusedChamber travels. All other chambers stay strictly at identity.
+        if (chamber.id !== focusedChamber) {
+          chamber.scrollGroup.position.set(0, 0, 0);
+          chamber.scrollGroup.quaternion.identity();
+          chamber.scrollGroup.scale.set(1, 1, 1);
+        } else {
+          chamber.scrollGroup.quaternion.identity();
+          chamber.scrollGroup.scale.set(1, 1, 1);
+
+          const motionConfig = CHAMBER_MOTION_CONFIG[chamber.id];
+          scratch.detachLocal.copy(motionConfig.detachOffset).divideScalar(scaleFactor);
+          scratch.clearanceLocal.copy(motionConfig.clearanceOffset).divideScalar(scaleFactor);
+          scratch.clearanceControlLocal.copy(motionConfig.clearanceControlOffset).divideScalar(scaleFactor);
+          scratch.exitControlLocal.copy(motionConfig.exitControlOffset).divideScalar(scaleFactor);
+          scratch.approachControlLocal.copy(motionConfig.approachControlOffset).divideScalar(scaleFactor);
+
+          const dockSnapshot =
+            scrollSnapshotRef?.current?.docks?.[chamber.id] ??
+            scrollSnapshotRef?.current?.cards?.[chamber.id];
+          const directFocusProgress = inverseLerpSafe(focusStartScrollY, focusTargetScrollY, scrollY);
+
+          if (directFocusProgress <= 0.12) {
+            // Phase 1: selected chamber pop-out (0 -> 0.12)
+            const popProgress = smoothstep(0, 0.12, directFocusProgress);
+            chamber.scrollGroup.position.copy(scratch.detachLocal).multiplyScalar(popProgress);
+          } else if (directFocusProgress <= 0.30) {
+            // Phase 2: transition to safe clearance corridor (0.12 -> 0.30)
+            const clearProgress = smoothstep(0.12, 0.30, directFocusProgress);
+            scratch.bezierP0.copy(scratch.detachLocal);
+            scratch.bezierP1.copy(scratch.detachLocal).add(scratch.clearanceControlLocal);
+            scratch.bezierP2.copy(scratch.clearanceLocal).add(
+              scratch.camWorldDir.set(0, 0, motionConfig.laneDepth / scaleFactor)
+            );
+            scratch.bezierP3.copy(scratch.clearanceLocal);
+
+            cubicBezierVector(
+              chamber.scrollGroup.position,
+              scratch.bezierP0,
+              scratch.bezierP1,
+              scratch.bezierP2,
+              scratch.bezierP3,
+              clearProgress
+            );
+          } else if (directFocusProgress < 0.95) {
+            // Phase 3: Bézier flight toward stable dock destination P3_focus (0.30 -> 0.95)
+            if (isSnapshotReady && dockSnapshot && dockSnapshot.height > 0) {
+              calculateCardScreenAnchor(
+                dockSnapshot,
+                motionConfig.dockAnchor,
+                focusTargetScrollY,
+                scrollX,
+                scratch.cardScreenAnchor
+              );
+
+              const hasStableTarget = screenToWorldTarget(
+                scratch.cardScreenAnchor.x,
+                scratch.cardScreenAnchor.y,
+                viewportWidth,
+                viewportHeight,
+                camera,
+                scratch.storyPlane,
+                scratch.raycaster,
+                scratch.cardStableWorldTarget
+              );
+
+              if (hasStableTarget && chamber.scrollGroup.parent) {
+                scratch.scratchCopyTarget.copy(scratch.cardStableWorldTarget);
+                chamber.scrollGroup.parent.worldToLocal(scratch.scratchCopyTarget);
+                scratch.bezierP3Stable.copy(scratch.scratchCopyTarget).sub(chamber.assembledAnchorLocal);
+              } else {
+                scratch.bezierP3Stable.copy(scratch.clearanceLocal);
+              }
+            } else {
+              scratch.bezierP3Stable.copy(scratch.clearanceLocal);
+            }
+
+            scratch.bezierP0.copy(scratch.clearanceLocal);
+            scratch.bezierP1.copy(scratch.bezierP0).add(scratch.exitControlLocal);
+            scratch.bezierP2.copy(scratch.bezierP3Stable).add(scratch.approachControlLocal);
+
+            const travelProgress = smoothstep(0.30, 0.95, directFocusProgress);
+            cubicBezierVector(
+              chamber.scrollGroup.position,
+              scratch.bezierP0,
+              scratch.bezierP1,
+              scratch.bezierP2,
+              scratch.bezierP3Stable,
+              travelProgress
+            );
+          } else {
+            // Phase 4: live dock tracking (directFocusProgress >= 0.95)
+            if (isSnapshotReady && dockSnapshot && dockSnapshot.height > 0) {
+              calculateCardScreenAnchor(
+                dockSnapshot,
+                motionConfig.dockAnchor,
+                scrollY,
+                scrollX,
+                scratch.cardScreenAnchor
+              );
+
+              const hasLiveTarget = screenToWorldTarget(
+                scratch.cardScreenAnchor.x,
+                scratch.cardScreenAnchor.y,
+                viewportWidth,
+                viewportHeight,
+                camera,
+                scratch.storyPlane,
+                scratch.raycaster,
+                scratch.cardWorldTarget
+              );
+
+              if (hasLiveTarget && chamber.scrollGroup.parent) {
+                scratch.scratchCopyTarget.copy(scratch.cardWorldTarget);
+                chamber.scrollGroup.parent.worldToLocal(scratch.scratchCopyTarget);
+                scratch.bezierP3Live.copy(scratch.scratchCopyTarget).sub(chamber.assembledAnchorLocal);
+              } else {
+                scratch.bezierP3Live.copy(scratch.clearanceLocal);
+              }
+            } else {
+              scratch.bezierP3Live.copy(scratch.clearanceLocal);
+            }
+
+            chamber.scrollGroup.position.copy(scratch.bezierP3Live);
+          }
+        }
+      } else {
+        // Natural Scroll Mode: full 4-chamber multi-segment choreography
+        chamber.scrollGroup.quaternion.identity();
+        chamber.scrollGroup.scale.set(1, 1, 1);
+
+        const motionConfig = CHAMBER_MOTION_CONFIG[chamber.id];
+        scratch.detachLocal.copy(motionConfig.detachOffset).divideScalar(scaleFactor);
+        scratch.clearanceLocal.copy(motionConfig.clearanceOffset).divideScalar(scaleFactor);
+        scratch.clearanceControlLocal.copy(motionConfig.clearanceControlOffset).divideScalar(scaleFactor);
+        scratch.exitControlLocal.copy(motionConfig.exitControlOffset).divideScalar(scaleFactor);
+        scratch.approachControlLocal.copy(motionConfig.approachControlOffset).divideScalar(scaleFactor);
+
+        // Stage 2: Pop-out / Detach
+        const detachProgress = prefersReducedMotion
+          ? 0
+          : getDetachProgress(
+              scrollY,
+              DEFAULT_STORY_TIMING.detachStartScroll,
+              DEFAULT_STORY_TIMING.detachEndScroll
+            );
+
+        // Stage 3: Clearance Corridor
+        const clearanceProgress = prefersReducedMotion
+          ? 0
+          : smoothstep(
+              DEFAULT_STORY_TIMING.clearanceStartScroll,
+              DEFAULT_STORY_TIMING.clearanceEndScroll,
+              scrollY
+            );
+
+        // Stage 4 & 5: Wait State & Travel toward Chamber Dock
+        const dockSnapshot =
+          scrollSnapshotRef?.current?.docks?.[chamber.id] ??
+          scrollSnapshotRef?.current?.cards?.[chamber.id];
+
+        let travelProgress = 0;
+
+        if (isSnapshotReady && dockSnapshot && dockSnapshot.height > 0) {
+          const dockDocTop = dockSnapshot.documentTop;
+          const rawTravelStart = dockDocTop - viewportHeight * motionConfig.travelStartFactor;
+          const travelStartScroll = Math.max(DEFAULT_STORY_TIMING.clearanceEndScroll, rawTravelStart);
+          let travelEndScroll = dockDocTop - viewportHeight * motionConfig.travelEndFactor;
+          if (travelEndScroll <= travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance) {
+            travelEndScroll = travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance;
+          }
+
+          travelProgress = getTravelProgress(scrollY, travelStartScroll, travelEndScroll);
+
+          calculateCardScreenAnchor(
+            dockSnapshot,
+            motionConfig.dockAnchor,
+            scrollY,
+            scrollX,
+            scratch.cardScreenAnchor
+          );
+
+          const hasTarget = screenToWorldTarget(
+            scratch.cardScreenAnchor.x,
+            scratch.cardScreenAnchor.y,
+            viewportWidth,
+            viewportHeight,
+            camera,
+            scratch.storyPlane,
+            scratch.raycaster,
+            scratch.cardWorldTarget
+          );
+
+          if (hasTarget && chamber.scrollGroup.parent) {
+            scratch.scratchCopyTarget.copy(scratch.cardWorldTarget);
+            chamber.scrollGroup.parent.worldToLocal(scratch.scratchCopyTarget);
+            scratch.bezierP3.copy(scratch.scratchCopyTarget).sub(chamber.assembledAnchorLocal);
+          } else {
+            scratch.bezierP3.copy(scratch.clearanceLocal);
+          }
+        } else {
+          scratch.bezierP3.copy(scratch.clearanceLocal);
+        }
+
+        // Multi-segment piecewise kinematics:
+        if (detachProgress < 1.0) {
+          // Stage 2: Anatomical pop-out
+          chamber.scrollGroup.position.copy(scratch.detachLocal).multiplyScalar(detachProgress);
+        } else if (clearanceProgress < 1.0) {
+          // Stage 3: Transition into dedicated 3D safe lane
+          scratch.bezierP0.copy(scratch.detachLocal);
+          scratch.bezierP1.copy(scratch.detachLocal).add(scratch.clearanceControlLocal);
+          scratch.bezierP2.copy(scratch.clearanceLocal).add(
+            scratch.camWorldDir.set(0, 0, motionConfig.laneDepth / scaleFactor)
+          );
+          scratch.bezierP3.copy(scratch.clearanceLocal);
+
+          cubicBezierVector(
+            chamber.scrollGroup.position,
+            scratch.bezierP0,
+            scratch.bezierP1,
+            scratch.bezierP2,
+            scratch.bezierP3,
+            clearanceProgress
+          );
+        } else if (travelProgress <= 0) {
+          // Stage 4: Wait state parked in clearance corridor
+          chamber.scrollGroup.position.copy(scratch.clearanceLocal);
+        } else if (travelProgress < 1.0) {
+          // Stage 5: 3D Cubic Bézier flight from clearance corridor to dock
+          scratch.bezierP0.copy(scratch.clearanceLocal);
+          scratch.bezierP1.copy(scratch.bezierP0).add(scratch.exitControlLocal);
+          scratch.bezierP2.copy(scratch.bezierP3).add(scratch.approachControlLocal);
+
+          cubicBezierVector(
+            chamber.scrollGroup.position,
+            scratch.bezierP0,
+            scratch.bezierP1,
+            scratch.bezierP2,
+            scratch.bezierP3,
+            travelProgress
+          );
+        } else {
+          // Stage 6: Dock tracking
+          chamber.scrollGroup.position.copy(scratch.bezierP3);
+        }
       }
     }
   });
@@ -300,7 +739,7 @@ export function HeartModel({
       )}
 
       {/* Internal Anatomy Meshes (Valves, Septum, Papillary Muscles) */}
-      <group name="InternalAnatomyGroup">
+      <group ref={internalGroupRef} name="InternalAnatomyGroup">
         {internalMeshes.map((mesh) => (
           <primitive key={mesh.uuid} object={mesh} dispose={null} />
         ))}
@@ -324,6 +763,13 @@ export function HeartModel({
           />
         ))}
       </group>
+
+      {/* Visual Debugger (Active only with ?heartDebug=1 in dev) */}
+      <HeartScrollDebug
+        scrollSnapshotRef={scrollSnapshotRef}
+        scaleFactor={scaleFactor}
+        chamberRegistryRef={chamberRegistryRef}
+      />
     </group>
   );
 }

@@ -19,6 +19,7 @@ interface HeartChamberProps {
     id: ChamberId;
     meshName: string;
     solidMesh: THREE.Mesh;
+    rimMaterial: THREE.ShaderMaterial;
     scrollGroup: THREE.Group;
     hoverGroup: THREE.Group;
     baseGroup: THREE.Group;
@@ -53,9 +54,9 @@ const RIM_FRAGMENT_SHADER = /* glsl */ `
   void main() {
     vec3 normal = normalize(vNormal);
     vec3 viewDir = normalize(vViewPosition);
-    float NdotV = abs(dot(normal, viewDir));
+    float NdotV = clamp(dot(normal, viewDir), 0.0, 1.0);
     float rim = pow(1.0 - NdotV, uRimPower);
-    if (rim < 0.015) discard;
+    if (rim < 0.02) discard;
     gl_FragColor = vec4(uSilhouetteColor, rim * uSilhouetteOpacity);
   }
 `;
@@ -117,13 +118,13 @@ export function HeartChamber({
     });
   }, []);
 
-  // 3. Smooth Rim Glow Material
+  // 3. Smooth Rim Glow Material (Razor-thin silhouette edge contour)
   const rimMaterial = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
         uSilhouetteColor: { value: new THREE.Color(0xfb7185) },
-        uSilhouetteOpacity: { value: 0.66 },
-        uRimPower: { value: 3.5 },
+        uSilhouetteOpacity: { value: 0.40 },
+        uRimPower: { value: 4.8 },
       },
       vertexShader: RIM_VERTEX_SHADER,
       fragmentShader: RIM_FRAGMENT_SHADER,
@@ -171,6 +172,7 @@ export function HeartChamber({
         id: metadata.id,
         meshName: metadata.meshName,
         solidMesh: chamberMesh,
+        rimMaterial,
         scrollGroup: scrollGroupRef.current,
         hoverGroup: hoverGroupRef.current,
         baseGroup: baseGroupRef.current,
@@ -187,6 +189,7 @@ export function HeartChamber({
   }, [
     metadata,
     chamberMesh,
+    rimMaterial,
     basePosition,
     baseQuaternion,
     baseScale,
