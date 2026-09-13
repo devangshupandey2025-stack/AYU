@@ -27,7 +27,6 @@ export function LandingPage() {
   const [hoveredChamber, setHoveredChamber] = useState<ChamberId | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [heartbeatEnabled, setHeartbeatEnabled] = useState(true);
-  const [resetToken, setResetToken] = useState(0);
 
   // Hero section ref for story scroll range derivation
   const heroRef = useRef<HTMLDivElement>(null);
@@ -177,10 +176,7 @@ export function LandingPage() {
   };
 
   // Direct focus programmatic scroll controller
-  const {
-    beginFocusNavigation,
-    resetNavigation,
-  } = useChamberFocusNavigation({
+  const { beginFocusNavigation } = useChamberFocusNavigation({
     scrollSnapshotRef,
     onExitDirectFocus: handleExitDirectFocus,
   });
@@ -203,13 +199,6 @@ export function LandingPage() {
         window.setTimeout(() => elem.focus({ preventScroll: true }), 500);
       }
     }
-  };
-
-  const handleReset = () => {
-    setSelectedChamber(null);
-    setHoveredChamber(null);
-    resetNavigation();
-    setResetToken((prev) => prev + 1);
   };
 
   const handleToggleRotate = () => {
@@ -255,7 +244,6 @@ export function LandingPage() {
           <HeartCanvas>
             <LandingHeartScene
               autoRotate={autoRotate}
-              resetToken={resetToken}
               scrollSnapshotRef={scrollSnapshotRef}
             >
               <HeartModel
@@ -275,9 +263,6 @@ export function LandingPage() {
         <section className="heart-controls" aria-label="Heart model controls">
           <h2 id="hero-title" className="sr-only">Heart Model Controls</h2>
           <div className="scene-controls">
-            <button type="button" id="reset-view" onClick={handleReset}>
-              Reset view
-            </button>
             <button
               type="button"
               id="toggle-rotate"
