@@ -1,0 +1,24 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# Environment / secrets — .env.example is the tracked template
+.env
+.env.*
+!.env.example
+
+# Cloudflare wrangler local state
+.wrangler/
+
+# Local tooling / IDE
+.idea/
+.commandcode/
+
+# Downloadable installers
+*.exe
+
+# ESP32 firmware (device sketches + secrets.h hold live credentials)
+cardiosentinel_esp32.ino
+cardiosentinel_esp32_v2.ino
+esp32/
