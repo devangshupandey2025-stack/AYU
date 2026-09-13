@@ -41,6 +41,16 @@ export interface ChamberMotionConfig {
   detachOffset: THREE.Vector3;
 
   /**
+   * Preserved original detach offset for Direct Focus (exact hero-click trajectory).
+   */
+  directFocusDetachOffset?: THREE.Vector3;
+
+  /**
+   * Preserved original clearance control offset for Direct Focus.
+   */
+  directFocusClearanceControlOffset?: THREE.Vector3;
+
+  /**
    * Clearance waypoint offset positioning chamber into its dedicated safe corridor (Stage 3).
    */
   clearanceOffset: THREE.Vector3;
@@ -106,10 +116,34 @@ export const DEFAULT_STORY_TIMING: StoryTimingConfig = {
   detachEndScroll: 380,
   clearanceStartScroll: 380,
   clearanceEndScroll: 640,
-  internalFadeStart: 180,
-  internalFadeEnd: 560,
+  internalFadeStart: 170,
+  internalFadeEnd: 460,
   minTravelDistance: 220,
   cardTargetDepthOffset: 0.0,
+};
+
+export interface InternalDissolveConfig {
+  /** Scroll position where internal anatomy begins to dissolve (chambers already popping out) */
+  fadeStartScroll: number;
+  /** Scroll position where internal anatomy is completely dissolved before long-distance travel */
+  fadeEndScroll: number;
+  /** Power exponent for color darkness curve (higher = stays burgundy longer, reaches black only at end) */
+  colorDarknessExponent: number;
+  /** Base roughness at rest (hero) */
+  baseRoughness: number;
+  /** Max roughness when dissolving to eliminate specular reflections */
+  dissolvedRoughness: number;
+  /** Subtle micro-recession scale factor at full dissolve (e.g. 0.985) */
+  recessionEndScale: number;
+}
+
+export const INTERNAL_DISSOLVE_CONFIG: InternalDissolveConfig = {
+  fadeStartScroll: 170,
+  fadeEndScroll: 460,
+  colorDarknessExponent: 1.6,
+  baseRoughness: 0.40,
+  dissolvedRoughness: 0.96,
+  recessionEndScale: 0.985,
 };
 
 export interface DirectFocusVisualConfig {
@@ -124,10 +158,12 @@ export const DIRECT_FOCUS_VISUAL_CONFIG: DirectFocusVisualConfig = {
 
 export const CHAMBER_MOTION_CONFIG: Record<ChamberId, ChamberMotionConfig> = {
   'right-atrium': {
-    detachOffset: new THREE.Vector3(0.12, 0.22, 0.16),
+    detachOffset: new THREE.Vector3(0.15, 0.275, 0.20), // 1.25x outward pop-out
+    directFocusDetachOffset: new THREE.Vector3(0.12, 0.22, 0.16),
     clearanceOffset: new THREE.Vector3(0.36, 0.52, 0.32), // Upper-forward safe corridor
     laneDepth: 0.32,
-    clearanceControlOffset: new THREE.Vector3(0.18, 0.38, 0.22),
+    clearanceControlOffset: new THREE.Vector3(0.12, 0.16, 0.08), // Smooth monotonic continuation
+    directFocusClearanceControlOffset: new THREE.Vector3(0.18, 0.38, 0.22),
     exitControlOffset: new THREE.Vector3(0.24, 0.36, 0.18),
     approachControlOffset: new THREE.Vector3(-0.30, 0.20, -0.06),
     dockAnchor: { x: 0.5, y: 0.5 },
@@ -135,10 +171,12 @@ export const CHAMBER_MOTION_CONFIG: Record<ChamberId, ChamberMotionConfig> = {
     travelEndFactor: 0.45,
   },
   'right-ventricle': {
-    detachOffset: new THREE.Vector3(0.24, -0.06, 0.20),
+    detachOffset: new THREE.Vector3(0.30, -0.075, 0.25), // 1.25x outward pop-out
+    directFocusDetachOffset: new THREE.Vector3(0.24, -0.06, 0.20),
     clearanceOffset: new THREE.Vector3(0.52, -0.14, 0.22), // Lower-forward safe corridor
     laneDepth: 0.22,
-    clearanceControlOffset: new THREE.Vector3(0.38, -0.08, 0.20),
+    clearanceControlOffset: new THREE.Vector3(0.14, -0.04, 0.00), // Smooth monotonic continuation
+    directFocusClearanceControlOffset: new THREE.Vector3(0.38, -0.08, 0.20),
     exitControlOffset: new THREE.Vector3(0.38, 0.10, 0.14),
     approachControlOffset: new THREE.Vector3(-0.28, -0.14, -0.06),
     dockAnchor: { x: 0.5, y: 0.5 },
@@ -146,10 +184,12 @@ export const CHAMBER_MOTION_CONFIG: Record<ChamberId, ChamberMotionConfig> = {
     travelEndFactor: 0.45,
   },
   'left-atrium': {
-    detachOffset: new THREE.Vector3(-0.25, 0.20, -0.15),
+    detachOffset: new THREE.Vector3(-0.3125, 0.25, -0.1875), // 1.25x outward pop-out
+    directFocusDetachOffset: new THREE.Vector3(-0.25, 0.20, -0.15),
     clearanceOffset: new THREE.Vector3(-0.52, 0.46, -0.28), // Upper-back safe corridor
     laneDepth: -0.28,
-    clearanceControlOffset: new THREE.Vector3(-0.38, 0.32, -0.20),
+    clearanceControlOffset: new THREE.Vector3(-0.13, 0.13, -0.06), // Smooth monotonic continuation
+    directFocusClearanceControlOffset: new THREE.Vector3(-0.38, 0.32, -0.20),
     exitControlOffset: new THREE.Vector3(-0.38, 0.24, -0.10),
     approachControlOffset: new THREE.Vector3(0.28, 0.14, 0.06),
     dockAnchor: { x: 0.5, y: 0.5 },
@@ -157,10 +197,12 @@ export const CHAMBER_MOTION_CONFIG: Record<ChamberId, ChamberMotionConfig> = {
     travelEndFactor: 0.45,
   },
   'left-ventricle': {
-    detachOffset: new THREE.Vector3(-0.06, -0.26, -0.08),
+    detachOffset: new THREE.Vector3(-0.075, -0.325, -0.10), // 1.25x outward pop-out
+    directFocusDetachOffset: new THREE.Vector3(-0.06, -0.26, -0.08),
     clearanceOffset: new THREE.Vector3(-0.24, -0.56, -0.32), // Lower-deep-back safe corridor
     laneDepth: -0.32,
-    clearanceControlOffset: new THREE.Vector3(-0.14, -0.42, -0.22),
+    clearanceControlOffset: new THREE.Vector3(-0.10, -0.15, -0.14), // Smooth monotonic continuation
+    directFocusClearanceControlOffset: new THREE.Vector3(-0.14, -0.42, -0.22),
     exitControlOffset: new THREE.Vector3(-0.16, -0.38, -0.10),
     approachControlOffset: new THREE.Vector3(0.26, -0.20, 0.08),
     dockAnchor: { x: 0.5, y: 0.5 },

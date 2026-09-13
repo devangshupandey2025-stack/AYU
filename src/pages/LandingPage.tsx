@@ -171,12 +171,18 @@ export function LandingPage() {
     };
   }, [scrollSnapshotRef]);
 
+  const handleExitDirectFocus = () => {
+    setSelectedChamber(null);
+    setHoveredChamber(null);
+  };
+
   // Direct focus programmatic scroll controller
   const {
     beginFocusNavigation,
     resetNavigation,
   } = useChamberFocusNavigation({
     scrollSnapshotRef,
+    onExitDirectFocus: handleExitDirectFocus,
   });
 
   const handleSelectChamber = (id: ChamberId) => {

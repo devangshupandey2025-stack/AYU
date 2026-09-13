@@ -5,10 +5,12 @@ import { easeInOutCubic } from './heartScrollMath';
 
 interface UseChamberFocusNavigationProps {
   scrollSnapshotRef: React.RefObject<LandingScrollSnapshot>;
+  onExitDirectFocus?: () => void;
 }
 
 export function useChamberFocusNavigation({
   scrollSnapshotRef,
+  onExitDirectFocus,
 }: UseChamberFocusNavigationProps) {
   const [navigationMode, setNavigationMode] = useState<HeartNavigationMode>('natural-scroll');
   const [focusedChamber, setFocusedChamber] = useState<ChamberId | null>(null);
@@ -167,6 +169,7 @@ export function useChamberFocusNavigation({
         syncSnapshot('natural-scroll', null, 0, 0);
         setNavigationMode('natural-scroll');
         setFocusedChamber(null);
+        onExitDirectFocus?.();
         onComplete?.();
         return;
       }
@@ -206,6 +209,7 @@ export function useChamberFocusNavigation({
             syncSnapshot('natural-scroll', null, 0, 0);
             setNavigationMode('natural-scroll');
             setFocusedChamber(null);
+            onExitDirectFocus?.();
             onComplete?.();
           }
         };
@@ -228,6 +232,7 @@ export function useChamberFocusNavigation({
       syncSnapshot,
       attachInterruptionListeners,
       removeInterruptionListeners,
+      onExitDirectFocus,
     ]
   );
 
@@ -238,9 +243,17 @@ export function useChamberFocusNavigation({
       if (isAtHeroTop(scrollY)) {
         if (!programmaticScrollActive.current) {
           if (scrollSnapshotRef.current?.navigationMode === 'direct-focus') {
-            syncSnapshot('natural-scroll', null, 0, 0);
-            setNavigationMode('natural-scroll');
-            setFocusedChamber(null);
+            const startY = scrollSnapshotRef.current.focusStartScrollY;
+            const targetY = scrollSnapshotRef.current.focusTargetScrollY;
+            const progress =
+              targetY > startY ? Math.max(0, (scrollY - startY) / (targetY - startY)) : 0;
+            // Only exit direct-focus mode once scroll is at hero and direct-focus progress has returned to 0
+            if (progress <= 0.01) {
+              syncSnapshot('natural-scroll', null, 0, 0);
+              setNavigationMode('natural-scroll');
+              setFocusedChamber(null);
+              onExitDirectFocus?.();
+            }
           }
         }
       }
@@ -250,7 +263,7 @@ export function useChamberFocusNavigation({
     return () => {
       window.removeEventListener('scroll', handlePassiveScroll);
     };
-  }, [scrollSnapshotRef, syncSnapshot]);
+  }, [scrollSnapshotRef, syncSnapshot, onExitDirectFocus]);
 
   // Cleanup on unmount
   useEffect(() => {
