@@ -1,8 +1,267 @@
-.landing-page { background: #000; }
-.heart-experience {
-  display: block; width: 100%;
-  height: calc(100svh - var(--header-height) - 3.5rem);
-  min-height: 28rem; border: 0; background: #000;
+/* Landing Page Layout for Native 3D Heart Experience */
+
+.landing-page {
+  position: relative;
+  background-color: #000000;
+  min-height: 100vh;
+  color: #f8fafc;
+  overflow-x: hidden;
 }
-.heart-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0; padding: 1rem clamp(1rem, 4vw, 3rem); color: var(--color-muted); font-size: .875rem; }
-.heart-caption a { color: var(--color-text); text-underline-offset: .25em; }
+
+/* 3D Heart Stage - Establishes positioning context for Canvas and Controls */
+.heart-stage {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - var(--header-height, 5rem));
+  height: calc(100dvh - var(--header-height, 5rem));
+  min-height: 24rem;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 3D WebGL Canvas Container - Fixed background viewport across landing experience */
+.landing-webgl-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1;
+  background-color: #000000;
+  touch-action: pan-y;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.landing-webgl-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+
+.landing-webgl-container canvas:active {
+  cursor: grabbing;
+}
+
+/* Controls Overlay - Positioned comfortably above the bottom of the visible heart stage */
+.heart-controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(
+    clamp(24px, 5vh, 56px),
+    calc(env(safe-area-inset-bottom, 0px) + 16px)
+  );
+  z-index: 10;
+  width: min(100%, 42rem);
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scene-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: auto;
+  max-width: 100%;
+}
+
+.scene-controls button {
+  appearance: none;
+  border: 1px solid rgba(203, 213, 225, 0.28);
+  border-radius: 999px;
+  padding: 0.62rem 1.1rem;
+  color: #e2e8f0;
+  background: rgba(8, 15, 30, 0.72);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+.scene-controls button:hover,
+.scene-controls button:focus-visible {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: #5eead4;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.scene-controls button[aria-pressed="true"] {
+  border-color: #2dd4bf;
+  background: rgba(45, 212, 191, 0.24);
+  color: #ccfbf1;
+}
+
+.chamber-tooltip {
+  min-height: 1.5rem;
+  margin-top: 0.75rem;
+  color: #ccfbf1;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+/* Educational Cards Overlay Container */
+.landing-overlay-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+/* Educational Information Section Cards */
+.information {
+  display: grid;
+  gap: 18vh;
+  padding: 10vh 0 20vh;
+  pointer-events: none;
+}
+
+.info-card {
+  width: min(39rem, 100%);
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 1.5rem;
+  background: rgba(2, 6, 23, 0.75);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+
+.info-card:focus {
+  outline: 1px solid rgba(94, 234, 212, 0.6);
+  outline-offset: 4px;
+}
+
+.info-card .eyebrow {
+  color: #5eead4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.info-card h2 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.03em;
+  margin-bottom: 0.85rem;
+  color: #f8fafc;
+}
+
+.info-card p {
+  color: #94a3b8;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.view-in-3d {
+  appearance: none;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  color: #5eead4;
+  background: rgba(15, 23, 42, 0.6);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-in-3d:hover,
+.view-in-3d:focus-visible {
+  background: rgba(45, 212, 191, 0.2);
+  border-color: #5eead4;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+/* Footer caption */
+.heart-caption {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  color: #64748b;
+  font-size: 0.875rem;
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 1px solid rgba(30, 41, 59, 0.5);
+}
+
+.heart-caption a {
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.heart-caption a:hover {
+  color: #5eead4;
+}
+
+/* Legacy Mode iframe */
+.heart-experience {
+  display: block;
+  width: 100%;
+  height: calc(100svh - var(--header-height, 4rem) - 3.5rem);
+  min-height: 28rem;
+  border: 0;
+  background: #000;
+}
+
+/* Responsive mobile & narrow screen adjustments */
+@media (max-width: 640px) {
+  .scene-controls {
+    gap: 0.5rem;
+  }
+  .scene-controls button {
+    padding: 0.52rem 0.85rem;
+    font-size: 0.8rem;
+  }
+  .heart-controls {
+    bottom: max(
+      clamp(16px, 3vh, 36px),
+      calc(env(safe-area-inset-bottom, 0px) + 12px)
+    );
+  }
+}
+
