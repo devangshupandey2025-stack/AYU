@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { DEFAULT_STORY_TIMING, HERO_TOP_EPSILON, isAtHeroTop, type LandingScrollSnapshot } from './heartScrollConfig';
-import { smoothstep } from './heartScrollMath';
+import { interpolateShortestAngle, smoothstep } from './heartScrollMath';
 
 interface LandingHeartSceneProps {
   autoRotate?: boolean;
@@ -19,8 +19,10 @@ const CANONICAL_ROTATION: [number, number, number] = [0.10, 1.39, -1.05];
 const CAMERA_DEFAULT_POS = new THREE.Vector3(0.0, 0.1, 4.8);
 const CONTROLS_DEFAULT_TARGET = new THREE.Vector3(0.0, 0.0, 0.0);
 
-// Locked polar angle at default elevation: arccos(0.1 / sqrt(0.01 + 23.04)) = ~1.54997 rad
-const LOCKED_POLAR_ANGLE = Math.acos(0.1 / Math.hypot(0.1, 4.8));
+// Canonical spherical coordinates relative to CONTROLS_DEFAULT_TARGET
+const CANONICAL_RADIUS = Math.hypot(0.0, 0.1, 4.8); // ~4.80104 units
+const LOCKED_POLAR_ANGLE = Math.acos(0.1 / CANONICAL_RADIUS); // ~1.54997 rad
+const CANONICAL_THETA = 0.0; // Azimuth pointing down +z axis
 
 export function LandingHeartScene({
   autoRotate = false,
@@ -45,9 +47,21 @@ export function LandingHeartScene({
     return () => mql.removeEventListener('change', handler);
   }, []);
 
-  // Story camera handoff state refs
-  const entryCameraPos = useRef<THREE.Vector3>(new THREE.Vector3().copy(CAMERA_DEFAULT_POS));
+  // Story camera handoff state refs (captured once upon leaving hero)
+  const entryRadius = useRef<number>(CANONICAL_RADIUS);
+  const entryTheta = useRef<number>(CANONICAL_THETA);
   const entryCaptured = useRef<boolean>(false);
+  const hasWarnedRadius = useRef<boolean>(false);
+
+  // Preallocated scratch objects for zero-allocation useFrame loop
+  const scratch = useMemo(
+    () => ({
+      offset: new THREE.Vector3(),
+      spherical: new THREE.Spherical(),
+      entrySpherical: new THREE.Spherical(),
+    }),
+    []
+  );
 
   // Centralized frame loop for deterministic camera handoff & OrbitControls ownership
   useFrame(() => {
@@ -65,6 +79,7 @@ export function LandingHeartScene({
         // HERO MODE: OrbitControls owns camera orientation completely.
         // DO NOT write to camera.position every frame — allows manual drag & auto-rotate to persist!
         entryCaptured.current = false;
+        hasWarnedRadius.current = false;
         controlsRef.current.enabled = true;
         controlsRef.current.enableRotate = true;
         controlsRef.current.autoRotate = autoRotate && !prefersReducedMotion;
@@ -76,10 +91,15 @@ export function LandingHeartScene({
         controlsRef.current.target.copy(CONTROLS_DEFAULT_TARGET);
         controlsRef.current.update();
 
-        // Capture hero camera position once upon crossing HERO_TOP_EPSILON
+        // Capture hero camera spherical coordinates ONCE upon crossing HERO_TOP_EPSILON
         if (!entryCaptured.current) {
-          entryCameraPos.current.copy(camera.position);
+          scratch.offset.copy(camera.position).sub(CONTROLS_DEFAULT_TARGET);
+          scratch.entrySpherical.setFromVector3(scratch.offset);
+          entryRadius.current =
+            scratch.entrySpherical.radius > 0.1 ? scratch.entrySpherical.radius : CANONICAL_RADIUS;
+          entryTheta.current = scratch.entrySpherical.theta;
           entryCaptured.current = true;
+          hasWarnedRadius.current = false;
         }
 
         const handoffProgress = smoothstep(
@@ -89,9 +109,31 @@ export function LandingHeartScene({
         );
 
         if (handoffProgress < 1.0) {
-          camera.position.lerpVectors(entryCameraPos.current, CAMERA_DEFAULT_POS, handoffProgress);
+          // ORBITAL INTERPOLATION: Preserve constant radius and locked polar angle; interpolate azimuth only
+          const currentTheta = interpolateShortestAngle(
+            entryTheta.current,
+            CANONICAL_THETA,
+            handoffProgress
+          );
+
+          scratch.spherical.set(entryRadius.current, LOCKED_POLAR_ANGLE, currentTheta);
+          camera.position.setFromSpherical(scratch.spherical).add(CONTROLS_DEFAULT_TARGET);
+          camera.lookAt(CONTROLS_DEFAULT_TARGET);
         } else {
           camera.position.copy(CAMERA_DEFAULT_POS);
+          camera.lookAt(CONTROLS_DEFAULT_TARGET);
+        }
+
+        // Development-only distance invariant verification
+        if (import.meta.env.DEV) {
+          const actualRadius = camera.position.distanceTo(CONTROLS_DEFAULT_TARGET);
+          const radiusError = Math.abs(actualRadius - entryRadius.current);
+          if (radiusError > 0.01 && !hasWarnedRadius.current) {
+            hasWarnedRadius.current = true;
+            console.warn(
+              `[HeartCamera] Camera radius changed during orbital handoff. Expected: ${entryRadius.current.toFixed(4)}, Actual: ${actualRadius.toFixed(4)}`
+            );
+          }
         }
       }
     }
@@ -142,6 +184,10 @@ export function LandingHeartScene({
   useEffect(() => {
     if (resetToken === 0) return;
     camera.position.copy(CAMERA_DEFAULT_POS);
+    entryTheta.current = CANONICAL_THETA;
+    entryRadius.current = CANONICAL_RADIUS;
+    entryCaptured.current = false;
+    hasWarnedRadius.current = false;
     if (controlsRef.current) {
       controlsRef.current.target.copy(CONTROLS_DEFAULT_TARGET);
       controlsRef.current.update();

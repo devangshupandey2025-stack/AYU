@@ -145,3 +145,26 @@ export function getTravelProgress(
 ): number {
   return smoothstep(travelStartScroll, travelEndScroll, scrollY);
 }
+
+/**
+ * Calculates the shortest signed angular difference (to - from) normalized to [-PI, +PI].
+ * Takes the shortest arc on the circle, avoiding unnecessary >= 180 degree rotations.
+ */
+export function shortestAngleDelta(from: number, to: number): number {
+  let delta = (to - from) % (Math.PI * 2);
+  if (delta > Math.PI) {
+    delta -= Math.PI * 2;
+  } else if (delta < -Math.PI) {
+    delta += Math.PI * 2;
+  }
+  return delta;
+}
+
+/**
+ * Interpolates from angle 'from' toward angle 'to' along the shortest arc on the circle
+ * by parameter t in [0, 1].
+ */
+export function interpolateShortestAngle(from: number, to: number, t: number): number {
+  return from + shortestAngleDelta(from, to) * t;
+}
+
