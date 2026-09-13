@@ -1,18 +1,24 @@
 {
-  "name": "ideas",
+  "name": "cardiosentinel",
+  "private": true,
   "version": "1.0.0",
-  "description": "CardioSentinel frontend \u2014 anatomical heart and monitoring foundation",
+  "description": "CardioSentinel — anatomical heart exploration and live physiological monitoring",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:frontend": "vite",
+    "dev:convex": "convex dev --start \"vite\"",
     "start": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "convex": "convex dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
+    "convex": "^1.17.0",
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
     "react-router-dom": "^7.18.3",
@@ -27,7 +33,6 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.0"
   },
-  "private": true,
   "engines": {
     "node": ">=22.12.0"
   }
