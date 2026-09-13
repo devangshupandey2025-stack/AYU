@@ -246,6 +246,17 @@
   .heartbeat-shape {
     transition: none !important;
   }
+  .typewriter-cursor {
+    display: none !important;
+  }
+  .feature-typewriter-tagline,
+  .feature-typewriter-description {
+    transition: none !important;
+    transform: none !important;
+  }
+  .feature-typewriter-container {
+    transition: opacity 0.3s ease !important;
+  }
 }
 
 
@@ -374,16 +385,6 @@
   outline-offset: 4px;
 }
 
-.info-card .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  margin-bottom: 0.5rem;
-  color: #7D8996;
-  transition: color 0.3s ease;
-}
-
 .info-card h2 {
   font-size: clamp(1.8rem, 4vw, 2.4rem);
   letter-spacing: -0.03em;
@@ -396,6 +397,125 @@
   font-size: 1rem;
   line-height: 1.6;
   margin-bottom: 1.5rem;
+}
+
+/* Typewriter Dynamic Story Features */
+.feature-typewriter-container {
+  transition: opacity 0.25s ease;
+  position: relative;
+}
+
+.feature-typewriter-container.is-fading-in {
+  opacity: 1;
+}
+
+.feature-typewriter-container.is-fading-out {
+  opacity: 0;
+}
+
+.feature-content-area {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Feature Title: High-end Italic Editorial Serif Display Face */
+.feature-typewriter-title {
+  font-family: "Didot", "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: #F4F6F8;
+  margin-top: 0;
+  margin-bottom: 0.95rem;
+  min-height: 2.35em; /* Accommodates up to 2 lines cleanly without card reflow */
+}
+
+/* Tagline: Modern Clean Sans-Serif with Soft Fade In/Out */
+.feature-typewriter-tagline {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: #8B9BB4;
+  margin-bottom: 0.85rem;
+  min-height: 1.5em; /* Accommodates tagline cleanly */
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.feature-typewriter-tagline.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-typewriter-tagline.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+/* Description: Modern Clean Sans-Serif with Soft Fade In/Out */
+.feature-typewriter-description {
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: #AAB4C0;
+  margin: 0;
+  min-height: 5.5em; /* Reserves height cleanly so card height never fluctuates */
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.feature-typewriter-description.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-typewriter-description.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+/* Title-Only Typewriter Cursor */
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  background-color: #5F6F82;
+  margin-left: 4px;
+  vertical-align: -0.06em;
+}
+
+.typewriter-cursor.is-solid {
+  opacity: 1;
+}
+
+.typewriter-cursor.is-blinking {
+  animation: typewriter-cursor-blink 0.65s steps(1) infinite;
+}
+
+@keyframes typewriter-cursor-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Screen reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .view-in-3d {

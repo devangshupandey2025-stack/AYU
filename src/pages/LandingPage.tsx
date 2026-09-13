@@ -15,6 +15,7 @@ import { getTravelProgress, smoothstep } from '../components/heart/heartScrollMa
 import { ChamberStoryRow } from '../components/landing/ChamberStoryRow';
 import { AutoRotateIcon } from '../components/ui/AutoRotateIcon';
 import { HeartbeatIcon } from '../components/ui/HeartbeatIcon';
+import { useFeatureScheduler } from '../hooks/useFeatureScheduler';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
@@ -25,6 +26,7 @@ export function LandingPage() {
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('heartRenderer') === 'legacy';
 
+  const { cardFeatures, requestNextFeature } = useFeatureScheduler();
   const [selectedChamber, setSelectedChamber] = useState<ChamberId | null>(null);
   const [hoveredChamber, setHoveredChamber] = useState<ChamberId | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
@@ -296,13 +298,13 @@ export function LandingPage() {
 
       {/* Educational Infographic Story Rows Container */}
       <div className="landing-overlay-container">
-        <section className="information" aria-label="Heart chamber information">
+        <section className="information" aria-label="CardioSentinel core capabilities">
           <ChamberStoryRow
             chamberId="right-atrium"
             index={1}
-            eyebrow="01 · Right side"
-            title="Right Atrium"
-            description="Receives oxygen-poor blood from the body through the superior and inferior vena cava, then passes it through the tricuspid valve."
+            cardIndex={0}
+            feature={cardFeatures[0]}
+            onCycleComplete={() => requestNextFeature(0)}
             dockRef={chamberDockRefs['right-atrium']}
             cardRef={chamberSectionRefs['right-atrium']}
             onSelectChamber={handleSelectChamber}
@@ -313,9 +315,9 @@ export function LandingPage() {
           <ChamberStoryRow
             chamberId="right-ventricle"
             index={2}
-            eyebrow="02 · Pulmonary circuit"
-            title="Right Ventricle"
-            description="Pumps oxygen-poor blood through the pulmonary valve into the pulmonary arteries and toward the lungs."
+            cardIndex={1}
+            feature={cardFeatures[1]}
+            onCycleComplete={() => requestNextFeature(1)}
             dockRef={chamberDockRefs['right-ventricle']}
             cardRef={chamberSectionRefs['right-ventricle']}
             onSelectChamber={handleSelectChamber}
@@ -326,9 +328,9 @@ export function LandingPage() {
           <ChamberStoryRow
             chamberId="left-atrium"
             index={3}
-            eyebrow="03 · Left side"
-            title="Left Atrium"
-            description="Receives oxygen-rich blood returning from the lungs through the pulmonary veins and directs it through the mitral valve."
+            cardIndex={2}
+            feature={cardFeatures[2]}
+            onCycleComplete={() => requestNextFeature(2)}
             dockRef={chamberDockRefs['left-atrium']}
             cardRef={chamberSectionRefs['left-atrium']}
             onSelectChamber={handleSelectChamber}
@@ -339,9 +341,9 @@ export function LandingPage() {
           <ChamberStoryRow
             chamberId="left-ventricle"
             index={4}
-            eyebrow="04 · Systemic circuit"
-            title="Left Ventricle"
-            description="The heart’s strongest pumping chamber sends oxygen-rich blood through the aortic valve to the entire body."
+            cardIndex={3}
+            feature={cardFeatures[3]}
+            onCycleComplete={() => requestNextFeature(3)}
             dockRef={chamberDockRefs['left-ventricle']}
             cardRef={chamberSectionRefs['left-ventricle']}
             onSelectChamber={handleSelectChamber}

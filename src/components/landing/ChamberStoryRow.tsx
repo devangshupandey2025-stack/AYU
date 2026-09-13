@@ -1,16 +1,18 @@
 import type { RefObject } from 'react';
 import type { ChamberId } from '../heart/types';
+import type { CardioSentinelFeature } from '../../data/cardioSentinelFeatures';
 import { ChamberConnector } from './ChamberConnector';
+import { FeatureTypewriter } from './FeatureTypewriter';
 
 interface ChamberStoryRowProps {
   chamberId: ChamberId;
   index: number;
-  eyebrow: string;
-  title: string;
-  description: string;
+  feature: CardioSentinelFeature;
+  cardIndex: number;
+  onCycleComplete: () => void;
   dockRef: RefObject<HTMLDivElement | null>;
   cardRef: RefObject<HTMLElement | null>;
-  onSelectChamber: (id: ChamberId) => void;
+  onSelectChamber?: (id: ChamberId) => void;
   progress: number;
   side: 'left' | 'right';
 }
@@ -18,12 +20,11 @@ interface ChamberStoryRowProps {
 export function ChamberStoryRow({
   chamberId,
   index,
-  eyebrow,
-  title,
-  description,
+  feature,
+  cardIndex,
+  onCycleComplete,
   dockRef,
   cardRef,
-  onSelectChamber,
   progress,
   side,
 }: ChamberStoryRowProps) {
@@ -43,16 +44,12 @@ export function ChamberStoryRow({
         transform: `translateY(${cardTranslateY}px)`,
       }}
     >
-      <p className="eyebrow">{eyebrow}</p>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      <button
-        type="button"
-        className="view-in-3d"
-        onClick={() => onSelectChamber(chamberId)}
-      >
-        View in 3D
-      </button>
+      <FeatureTypewriter
+        feature={feature}
+        cardIndex={cardIndex}
+        cardElementRef={cardRef}
+        onCycleComplete={onCycleComplete}
+      />
     </article>
   );
 
