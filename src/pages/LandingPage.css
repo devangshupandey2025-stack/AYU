@@ -99,6 +99,9 @@
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   backdrop-filter: blur(8px);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .scene-controls button:hover,
@@ -114,6 +117,133 @@
   background: rgba(95, 111, 130, 0.28);
   color: #F4F6F8;
 }
+
+/* Auto Rotate & Heartbeat Control Icons */
+.auto-rotate-icon,
+.heartbeat-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Auto Rotate Icon Styling & Animations */
+.auto-rotate-arrow-group {
+  transform-origin: 12px 12px;
+}
+
+.auto-rotate-arrow-group.is-spinning {
+  animation: auto-rotate-ack 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes auto-rotate-ack {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auto-rotate-track {
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.auto-rotate-head {
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.auto-rotate-slash {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  opacity: 0;
+  transition: stroke-dashoffset 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.auto-rotate-icon.is-disabled .auto-rotate-slash {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* Heartbeat Icon Styling & Animations */
+.heartbeat-pulse-group {
+  transform-origin: 12px 12px;
+}
+
+.heartbeat-shape {
+  stroke: #C93545;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: #C93545;
+  fill-opacity: 0;
+  transition: fill-opacity 0.25s ease-out;
+}
+
+.heartbeat-icon.is-enabled .heartbeat-shape {
+  fill-opacity: 1;
+}
+
+.heartbeat-pulse-group.is-pulse-on {
+  animation: heartbeat-pulse-on 0.48s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.heartbeat-pulse-group.is-pulse-off {
+  animation: heartbeat-pulse-off 0.3s ease-out forwards;
+}
+
+@keyframes heartbeat-pulse-on {
+  0% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.14);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heartbeat-pulse-off {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Reduced-motion accessibility overrides */
+@media (prefers-reduced-motion: reduce) {
+  .auto-rotate-arrow-group.is-spinning,
+  .heartbeat-pulse-group.is-pulse-on,
+  .heartbeat-pulse-group.is-pulse-off {
+    animation: none !important;
+  }
+  .auto-rotate-slash,
+  .heartbeat-shape {
+    transition: none !important;
+  }
+}
+
 
 .chamber-tooltip {
   min-height: 1.5rem;

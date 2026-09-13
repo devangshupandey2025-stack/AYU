@@ -13,6 +13,8 @@ import {
 } from '../components/heart/heartScrollConfig';
 import { getTravelProgress, smoothstep } from '../components/heart/heartScrollMath';
 import { ChamberStoryRow } from '../components/landing/ChamberStoryRow';
+import { AutoRotateIcon } from '../components/ui/AutoRotateIcon';
+import { HeartbeatIcon } from '../components/ui/HeartbeatIcon';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
@@ -269,7 +271,8 @@ export function LandingPage() {
               aria-pressed={autoRotate}
               onClick={handleToggleRotate}
             >
-              {autoRotate ? 'Auto rotate on' : 'Auto rotate off'}
+              <AutoRotateIcon enabled={autoRotate} />
+              <span>Auto Rotate</span>
             </button>
             <button
               type="button"
@@ -277,7 +280,8 @@ export function LandingPage() {
               aria-pressed={heartbeatEnabled}
               onClick={handleToggleHeartbeat}
             >
-              {heartbeatEnabled ? 'Heartbeat on' : 'Heartbeat off'}
+              <HeartbeatIcon enabled={heartbeatEnabled} />
+              <span>Heartbeat</span>
             </button>
           </div>
           <div
