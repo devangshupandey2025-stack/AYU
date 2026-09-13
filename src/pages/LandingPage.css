@@ -1,0 +1,634 @@
+/* Landing Page Layout for Native 3D Heart Experience */
+
+.landing-page {
+  position: relative;
+  background-color: #000000;
+  min-height: 100vh;
+  color: #f8fafc;
+  overflow-x: hidden;
+}
+
+/* 3D Heart Stage - Establishes positioning context for Canvas and Controls */
+.heart-stage {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - var(--header-height, 5rem));
+  height: calc(100dvh - var(--header-height, 5rem));
+  min-height: 24rem;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 3D WebGL Canvas Container - Fixed background viewport across landing experience */
+.landing-webgl-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1;
+  background-color: #000000;
+  touch-action: pan-y;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.landing-webgl-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+
+.landing-webgl-container canvas:active {
+  cursor: grabbing;
+}
+
+/* Controls Overlay - Positioned comfortably above the bottom of the visible heart stage */
+.heart-controls {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(
+    clamp(24px, 5vh, 56px),
+    calc(env(safe-area-inset-bottom, 0px) + 16px)
+  );
+  z-index: 10;
+  width: min(100%, 42rem);
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.scene-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  pointer-events: auto;
+  max-width: 100%;
+}
+
+.scene-controls button {
+  appearance: none;
+  border: 1px solid rgba(203, 213, 225, 0.28);
+  border-radius: 999px;
+  padding: 0.62rem 1.15rem;
+  min-height: 2.5rem;
+  line-height: 1;
+  color: #e2e8f0;
+  background: rgba(8, 15, 30, 0.72);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene-controls button:hover,
+.scene-controls button:focus-visible {
+  background: rgba(95, 111, 130, 0.16);
+  border-color: #7D8996;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.scene-controls button[aria-pressed="true"] {
+  border-color: #5F6F82;
+  background: rgba(95, 111, 130, 0.28);
+  color: #F4F6F8;
+}
+
+/* Auto Rotate & Heartbeat Control Icons */
+.auto-rotate-icon,
+.heartbeat-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* Auto Rotate Icon Styling & Animations */
+.auto-rotate-arrow-group {
+  transform-origin: 12px 12px;
+}
+
+.auto-rotate-arrow-group.is-spinning {
+  animation: auto-rotate-ack 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes auto-rotate-ack {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.auto-rotate-track {
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.auto-rotate-head {
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.auto-rotate-slash {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  opacity: 0;
+  transition: stroke-dashoffset 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+}
+
+.auto-rotate-icon.is-disabled .auto-rotate-slash {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* Heartbeat Icon Styling & Animations */
+.heartbeat-pulse-group {
+  transform-origin: 12px 12px;
+}
+
+.heartbeat-shape {
+  stroke: #C93545;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: #C93545;
+  fill-opacity: 0;
+  transition: fill-opacity 0.25s ease-out;
+}
+
+.heartbeat-icon.is-enabled .heartbeat-shape {
+  fill-opacity: 1;
+}
+
+.heartbeat-pulse-group.is-pulse-on {
+  animation: heartbeat-pulse-on 0.48s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.heartbeat-pulse-group.is-pulse-off {
+  animation: heartbeat-pulse-off 0.3s ease-out forwards;
+}
+
+@keyframes heartbeat-pulse-on {
+  0% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.14);
+  }
+  45% {
+    transform: scale(0.96);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes heartbeat-pulse-off {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Reduced-motion accessibility overrides */
+@media (prefers-reduced-motion: reduce) {
+  .auto-rotate-arrow-group.is-spinning,
+  .heartbeat-pulse-group.is-pulse-on,
+  .heartbeat-pulse-group.is-pulse-off {
+    animation: none !important;
+  }
+  .auto-rotate-slash,
+  .heartbeat-shape {
+    transition: none !important;
+  }
+  .typewriter-cursor {
+    display: none !important;
+  }
+  .feature-typewriter-tagline,
+  .feature-typewriter-description {
+    transition: none !important;
+    transform: none !important;
+  }
+  .feature-typewriter-container {
+    transition: opacity 0.3s ease !important;
+  }
+}
+
+
+.chamber-tooltip {
+  min-height: 1.5rem;
+  margin-top: 0.75rem;
+  color: #94A3B8;
+  font-weight: 500;
+  font-size: 0.875rem;
+  text-align: center;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+/* Educational Infographic Overlay Container */
+.landing-overlay-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2rem clamp(1rem, 3.5vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+/* Educational Information Section Rows */
+.information {
+  display: flex;
+  flex-direction: column;
+  gap: 12vh;
+  padding: 10vh 0 16vh;
+  pointer-events: none;
+}
+
+/* Alternating Infographic Story Row */
+.chamber-story-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84svh;
+  min-height: 84dvh;
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+
+.chamber-story-row.side-left {
+  flex-direction: row;
+}
+
+.chamber-story-row.side-right {
+  flex-direction: row;
+}
+
+/* 3D Chamber Projection Dock Zone */
+.chamber-dock {
+  flex: 0 0 45%;
+  max-width: 520px;
+  height: clamp(340px, 46vh, 460px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Connector Wrapper & SVGs */
+.chamber-connector-wrapper {
+  flex: 1 1 auto;
+  min-width: 60px;
+  max-width: 180px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  pointer-events: none;
+}
+
+.chamber-connector {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.connector-svg-desktop {
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+  display: block;
+}
+
+.connector-svg-mobile {
+  display: none;
+}
+
+/* Feature Content Region — Clean Boxless Editorial Layout */
+.info-card {
+  flex: 0 0 45%;
+  max-width: 500px;
+  padding: 0.5rem clamp(0.75rem, 1.8vw, 1.5rem);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: auto;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.info-card.is-active {
+  border: none;
+  box-shadow: none;
+}
+
+.info-card:focus,
+.info-card:focus-visible {
+  outline: none;
+}
+
+/* Typewriter Dynamic Story Features */
+.feature-typewriter-container {
+  transition: opacity 0.25s ease;
+  position: relative;
+}
+
+.feature-typewriter-container.is-fading-in {
+  opacity: 1;
+}
+
+.feature-typewriter-container.is-fading-out {
+  opacity: 0;
+}
+
+.feature-content-area {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* Feature Title: High-end Italic Editorial Serif Display Face */
+.feature-typewriter-title {
+  font-family: "Didot", "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: #F4F6F8;
+  margin-top: 0;
+  margin-bottom: 0.95rem;
+  min-height: 2.35em; /* Accommodates up to 2 lines cleanly without card reflow */
+}
+
+/* Tagline: Modern Clean Sans-Serif with Soft Fade In/Out */
+.feature-typewriter-tagline {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: #8B9BB4;
+  margin-bottom: 0.85rem;
+  min-height: 1.5em; /* Accommodates tagline cleanly */
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.feature-typewriter-tagline.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-typewriter-tagline.is-hidden {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+}
+
+/* Description: Modern Clean Sans-Serif with Soft Fade In/Out */
+.feature-typewriter-description {
+  font-size: 0.95rem;
+  line-height: 1.62;
+  color: #AAB4C0;
+  margin: 0;
+  min-height: 5.5em; /* Reserves height cleanly so card height never fluctuates */
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.feature-typewriter-description.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.feature-typewriter-description.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+/* Title-Only Typewriter Cursor */
+.typewriter-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  background-color: #5F6F82;
+  margin-left: 4px;
+  vertical-align: -0.06em;
+}
+
+.typewriter-cursor.is-solid {
+  opacity: 1;
+}
+
+.typewriter-cursor.is-blinking {
+  animation: typewriter-cursor-blink 0.65s steps(1) infinite;
+}
+
+@keyframes typewriter-cursor-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Screen reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.view-in-3d {
+  appearance: none;
+  border: 1px solid #5F6F82;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  color: #C5CDD6;
+  background: transparent;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-in-3d:hover,
+.view-in-3d:focus-visible {
+  background: rgba(95, 111, 130, 0.12);
+  border-color: #7D8996;
+  color: #F4F6F8;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+/* Legacy View Caption (Fallback Mode only) */
+.legacy-caption {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem);
+  color: #64748b;
+  font-size: 0.875rem;
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 1px solid rgba(30, 41, 59, 0.5);
+}
+
+.legacy-caption a {
+  color: #cbd5e1;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.legacy-caption a:hover {
+  color: #7D8996;
+}
+
+/* Legacy Mode iframe */
+.heart-experience {
+  display: block;
+  width: 100%;
+  height: calc(100svh - var(--header-height, 4rem) - 3.5rem);
+  min-height: 28rem;
+  border: 0;
+  background: #000;
+}
+
+/* Responsive mobile & tablet adjustments */
+@media (max-width: 768px) {
+  .scene-controls {
+    gap: 0.5rem;
+  }
+  .scene-controls button {
+    padding: 0.55rem 0.95rem;
+    min-height: 44px;
+    font-size: 0.8rem;
+    gap: 0.45rem;
+  }
+  .heart-controls {
+    bottom: max(
+      clamp(16px, 3vh, 36px),
+      calc(env(safe-area-inset-bottom, 0px) + 12px)
+    );
+  }
+
+  .information {
+    gap: 6vh;
+    padding: 6vh 0 16vh;
+  }
+
+  .chamber-story-row {
+    flex-direction: column !important;
+    min-height: auto;
+    gap: 0.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .chamber-story-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .chamber-story-row .chamber-dock {
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+    height: 260px;
+  }
+
+  .chamber-story-row .chamber-connector-wrapper {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    height: 48px;
+  }
+
+  .connector-svg-desktop {
+    display: none;
+  }
+
+  .connector-svg-mobile {
+    display: block;
+    width: 24px;
+    height: 48px;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .chamber-story-row .info-card {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+

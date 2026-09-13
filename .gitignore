@@ -1,21 +1,25 @@
-node_modules
-dist
-.DS_Store
-*.local
+# Dependencies & Build Output
+node_modules/
+dist/
+.wrangler/
 
-# Environment / secrets — .env.example is the tracked template
+# Operating System & Editors
+.DS_Store
+*.log
+*.local
+.idea/
+.commandcode/
+
+# Environment & Secrets
 .env
 .env.*
 !.env.example
 
-# Cloudflare wrangler local state
-.wrangler/
+# Local Reference Documents
+/CARDIOSENTINEL_ROADMAP.md
+/docs/audit/FRONTEND_AUDIT.md
 
-# Local tooling / IDE
-.idea/
-.commandcode/
-
-# Downloadable installers
+# Downloadable Installers
 *.exe
 
 # ESP32 firmware (device sketches + secrets.h hold live credentials)

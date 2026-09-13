@@ -1,27 +1,39 @@
 {
-  "name": "cardio",
+  "name": "cardiosentinel",
   "private": true,
   "version": "1.0.0",
+  "description": "CardioSentinel — anatomical heart exploration and live physiological monitoring",
   "type": "module",
   "scripts": {
-    "dev": "convex dev --start \"vite\"",
+    "dev": "vite",
     "dev:frontend": "vite",
-    "build": "tsc && vite build",
+    "dev:convex": "convex dev --start \"vite\"",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "convex": "convex dev",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.8",
+    "@react-three/fiber": "^9.7.0",
     "convex": "^1.17.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": "~19.2.0",
+    "react-dom": "~19.2.0",
+    "react-router-dom": "^7.18.3",
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "typescript": "^5.6.3",
-    "vite": "^6.0.0"
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "@types/three": "^0.185.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

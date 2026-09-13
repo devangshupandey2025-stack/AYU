@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Interactive 3D Anatomical Human Heart visualization." />
+    <meta name="theme-color" content="#000000" />
+    <title>3D Anatomical Heart</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css" />
+
+  </head>
+  <body>
+    <!-- 3D WebGL Canvas Viewport -->
+    <div id="webgl-container" aria-label="3D Anatomical Human Heart Viewport"></div>
+
+    <!-- Minimal Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" aria-live="polite">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <div class="loading-text">Loading anatomical model...</div>
+    </div>
+
+    <main class="app-container" id="app">
+      <section class="hero" aria-labelledby="page-title">
+        <h1 id="page-title" class="sr-only">Interactive anatomical heart</h1>
+        <div class="scene-controls" aria-label="Heart model controls">
+          <button type="button" id="reset-view">Reset view</button>
+          <button type="button" id="toggle-rotate" aria-pressed="false">Auto rotate</button>
+          <button type="button" id="toggle-heartbeat" aria-pressed="true">Heartbeat on</button>
+        </div>
+        <div id="chamber-tooltip" class="chamber-tooltip" aria-live="polite"></div>
+      </section>
+
+      <section class="information" aria-label="Heart chamber information">
+        <article id="right-atrium-info" class="info-card" tabindex="-1">
+          <p class="eyebrow">01 · Right side</p><h2>Right Atrium</h2>
+          <p>Receives oxygen-poor blood from the body through the superior and inferior vena cava, then passes it through the tricuspid valve.</p>
+          <button type="button" class="view-in-3d" data-chamber="VH_M_right_cardiac_atrium">View in 3D</button>
+        </article>
+        <article id="right-ventricle-info" class="info-card" tabindex="-1">
+          <p class="eyebrow">02 · Pulmonary circuit</p><h2>Right Ventricle</h2>
+          <p>Pumps oxygen-poor blood through the pulmonary valve into the pulmonary arteries and toward the lungs.</p>
+          <button type="button" class="view-in-3d" data-chamber="VH_M_heart_right_ventricle">View in 3D</button>
+        </article>
+        <article id="left-atrium-info" class="info-card" tabindex="-1">
+          <p class="eyebrow">03 · Left side</p><h2>Left Atrium</h2>
+          <p>Receives oxygen-rich blood returning from the lungs through the pulmonary veins and directs it through the mitral valve.</p>
+          <button type="button" class="view-in-3d" data-chamber="VH_M_left_cardiac_atrium">View in 3D</button>
+        </article>
+        <article id="left-ventricle-info" class="info-card" tabindex="-1">
+          <p class="eyebrow">04 · Systemic circuit</p><h2>Left Ventricle</h2>
+          <p>The heart’s strongest pumping chamber sends oxygen-rich blood through the aortic valve to the entire body.</p>
+          <button type="button" class="view-in-3d" data-chamber="VH_M_heart_left_ventricle">View in 3D</button>
+        </article>
+      </section>
+    </main>
+
+    <!-- Application Script -->
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

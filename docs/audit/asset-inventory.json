@@ -1,0 +1,1078 @@
+[
+  {
+    "file": "models/VH_M_Heart.glb",
+    "bytes": 4071500,
+    "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+    "asset": {
+      "version": "2.0",
+      "generator": "babylon.js glTF exporter for Autodesk MAYA 2022.2 v20211115.1"
+    },
+    "scene": 0,
+    "scenes": [
+      {
+        "nodes": [
+          0
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "children": [
+          1,
+          6,
+          12
+        ],
+        "name": "VH_M_heart"
+      },
+      {
+        "children": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "name": "VH_M_heart_valve"
+      },
+      {
+        "mesh": 0,
+        "name": "VH_M_mitral_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "mitral valve",
+          "ontologyid": "UBERON:0002135",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002135",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 1,
+        "name": "VH_M_tricuspid_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "tricuspid valve",
+          "ontologyid": "UBERON:0002134",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002134",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 2,
+        "name": "VH_M_aortic_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "aortic valve",
+          "ontologyid": "UBERON:0002137",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002137",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 3,
+        "name": "VH_M_pulmonary_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "pulmonary valve",
+          "ontologyid": "UBERON:0002146",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002146",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "children": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "name": "VH_M_papillary_muscle_of_heart"
+      },
+      {
+        "mesh": 4,
+        "name": "VH_M_papillary_muscle_of_heart_anterior",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Anterior papillary muscle of left ventricle",
+          "ontologyid": "FMA:7264",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7264",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 5,
+        "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Anterolateral head of lateral papillary muscle of left ventricle",
+          "ontologyid": "FMA:7265",
+          "representation_of": "http://purl.org/sig/ont/fma/fma72655",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 6,
+        "name": "VH_M_papillary_muscle_of_heart_medial",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Septal papillary muscle of right ventricle",
+          "ontologyid": "FMA:7262",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7262",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 7,
+        "name": "VH_M_papillary_muscle_of_heart_posterior",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Posterior papillary muscle of right ventricle",
+          "ontologyid": "FMA:7261",
+          "representation_of": "http://purl.org/sig/ont/fma/fma72611",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 8,
+        "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Posteromedial head of posterior papillary muscle of left ventricle",
+          "ontologyid": "FMA:7267",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7267",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "children": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "name": "VH_M_cardiac_chamber"
+      },
+      {
+        "mesh": 9,
+        "name": "VH_M_left_cardiac_atrium",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "left cardiac atrium",
+          "ontologyid": "UBERON:0002079",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002079",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 10,
+        "name": "VH_M_right_cardiac_atrium",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "right cardiac atrium",
+          "ontologyid": "UBERON:0002078",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002078",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 11,
+        "name": "VH_M_heart_right_ventricle",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "heart right ventricle",
+          "ontologyid": "UBERON:0002080",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002080",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 12,
+        "name": "VH_M_interventricular_septum",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "interventricular septum",
+          "ontologyid": "UBERON:0002094",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002094",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 13,
+        "name": "VH_M_heart_left_ventricle",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "heart left ventricle",
+          "ontologyid": "UBERON:0002084",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002084",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      }
+    ],
+    "meshes": [
+      {
+        "name": "VH_M_mitral_valve",
+        "primitives": [
+          {
+            "vertices": 3234,
+            "indices": 19404,
+            "min": [
+              0.00437428663,
+              0.456529,
+              -0.00353920925
+            ],
+            "max": [
+              0.040971268,
+              0.497614324,
+              0.0269172415
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_tricuspid_valve",
+        "primitives": [
+          {
+            "vertices": 6245,
+            "indices": 37470,
+            "min": [
+              -0.0243575852,
+              0.4368461,
+              0.0268870462
+            ],
+            "max": [
+              0.0133703193,
+              0.483038574,
+              0.06448795
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_aortic_valve",
+        "primitives": [
+          {
+            "vertices": 1372,
+            "indices": 8040,
+            "min": [
+              -0.005520916,
+              0.486516178,
+              0.0179098155
+            ],
+            "max": [
+              0.0191530641,
+              0.511926651,
+              0.03936688
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_pulmonary_valve",
+        "primitives": [
+          {
+            "vertices": 6644,
+            "indices": 39864,
+            "min": [
+              0.00436516153,
+              0.496385247,
+              0.03076936
+            ],
+            "max": [
+              0.0300822947,
+              0.52060616,
+              0.0537916347
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterior",
+        "primitives": [
+          {
+            "vertices": 341,
+            "indices": 1914,
+            "min": [
+              0.00733006652,
+              0.4457935,
+              0.0689485744
+            ],
+            "max": [
+              0.0305818059,
+              0.4602303,
+              0.0853312
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "primitives": [
+          {
+            "vertices": 261,
+            "indices": 1554,
+            "min": [
+              0.03084978,
+              0.4550368,
+              0.02344627
+            ],
+            "max": [
+              0.0600966066,
+              0.4836225,
+              0.0604038052
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_medial",
+        "primitives": [
+          {
+            "vertices": 90,
+            "indices": 456,
+            "min": [
+              0.0212490726,
+              0.440913379,
+              0.0503119752
+            ],
+            "max": [
+              0.02756081,
+              0.447040677,
+              0.0588073544
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posterior",
+        "primitives": [
+          {
+            "vertices": 77,
+            "indices": 393,
+            "min": [
+              0.008377033,
+              0.431416184,
+              0.0553210527
+            ],
+            "max": [
+              0.01677544,
+              0.436867118,
+              0.0621636
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "primitives": [
+          {
+            "vertices": 290,
+            "indices": 1728,
+            "min": [
+              0.0318378471,
+              0.451972723,
+              0.0250845
+            ],
+            "max": [
+              0.0590670966,
+              0.464549541,
+              0.0587493964
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_left_cardiac_atrium",
+        "primitives": [
+          {
+            "vertices": 16967,
+            "indices": 101838,
+            "min": [
+              -0.03211241,
+              0.4565565,
+              -0.0150267193
+            ],
+            "max": [
+              0.0408494659,
+              0.5287121,
+              0.0319449268
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_right_cardiac_atrium",
+        "primitives": [
+          {
+            "vertices": 24068,
+            "indices": 144558,
+            "min": [
+              -0.04344825,
+              0.433007568,
+              0.00297307852
+            ],
+            "max": [
+              0.008695033,
+              0.5288064,
+              0.0657831654
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_heart_right_ventricle",
+        "primitives": [
+          {
+            "vertices": 13761,
+            "indices": 82866,
+            "min": [
+              -0.0238987412,
+              0.423371166,
+              0.0248448085
+            ],
+            "max": [
+              0.059220206,
+              0.5210455,
+              0.09018852
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_interventricular_septum",
+        "primitives": [
+          {
+            "vertices": 4039,
+            "indices": 24222,
+            "min": [
+              0.006640857,
+              0.4270136,
+              0.0167534444
+            ],
+            "max": [
+              0.0585137829,
+              0.499496251,
+              0.08351639
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_heart_left_ventricle",
+        "primitives": [
+          {
+            "vertices": 4677,
+            "indices": 28050,
+            "min": [
+              0.00453871535,
+              0.4258946,
+              -0.004836521
+            ],
+            "max": [
+              0.0809029341,
+              0.5027066,
+              0.08776849
+            ],
+            "material": 0
+          }
+        ]
+      }
+    ],
+    "animations": [],
+    "skins": [],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5882,
+            0.1764,
+            0.1647,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.249303535
+        },
+        "name": "heart_mat"
+      }
+    ],
+    "images": []
+  },
+  {
+    "file": "models/heart.glb",
+    "bytes": 4071500,
+    "sha256": "b1237e7e765178e9357fd2ea7ccf19d55d0bf9ca55e187886635febe28244c70",
+    "asset": {
+      "version": "2.0",
+      "generator": "babylon.js glTF exporter for Autodesk MAYA 2022.2 v20211115.1"
+    },
+    "scene": 0,
+    "scenes": [
+      {
+        "nodes": [
+          0
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "children": [
+          1,
+          6,
+          12
+        ],
+        "name": "VH_M_heart"
+      },
+      {
+        "children": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "name": "VH_M_heart_valve"
+      },
+      {
+        "mesh": 0,
+        "name": "VH_M_mitral_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "mitral valve",
+          "ontologyid": "UBERON:0002135",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002135",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 1,
+        "name": "VH_M_tricuspid_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "tricuspid valve",
+          "ontologyid": "UBERON:0002134",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002134",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 2,
+        "name": "VH_M_aortic_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "aortic valve",
+          "ontologyid": "UBERON:0002137",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002137",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 3,
+        "name": "VH_M_pulmonary_valve",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "pulmonary valve",
+          "ontologyid": "UBERON:0002146",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002146",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "children": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "name": "VH_M_papillary_muscle_of_heart"
+      },
+      {
+        "mesh": 4,
+        "name": "VH_M_papillary_muscle_of_heart_anterior",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Anterior papillary muscle of left ventricle",
+          "ontologyid": "FMA:7264",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7264",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 5,
+        "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Anterolateral head of lateral papillary muscle of left ventricle",
+          "ontologyid": "FMA:7265",
+          "representation_of": "http://purl.org/sig/ont/fma/fma72655",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 6,
+        "name": "VH_M_papillary_muscle_of_heart_medial",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Septal papillary muscle of right ventricle",
+          "ontologyid": "FMA:7262",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7262",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 7,
+        "name": "VH_M_papillary_muscle_of_heart_posterior",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Posterior papillary muscle of right ventricle",
+          "ontologyid": "FMA:7261",
+          "representation_of": "http://purl.org/sig/ont/fma/fma72611",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 8,
+        "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "Posteromedial head of posterior papillary muscle of left ventricle",
+          "ontologyid": "FMA:7267",
+          "representation_of": "http://purl.org/sig/ont/fma/fma7267",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "children": [
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "name": "VH_M_cardiac_chamber"
+      },
+      {
+        "mesh": 9,
+        "name": "VH_M_left_cardiac_atrium",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "left cardiac atrium",
+          "ontologyid": "UBERON:0002079",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002079",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 10,
+        "name": "VH_M_right_cardiac_atrium",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "right cardiac atrium",
+          "ontologyid": "UBERON:0002078",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002078",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 11,
+        "name": "VH_M_heart_right_ventricle",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "heart right ventricle",
+          "ontologyid": "UBERON:0002080",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002080",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 12,
+        "name": "VH_M_interventricular_septum",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "interventricular septum",
+          "ontologyid": "UBERON:0002094",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002094",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      },
+      {
+        "mesh": 13,
+        "name": "VH_M_heart_left_ventricle",
+        "extras": {
+          "currentUVSet": "map1",
+          "anatomical_structure_of": "#VHMHeart",
+          "source_spatial_entity": "#VHMaleOrgans",
+          "label": "heart left ventricle",
+          "ontologyid": "UBERON:0002084",
+          "representation_of": "http://purl.obolibrary.org/obo/UBERON_0002084",
+          "glb_file_of_single_organs": "VH_M_Heart&lf;"
+        }
+      }
+    ],
+    "meshes": [
+      {
+        "name": "VH_M_mitral_valve",
+        "primitives": [
+          {
+            "vertices": 3234,
+            "indices": 19404,
+            "min": [
+              0.00437428663,
+              0.456529,
+              -0.00353920925
+            ],
+            "max": [
+              0.040971268,
+              0.497614324,
+              0.0269172415
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_tricuspid_valve",
+        "primitives": [
+          {
+            "vertices": 6245,
+            "indices": 37470,
+            "min": [
+              -0.0243575852,
+              0.4368461,
+              0.0268870462
+            ],
+            "max": [
+              0.0133703193,
+              0.483038574,
+              0.06448795
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_aortic_valve",
+        "primitives": [
+          {
+            "vertices": 1372,
+            "indices": 8040,
+            "min": [
+              -0.005520916,
+              0.486516178,
+              0.0179098155
+            ],
+            "max": [
+              0.0191530641,
+              0.511926651,
+              0.03936688
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_pulmonary_valve",
+        "primitives": [
+          {
+            "vertices": 6644,
+            "indices": 39864,
+            "min": [
+              0.00436516153,
+              0.496385247,
+              0.03076936
+            ],
+            "max": [
+              0.0300822947,
+              0.52060616,
+              0.0537916347
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterior",
+        "primitives": [
+          {
+            "vertices": 341,
+            "indices": 1914,
+            "min": [
+              0.00733006652,
+              0.4457935,
+              0.0689485744
+            ],
+            "max": [
+              0.0305818059,
+              0.4602303,
+              0.0853312
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_anterolateral",
+        "primitives": [
+          {
+            "vertices": 261,
+            "indices": 1554,
+            "min": [
+              0.03084978,
+              0.4550368,
+              0.02344627
+            ],
+            "max": [
+              0.0600966066,
+              0.4836225,
+              0.0604038052
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_medial",
+        "primitives": [
+          {
+            "vertices": 90,
+            "indices": 456,
+            "min": [
+              0.0212490726,
+              0.440913379,
+              0.0503119752
+            ],
+            "max": [
+              0.02756081,
+              0.447040677,
+              0.0588073544
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posterior",
+        "primitives": [
+          {
+            "vertices": 77,
+            "indices": 393,
+            "min": [
+              0.008377033,
+              0.431416184,
+              0.0553210527
+            ],
+            "max": [
+              0.01677544,
+              0.436867118,
+              0.0621636
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_papillary_muscle_of_heart_posteromedial",
+        "primitives": [
+          {
+            "vertices": 290,
+            "indices": 1728,
+            "min": [
+              0.0318378471,
+              0.451972723,
+              0.0250845
+            ],
+            "max": [
+              0.0590670966,
+              0.464549541,
+              0.0587493964
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_left_cardiac_atrium",
+        "primitives": [
+          {
+            "vertices": 16967,
+            "indices": 101838,
+            "min": [
+              -0.03211241,
+              0.4565565,
+              -0.0150267193
+            ],
+            "max": [
+              0.0408494659,
+              0.5287121,
+              0.0319449268
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_right_cardiac_atrium",
+        "primitives": [
+          {
+            "vertices": 24068,
+            "indices": 144558,
+            "min": [
+              -0.04344825,
+              0.433007568,
+              0.00297307852
+            ],
+            "max": [
+              0.008695033,
+              0.5288064,
+              0.0657831654
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_heart_right_ventricle",
+        "primitives": [
+          {
+            "vertices": 13761,
+            "indices": 82866,
+            "min": [
+              -0.0238987412,
+              0.423371166,
+              0.0248448085
+            ],
+            "max": [
+              0.059220206,
+              0.5210455,
+              0.09018852
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_interventricular_septum",
+        "primitives": [
+          {
+            "vertices": 4039,
+            "indices": 24222,
+            "min": [
+              0.006640857,
+              0.4270136,
+              0.0167534444
+            ],
+            "max": [
+              0.0585137829,
+              0.499496251,
+              0.08351639
+            ],
+            "material": 0
+          }
+        ]
+      },
+      {
+        "name": "VH_M_heart_left_ventricle",
+        "primitives": [
+          {
+            "vertices": 4677,
+            "indices": 28050,
+            "min": [
+              0.00453871535,
+              0.4258946,
+              -0.004836521
+            ],
+            "max": [
+              0.0809029341,
+              0.5027066,
+              0.08776849
+            ],
+            "material": 0
+          }
+        ]
+      }
+    ],
+    "animations": [],
+    "skins": [],
+    "materials": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.5882,
+            0.1764,
+            0.1647,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.249303535
+        },
+        "name": "heart_mat"
+      }
+    ],
+    "images": []
+  }
+]
