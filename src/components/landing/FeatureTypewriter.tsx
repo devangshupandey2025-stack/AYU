@@ -18,29 +18,32 @@ export type TypewriterPhase =
   | 'deleting-title'    // Title deletes character-by-character
   | 'requesting-next';  // Blank title, brief beat, request next feature
 
+// Authoritative 5-second total feature cycle budget & safety floor
+export const FEATURE_TOTAL_DURATION = 5000;
+export const MIN_HOLD_DURATION = 1000;
+
 // Timing configuration
 const TIMING = {
   // Pause after title completes before tagline fades in
-  pauseAfterTitle: 120,
+  pauseAfterTitle: 100,
 
   // Stagger between tagline fade-in and description fade-in
-  supportStagger: 110,
+  supportStagger: 100,
 
   // Time allowed for description fade-in to settle before hold begins
-  descSettleTime: 350,
-
-  // Reading hold duration
-  holdDesktop: 5200,
-  holdMobile: 6500,
+  descSettleTime: 250,
 
   // Duration for supporting content (tagline, desc) to fade out before title deletion
-  supportFadeOutDuration: 280,
+  supportFadeOutDuration: 250,
+
+  // Average backspace deletion delay per character (used to budget exit phase)
+  avgDeleteDelay: 18,
 
   // Pause after full title deletion before requesting next feature
-  betweenFeatures: 180,
+  betweenFeatures: 100,
 
   // Hover leave grace period before resuming
-  resumeGrace: 900,
+  resumeGrace: 600,
 };
 
 /**
@@ -63,7 +66,7 @@ function getTitleDeletingDelay(): number {
 
 export function FeatureTypewriter({
   feature,
-  cardIndex: _cardIndex,
+  cardIndex,
   onCycleComplete,
   cardElementRef,
 }: FeatureTypewriterProps) {
@@ -98,6 +101,10 @@ export function FeatureTypewriter({
   const isFocusedRef = useRef(false);
   const isDocumentHiddenRef = useRef(false);
   const hoverResumeTimerRef = useRef<number | null>(null);
+
+  // Active cycle timing instrumentation
+  const cycleStartTimeRef = useRef<number>(0);
+  const lastActiveTimestampRef = useRef<number>(performance.now());
 
   // Cycle completion callback ref to guard against stale closures
   const onCycleCompleteRef = useRef(onCycleComplete);
@@ -153,6 +160,8 @@ export function FeatureTypewriter({
   // 3. Initial scroll activation trigger -> starts title typing directly
   useEffect(() => {
     if (hasActivated && phase === 'idle') {
+      cycleStartTimeRef.current = performance.now();
+      lastActiveTimestampRef.current = performance.now();
       setPhase('typing-title');
     }
   }, [hasActivated, phase]);
@@ -168,12 +177,14 @@ export function FeatureTypewriter({
       setReducedMotionFadingOut(false);
       // If already activated, begin next cycle with title typing
       if (hasActivatedRef.current) {
+        cycleStartTimeRef.current = performance.now();
+        lastActiveTimestampRef.current = performance.now();
         setPhase('typing-title');
       }
     }
   }, [feature.id]);
 
-  // 5. Reduced-motion lifecycle: instant display + crossfade rotation
+  // 5. Reduced-motion lifecycle: instant display + crossfade rotation (5s total)
   useEffect(() => {
     if (!prefersReducedMotion || !hasActivated) return;
 
@@ -183,8 +194,8 @@ export function FeatureTypewriter({
     setReducedMotionFadingOut(false);
 
     let timer: number | null = null;
-    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-    const holdTime = isMobile ? TIMING.holdMobile : TIMING.holdDesktop;
+    // In reduced motion, 300ms fade in, 4300ms hold, 300ms fade out, 100ms gap = 5000ms total
+    const reducedMotionHold = FEATURE_TOTAL_DURATION - 700;
 
     timer = window.setTimeout(() => {
       if (!isVisibleRef.current || isHoveredRef.current || isFocusedRef.current || isDocumentHiddenRef.current) {
@@ -194,7 +205,7 @@ export function FeatureTypewriter({
       window.setTimeout(() => {
         onCycleCompleteRef.current();
       }, 300);
-    }, holdTime);
+    }, reducedMotionHold);
 
     return () => {
       if (timer !== null) window.clearTimeout(timer);
@@ -208,14 +219,25 @@ export function FeatureTypewriter({
     let timer: number | null = null;
 
     const tick = () => {
-      // Pause check: offscreen, document hidden
+      const now = performance.now();
+
+      // Pause check: offscreen or tab hidden
       if (!isVisibleRef.current || isDocumentHiddenRef.current) {
+        if (cycleStartTimeRef.current > 0) {
+          cycleStartTimeRef.current += (now - lastActiveTimestampRef.current);
+        }
+        lastActiveTimestampRef.current = now;
         timer = window.setTimeout(tick, 150);
         return;
       }
 
+      lastActiveTimestampRef.current = now;
+
       switch (phase) {
         case 'typing-title': {
+          if (cycleStartTimeRef.current === 0) {
+            cycleStartTimeRef.current = performance.now();
+          }
           if (titleCount < feature.title.length) {
             const nextChar = feature.title[titleCount];
             const delay = getTitleTypingDelay(nextChar);
@@ -248,14 +270,19 @@ export function FeatureTypewriter({
         }
 
         case 'holding': {
-          // If hovered or focused, hold indefinitely
+          // If hovered or focused, hold indefinitely (user intentional read override)
           if (isHoveredRef.current || isFocusedRef.current) {
             timer = window.setTimeout(tick, 200);
             return;
           }
 
-          const isMobile = typeof window !== 'undefined' && window.innerWidth <= 768;
-          const holdTime = isMobile ? TIMING.holdMobile : TIMING.holdDesktop;
+          // Calculate dynamic hold duration from remaining 5-second budget
+          const elapsed = cycleStartTimeRef.current > 0 ? now - cycleStartTimeRef.current : 0;
+          const estimatedDeleteDuration = feature.title.length * TIMING.avgDeleteDelay;
+          const exitBudget = TIMING.supportFadeOutDuration + estimatedDeleteDuration + TIMING.betweenFeatures;
+          const remainingBudget = FEATURE_TOTAL_DURATION - elapsed;
+          const targetHold = remainingBudget - exitBudget;
+          const holdTime = Math.max(MIN_HOLD_DURATION, Math.round(targetHold));
 
           timer = window.setTimeout(() => {
             // Recheck hover before fading out support
@@ -286,6 +313,12 @@ export function FeatureTypewriter({
               setTitleCount((prev) => prev - 1);
             }, delay);
           } else {
+            if (import.meta.env.DEV && cycleStartTimeRef.current > 0) {
+              const totalDuration = Math.round(performance.now() - cycleStartTimeRef.current);
+              console.log(
+                `[CardioSentinel Typewriter] Card ${cardIndex + 1} | "${feature.title}" (${feature.title.length} chars) cycle: ${totalDuration}ms (target: ${FEATURE_TOTAL_DURATION}ms)`
+              );
+            }
             setPhase('requesting-next');
           }
           break;
@@ -309,7 +342,8 @@ export function FeatureTypewriter({
   }, [
     phase,
     titleCount,
-    feature.title.length,
+    feature.title,
+    cardIndex,
     hasActivated,
     prefersReducedMotion,
   ]);

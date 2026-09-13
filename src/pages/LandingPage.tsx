@@ -222,7 +222,7 @@ export function LandingPage() {
           src="/legacy.html"
           title="Interactive anatomical heart and chamber information (Legacy Mode)"
         />
-        <p className="heart-caption">
+        <p className="legacy-caption">
           Educational anatomy · Simulated heartbeat (Legacy View)
           <a href="/?heartRenderer=r3f">Switch to Native R3F</a>
         </p>
@@ -352,11 +352,6 @@ export function LandingPage() {
           />
         </section>
       </div>
-
-      <footer className="heart-caption">
-        <span>Educational anatomy · Simulated heartbeat (67.2 BPM)</span>
-        <a href="/?heartRenderer=legacy">Compare with Legacy Three.js</a>
-      </footer>
     </main>
   );
 }
