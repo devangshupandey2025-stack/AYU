@@ -424,6 +424,12 @@ export function AboutPage() {
                   <line x1="300" y1="30" x2="300" y2="52" stroke="rgba(255,255,255,0.85)" strokeWidth="2" />
                   <polygon points="293,50 300,62 307,50" fill="rgba(255,255,255,0.85)" />
                 </svg>
+                <div className="about-hw-mobile-arrow-wrap" aria-hidden="true">
+                  <svg viewBox="0 0 24 55" className="about-hw-mobile-svg">
+                    <line x1="12" y1="0" x2="12" y2="42" stroke="rgba(255,255,255,0.75)" strokeWidth="2" />
+                    <polygon points="6,40 12,52 18,40" fill="rgba(255,255,255,0.75)" />
+                  </svg>
+                </div>
                 <span className="about-hw-bus-label">Synchronous Serial Telemetry Bus (I²C / High-Speed ADC)</span>
               </div>
 

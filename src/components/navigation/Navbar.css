@@ -6,9 +6,9 @@
 
 .occlusense-navbar-root {
   position: fixed;
-  top: clamp(12px, 2vh, 18px);
-  left: clamp(16px, 3vw, 28px);
-  right: clamp(16px, 3vw, 28px);
+  top: max(clamp(12px, 2vh, 18px), env(safe-area-inset-top, 12px));
+  left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 14px));
+  right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 14px));
   z-index: 1000;
   pointer-events: none; /* Passes heart dragging through surrounding space */
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -318,6 +318,10 @@
   padding: 22px 20px;
   flex-direction: column;
   gap: 18px;
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   animation: occlusenseMenuIn 220ms ease-out;
 }
 
@@ -388,27 +392,34 @@
    RESPONSIVE BREAKPOINTS
    ============================================================ */
 
-/* Tablet (1080px and down) */
-@media (max-width: 1080px) {
+/* Tablet (1120px down to 961px) */
+@media (max-width: 1120px) {
   .occlusense-nav-center {
-    gap: 16px;
+    gap: clamp(10px, 1.5vw, 18px);
   }
   .occlusense-nav-link {
-    font-size: 14px;
-    padding: 8px 2px;
+    font-size: 13.5px;
+    padding: 6px 2px;
+  }
+  .occlusense-auth-group {
+    gap: 8px;
   }
   .occlusense-btn-login {
-    min-width: 96px;
-    padding: 0 16px;
+    min-width: 88px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    height: 38px;
   }
   .occlusense-btn-signup {
-    min-width: 104px;
-    padding: 0 18px;
+    min-width: 96px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    height: 38px;
   }
 }
 
-/* Mobile Transition (880px and down) */
-@media (max-width: 880px) {
+/* Mobile & Tablet Portrait Transition (960px and down) */
+@media (max-width: 960px) {
   .occlusense-nav-center,
   .occlusense-auth-group {
     display: none;
@@ -422,6 +433,53 @@
   }
   .occlusense-mobile-menu.is-open {
     display: flex;
+  }
+}
+
+/* Small Mobile (360px and down) */
+@media (max-width: 360px) {
+  .occlusense-navbar-root {
+    left: 8px;
+    right: 8px;
+  }
+  .occlusense-navbar-shell {
+    height: 56px;
+    padding: 0 12px;
+  }
+  .occlusense-brand-text {
+    font-size: 18px;
+  }
+  .occlusense-brand {
+    gap: 8px;
+  }
+}
+
+/* Landscape Mobile (Short viewports <= 500px height) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .occlusense-navbar-root {
+    top: max(6px, env(safe-area-inset-top, 6px));
+  }
+  .occlusense-navbar-shell {
+    height: 48px;
+    border-radius: 14px;
+    padding: 0 14px;
+  }
+  .occlusense-brand-text {
+    font-size: 17px;
+  }
+  .occlusense-brand-icon {
+    width: 20px;
+    height: 14px;
+  }
+  .occlusense-mobile-menu {
+    padding: 12px 16px;
+    gap: 10px;
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+  }
+  .occlusense-mobile-link {
+    padding: 6px 8px;
+    font-size: 14px;
   }
 }
 

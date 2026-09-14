@@ -60,7 +60,7 @@
 }
 
 .about-section-heading {
-  font-size: clamp(2rem, 3.8vw, 2.75rem);
+  font-size: clamp(1.65rem, 3.8vw, 2.75rem);
   font-weight: 550;
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -88,7 +88,7 @@
 }
 
 .about-hero-title {
-  font-size: clamp(2.5rem, 5.5vw, 4.4rem);
+  font-size: clamp(1.85rem, 5.5vw, 4.4rem);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -147,7 +147,7 @@
 .about-callout-quote {
   font-family: "Didot", "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
   font-style: italic;
-  font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+  font-size: clamp(1.75rem, 4.5vw, 3.8rem);
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.025em;
@@ -320,6 +320,10 @@
   height: 65px;
 }
 
+.about-hw-mobile-arrow-wrap {
+  display: none;
+}
+
 .about-hw-bus-label {
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -365,6 +369,7 @@
 
 /* Vertical Stream Connector */
 .about-hw-stream-connector {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -989,6 +994,12 @@
     width: 100%;
   }
 
+  .about-pipeline-row-bottom .about-pipeline-step:last-child {
+    grid-column: 1 / -1;
+    max-width: 50%;
+    margin-inline: auto;
+  }
+
   .about-pipeline-step {
     min-height: 220px;
     padding: 26px 20px;
@@ -1000,8 +1011,6 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
-
-
 
   .about-arch-dynamic-card {
     position: static !important;
@@ -1022,6 +1031,13 @@
 
   .about-questions-row {
     grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .about-questions-row .about-question-card:last-child {
+    grid-column: 1 / -1;
+    max-width: 50%;
+    margin-inline: auto;
   }
 
   /* Triad layout adapts on tablet/mobile */
@@ -1055,8 +1071,10 @@
     gap: 14px;
   }
 
-  .about-pipeline-row-bottom .about-pipeline-step {
-    width: 100%;
+  .about-pipeline-row-bottom .about-pipeline-step:last-child {
+    grid-column: auto;
+    max-width: 100%;
+    margin-inline: 0;
   }
 
   .about-pipeline-step {
@@ -1067,10 +1085,102 @@
   .about-sensor-group {
     grid-template-columns: 1fr;
     gap: 14px;
+    width: 100%;
   }
 
   .about-converging-svg {
     display: none;
+  }
+
+  .about-hw-converging-connector {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 0 28px 0;
+  }
+
+  .about-hw-converging-connector::before,
+  .about-hw-converging-connector::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  .about-hw-mobile-arrow-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 52px;
+    margin: 0 auto 12px auto;
+  }
+
+  .about-hw-mobile-svg {
+    width: 24px;
+    height: 52px;
+    display: block;
+  }
+
+  .about-hw-bus-label {
+    display: block;
+    text-align: center;
+    max-width: 300px;
+    margin-inline: auto;
+    font-size: 11px;
+    line-height: 1.45;
+    letter-spacing: 0.05em;
+    color: rgba(255, 255, 255, 0.48);
+  }
+
+  .about-microcontroller-card {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .about-hw-stream-connector {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 0 28px 0;
+    gap: 0;
+  }
+
+  .about-stream-line-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 52px;
+    margin: 0 auto 12px auto;
+  }
+
+  .about-stream-svg {
+    width: 24px;
+    height: 52px;
+    display: block;
+  }
+
+  .about-stream-label {
+    display: block;
+    text-align: center;
+    max-width: 300px;
+    margin-inline: auto;
+    font-size: 11px;
+    line-height: 1.45;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.48);
+  }
+
+  .about-processing-engine-node {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+    box-sizing: border-box;
   }
 
   .about-category-items {
@@ -1080,42 +1190,103 @@
 
   .about-arch-spatial-viewport {
     grid-template-columns: 1fr;
+    gap: 14px;
   }
 
   .about-questions-row {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .about-questions-row .about-question-card:last-child {
+    grid-column: auto;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+
+  .about-data-line {
+    flex-wrap: wrap;
+    gap: 6px;
   }
 }
 
-@media (max-width: 430px) {
+/* Mobile (480px and down) */
+@media (max-width: 480px) {
+  .about-container,
+  .about-container-wide,
+  .about-container-narrow {
+    width: min(1240px, 100% - 40px);
+  }
+
   .about-page {
-    padding-top: 90px;
+    padding-top: 86px;
   }
 
   .about-section {
-    padding-top: 56px;
-    padding-bottom: 56px;
+    padding-top: 52px;
+    padding-bottom: 52px;
   }
 
   .about-hero-title {
-    font-size: 2.2rem;
+    font-size: clamp(1.8rem, 7vw, 2.2rem);
   }
 
   .about-callout-quote {
-    font-size: 2.1rem;
+    font-size: clamp(1.7rem, 6.5vw, 2.1rem);
   }
 
   .about-closing-quote {
-    font-size: 1.65rem;
+    font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+    margin-bottom: 2.25rem;
   }
 
   .about-action-group {
     flex-direction: column;
     width: 100%;
+    gap: 12px;
   }
 
   .about-action-btn {
     width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Small Mobile (360px and down) */
+@media (max-width: 360px) {
+  .about-container,
+  .about-container-wide,
+  .about-container-narrow {
+    width: min(1240px, 100% - 32px);
+  }
+
+  .about-pipeline-step {
+    padding: 18px 14px;
+  }
+
+  .about-node-card {
+    padding: 20px 16px;
+  }
+
+  .about-microcontroller-card {
+    padding: 22px 16px;
+  }
+
+  .about-processing-engine-node {
+    padding: 20px 16px;
+  }
+
+  .about-action-btn {
+    padding: 12px 18px;
+    font-size: 13.5px;
+  }
+
+  .about-data-line {
+    padding: 8px 10px;
+    font-size: 0.82rem;
   }
 }
 
