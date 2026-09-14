@@ -16,6 +16,7 @@ import { ChamberStoryRow } from '../components/landing/ChamberStoryRow';
 import { AutoRotateIcon } from '../components/ui/AutoRotateIcon';
 import { HeartbeatIcon } from '../components/ui/HeartbeatIcon';
 import { useFeatureScheduler } from '../hooks/useFeatureScheduler';
+import { Navbar } from '../components/navigation/Navbar';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
@@ -239,6 +240,7 @@ export function LandingPage() {
 
   return (
     <main id="main-content" className="landing-page" tabIndex={-1}>
+      <Navbar />
       <h1 className="sr-only">Interactive anatomical heart</h1>
 
       {/* 3D Heart Stage establishing positioning context for Canvas and Controls */}
