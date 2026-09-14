@@ -26,23 +26,43 @@ function stats(values) {
 }
 
 export function startAnalysisWorker({ intervalMs = INTERVAL_MS } = {}) {
-  const timer = setInterval(() => {
-    runOnce().catch((err) => console.error("[analyze] pass failed:", err.message));
-  }, intervalMs);
+  let timerId = null;
+  let active = true;
 
+  async function loop() {
+    if (!active) return;
+    try {
+      await runOnce();
+    } catch (err) {
+      console.error("[analyze] pass failed:", err.message);
+    } finally {
+      if (active) {
+        timerId = setTimeout(loop, intervalMs);
+      }
+    }
+  }
+
+  loop();
   console.log(`[analyze] worker started (every ${intervalMs} ms, window ${WINDOW_MS} ms)`);
-  return () => clearInterval(timer);
+  return () => {
+    active = false;
+    if (timerId) clearTimeout(timerId);
+  };
 }
 
 async function runOnce() {
   const devices = await runQuery("monitor:listDevices", {});
-  for (const device of devices) {
-    try {
-      await analyzeDevice(device);
-    } catch (err) {
-      console.error(`[analyze] ${device.deviceId}:`, err.message);
-    }
-  }
+  if (!Array.isArray(devices) || devices.length === 0) return;
+
+  await Promise.allSettled(
+    devices.map(async (device) => {
+      try {
+        await analyzeDevice(device);
+      } catch (err) {
+        console.error(`[analyze] ${device.deviceId}:`, err.message);
+      }
+    }),
+  );
 }
 
 async function analyzeDevice(device) {
@@ -107,19 +127,22 @@ async function checkMetric(device, { kind, label, value, mean, std }) {
   if (typeof value !== "number" || !isFinite(value) || std <= 0) return;
 
   const z = (value - mean) / std;
-  if (Math.abs(z) >= Z_THRESHOLD) {
+  const absZ = Math.abs(z);
+  const RESOLVE_THRESHOLD = Z_THRESHOLD * 0.8; // Hysteresis band to prevent alert flapping
+
+  if (absZ >= Z_THRESHOLD) {
     await ingest("/analyze", {
       op: "alert",
       deviceId: device.deviceId,
       patientId: device.patientId,
       kind,
-      severity: Math.abs(z) >= 3.5 ? "high" : "medium",
+      severity: absZ >= 3.5 ? "high" : "medium",
       message: `${label} ${value.toFixed(1)} vs personal baseline ${mean.toFixed(1)} (z=${z.toFixed(1)})`,
       value,
       baseline: mean,
       zScore: z,
     });
-  } else {
+  } else if (absZ < RESOLVE_THRESHOLD) {
     await ingest("/analyze", { op: "resolve", deviceId: device.deviceId, kind });
   }
 }

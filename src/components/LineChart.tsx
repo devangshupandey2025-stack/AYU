@@ -11,8 +11,11 @@ interface LineChartProps {
 /** Small auto-scaling line chart used for HR / SpO2 / RR trends. */
 export function LineChart({ values, color, baseline, unit, height = 120 }: LineChartProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const dataRef = useRef<number[]>([]);
-  dataRef.current = values;
+  const dataRef = useRef<number[]>(values);
+
+  useEffect(() => {
+    dataRef.current = values;
+  }, [values]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -41,7 +44,7 @@ export function LineChart({ values, color, baseline, unit, height = 120 }: LineC
 
     let raf = 0;
     const draw = () => {
-      raf = window.requestAnimationFrame(draw);
+      if (document.hidden) return;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (w === 0 || h === 0) return;
@@ -56,8 +59,14 @@ export function LineChart({ values, color, baseline, unit, height = 120 }: LineC
         return;
       }
 
-      let min = Math.min(...data);
-      let max = Math.max(...data);
+      let min = Infinity;
+      let max = -Infinity;
+      for (let i = 0; i < data.length; i++) {
+        const val = data[i];
+        if (val < min) min = val;
+        if (val > max) max = val;
+      }
+
       if (baseline !== undefined) {
         min = Math.min(min, baseline);
         max = Math.max(max, baseline);
@@ -125,10 +134,26 @@ export function LineChart({ values, color, baseline, unit, height = 120 }: LineC
       ctx.fillText(`${max.toFixed(0)}${unit ?? ""}`, 6, 12);
       ctx.fillText(`${min.toFixed(0)}${unit ?? ""}`, 6, h - 4);
     };
-    raf = window.requestAnimationFrame(draw);
+
+    const loop = () => {
+      draw();
+      raf = window.requestAnimationFrame(loop);
+    };
+    raf = window.requestAnimationFrame(loop);
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (raf) window.cancelAnimationFrame(raf);
+      } else {
+        if (raf) window.cancelAnimationFrame(raf);
+        raf = window.requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       observer.disconnect();
     };
   }, [baseline, color, unit]);

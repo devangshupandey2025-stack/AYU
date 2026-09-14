@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 interface HeartbeatHeartProps {
   beatSeq?: number;
@@ -15,6 +15,8 @@ interface HeartbeatHeartProps {
  */
 export function HeartbeatHeart({ beatSeq, rrMs, bpm, live }: HeartbeatHeartProps) {
   const groupRef = useRef<SVGGElement | null>(null);
+  const fillId = useId();
+  const glowId = useId();
 
   useEffect(() => {
     const el = groupRef.current;
@@ -41,11 +43,11 @@ export function HeartbeatHeart({ beatSeq, rrMs, bpm, live }: HeartbeatHeartProps
     <div className={`heart-card ${live ? "live" : ""}`}>
       <svg viewBox="0 0 120 120" className="heart-svg" role="img" aria-label="Beating heart">
         <defs>
-          <radialGradient id="heartFill" cx="35%" cy="30%" r="80%">
+          <radialGradient id={fillId} cx="35%" cy="30%" r="80%">
             <stop offset="0%" stopColor="#ff8a9c" />
             <stop offset="100%" stopColor="#d92b4b" />
           </radialGradient>
-          <filter id="heartGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <filter id={glowId} x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="4" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
@@ -53,10 +55,10 @@ export function HeartbeatHeart({ beatSeq, rrMs, bpm, live }: HeartbeatHeartProps
             </feMerge>
           </filter>
         </defs>
-        <g ref={groupRef} className="heart-group" filter="url(#heartGlow)">
+        <g ref={groupRef} className="heart-group" filter={`url(#${glowId})`}>
           <path
             d="M60 104 C60 104 14 74 14 44 C14 26 27 14 42 14 C51 14 57 20 60 26 C63 20 69 14 78 14 C93 14 106 26 106 44 C106 74 60 104 60 104 Z"
-            fill="url(#heartFill)"
+            fill={`url(#${fillId})`}
           />
         </g>
       </svg>

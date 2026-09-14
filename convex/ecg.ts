@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 
 const MAX_BATCHES = 30;
 
@@ -8,7 +8,7 @@ const MAX_BATCHES = 30;
  * returned to the frontend and reused for every ECG batch and heart-rate
  * reading in that recording run.
  */
-export const startSession = mutation({
+export const startSession = internalMutation({
   args: {},
   handler: async () => {
     const time = Date.now().toString(36);
@@ -18,7 +18,7 @@ export const startSession = mutation({
 });
 
 /** Insert one buffered batch of ECG samples into `ecgData`. */
-export const insertEcgBatch = mutation({
+export const insertEcgBatch = internalMutation({
   args: {
     sessionId: v.string(),
     timestamp: v.number(),
@@ -35,7 +35,7 @@ export const insertEcgBatch = mutation({
 });
 
 /** Insert one heart-rate reading into `heartRate`. */
-export const insertHeartRate = mutation({
+export const insertHeartRate = internalMutation({
   args: {
     sessionId: v.string(),
     timestamp: v.number(),
@@ -48,6 +48,7 @@ export const insertHeartRate = mutation({
       timestamp: args.timestamp,
       bpm: args.bpm,
       ...(args.spo2 !== undefined ? { spo2: args.spo2 } : {}),
+      deviceId: "unknown",
     });
   },
 });

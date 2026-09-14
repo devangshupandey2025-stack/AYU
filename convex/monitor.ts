@@ -1,6 +1,7 @@
 import { v } from "convex/values";
-import { internalMutation, mutation, query } from "./_generated/server";
+import { internalMutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
 
 const HEARTBEAT_RETENTION_MS = 60 * 60 * 1000;
 const ECG_RETENTION_MS = 30 * 60 * 1000;
@@ -14,7 +15,7 @@ async function patchLiveState(
   ctx: MutationCtx,
   deviceId: string,
   patientId: string,
-  patch: Record<string, unknown>,
+  patch: Partial<Doc<"liveDeviceState">>,
 ) {
   const now = Date.now();
   const merged = { ...patch, lastSeenMs: now };
@@ -24,7 +25,7 @@ async function patchLiveState(
     .first();
 
   if (existing) {
-    await ctx.db.patch(existing._id, merged as never);
+    await ctx.db.patch(existing._id, merged);
     return existing._id;
   }
   return await ctx.db.insert("liveDeviceState", {
@@ -32,11 +33,11 @@ async function patchLiveState(
     patientId,
     online: true,
     ...merged,
-  } as never);
+  });
 }
 
 /** One R-peak event from the edge. Appends to history and updates live state. */
-export const ingestHeartbeat = mutation({
+export const ingestHeartbeat = internalMutation({
   args: {
     deviceId: v.string(),
     patientId: v.string(),
@@ -76,7 +77,7 @@ export const ingestHeartbeat = mutation({
 });
 
 /** Periodic vitals (1 Hz) from the edge: HR + SpO2 + PPG quality. */
-export const ingestVitals = mutation({
+export const ingestVitals = internalMutation({
   args: {
     deviceId: v.string(),
     patientId: v.string(),
@@ -114,7 +115,7 @@ export const ingestVitals = mutation({
 });
 
 /** Online/offline transitions (MQTT LWT + retained status). */
-export const ingestStatus = mutation({
+export const ingestStatus = internalMutation({
   args: {
     deviceId: v.string(),
     patientId: v.string(),
@@ -131,7 +132,7 @@ export const ingestStatus = mutation({
 });
 
 /** Analysis worker: persist the rolling personal baseline. */
-export const upsertBaseline = mutation({
+export const upsertBaseline = internalMutation({
   args: {
     deviceId: v.string(),
     heartRateMean: v.number(),
@@ -156,7 +157,7 @@ export const upsertBaseline = mutation({
 });
 
 /** Analysis worker: raise an alert, de-duplicated per (device, kind). */
-export const raiseAlert = mutation({
+export const raiseAlert = internalMutation({
   args: {
     deviceId: v.string(),
     patientId: v.string(),
@@ -183,7 +184,7 @@ export const raiseAlert = mutation({
 });
 
 /** Analysis worker: clear alerts of a kind once the metric is back in range. */
-export const resolveAlerts = mutation({
+export const resolveAlerts = internalMutation({
   args: { deviceId: v.string(), kind: v.string() },
   handler: async (ctx, { deviceId, kind }) => {
     const open = await ctx.db
@@ -269,25 +270,30 @@ export const pruneOldData = internalMutation({
     const now = Date.now();
     let removed = 0;
 
-    const heartbeats = await ctx.db.query("heartbeats").take(200);
+    const heartbeats = await ctx.db
+      .query("heartbeats")
+      .withIndex("by_timestamp", (q) => q.lt("timestamp", now - HEARTBEAT_RETENTION_MS))
+      .take(200);
     for (const row of heartbeats) {
-      if (row.timestamp < now - HEARTBEAT_RETENTION_MS) {
-        await ctx.db.delete(row._id);
-        removed++;
-      }
+      await ctx.db.delete(row._id);
+      removed++;
     }
 
-    const chunks = await ctx.db.query("ecgData").take(200);
+    const chunks = await ctx.db
+      .query("ecgData")
+      .withIndex("by_timestamp", (q) => q.lt("timestamp", now - ECG_RETENTION_MS))
+      .take(200);
     for (const row of chunks) {
-      if (row.timestamp < now - ECG_RETENTION_MS) {
-        await ctx.db.delete(row._id);
-        removed++;
-      }
+      await ctx.db.delete(row._id);
+      removed++;
     }
 
-    const alerts = await ctx.db.query("alerts").take(200);
+    const alerts = await ctx.db
+      .query("alerts")
+      .withIndex("by_timestamp", (q) => q.lt("timestamp", now - ALERT_RETENTION_MS))
+      .take(200);
     for (const row of alerts) {
-      if (row.resolved && row.timestamp < now - ALERT_RETENTION_MS) {
+      if (row.resolved) {
         await ctx.db.delete(row._id);
         removed++;
       }

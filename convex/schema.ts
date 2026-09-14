@@ -7,17 +7,20 @@ export default defineSchema({
     sessionId: v.string(),
     timestamp: v.number(),
     samples: v.array(v.number()),
-  }).index("by_session", ["sessionId"]),
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_timestamp", ["timestamp"]),
 
   heartRate: defineTable({
     sessionId: v.string(),
     timestamp: v.number(),
     bpm: v.number(),
     spo2: v.optional(v.number()),
-    deviceId: v.optional(v.string()),
+    deviceId: v.string(),
   })
     .index("by_session", ["sessionId"])
-    .index("by_device_time", ["deviceId", "timestamp"]),
+    .index("by_device_time", ["deviceId", "timestamp"])
+    .index("by_timestamp", ["timestamp"]),
 
   // ----- per-beat events (low cardinality: ~1-1.5/s per device) -----
   heartbeats: defineTable({
@@ -32,7 +35,8 @@ export default defineSchema({
     rrValid: v.boolean(),
   })
     .index("by_device_time", ["deviceId", "timestamp"])
-    .index("by_session", ["sessionId"]),
+    .index("by_session", ["sessionId"])
+    .index("by_timestamp", ["timestamp"]),
 
   // ----- one hot document per device: what the dashboard subscribes to -----
   liveDeviceState: defineTable({
@@ -78,5 +82,6 @@ export default defineSchema({
     resolved: v.boolean(),
   })
     .index("by_device_time", ["deviceId", "timestamp"])
-    .index("by_device_open", ["deviceId", "resolved"]),
+    .index("by_device_open", ["deviceId", "resolved", "timestamp"])
+    .index("by_timestamp", ["timestamp"]),
 });

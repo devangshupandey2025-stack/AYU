@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "type": "module",
   "description": "HiveMQ -> Convex ingest bridge and Convex -> Convex analysis worker",
+  "license": "MIT",
+  "main": "src/index.js",
   "scripts": {
     "start": "node --env-file=.env src/index.js",
     "check": "node --check src/index.js && node --check src/convex.js && node --check src/mqttBridge.js && node --check src/analysisWorker.js"

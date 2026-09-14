@@ -23,8 +23,25 @@ if (missing.length) {
 const apiBase = CONVEX_URL.replace(/\/+$/, "");
 const siteBase = CONVEX_SITE_URL.replace(/\/+$/, "");
 
+async function fetchWithRetry(url, options, retries = 3, delay = 500) {
+  let attempt = 0;
+  while (attempt < retries) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
+        return res;
+      }
+    } catch (err) {
+      if (attempt === retries - 1) throw err;
+    }
+    attempt++;
+    await new Promise((r) => setTimeout(r, delay * Math.pow(2, attempt - 1)));
+  }
+  return fetch(url, options);
+}
+
 export async function ingest(path, payload) {
-  const res = await fetch(`${siteBase}${path}`, {
+  const res = await fetchWithRetry(`${siteBase}${path}`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -41,7 +58,7 @@ export async function ingest(path, payload) {
 }
 
 export async function runQuery(path, args = {}) {
-  const res = await fetch(`${apiBase}/api/query`, {
+  const res = await fetchWithRetry(`${apiBase}/api/query`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ path, args, format: "json" }),

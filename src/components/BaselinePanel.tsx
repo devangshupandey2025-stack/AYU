@@ -44,7 +44,18 @@ function DeviationRow({
 }
 
 export function BaselinePanel({ baseline, state }: BaselinePanelProps) {
-  if (!baseline || baseline.sampleCount < 10) {
+  if (baseline === undefined) {
+    return (
+      <div className="panel">
+        <div className="panel-head">
+          <div className="panel-title"><h2>Personal baseline</h2></div>
+        </div>
+        <p className="muted">Loading baseline data…</p>
+      </div>
+    );
+  }
+
+  if (baseline === null || baseline.sampleCount < 10) {
     return (
       <div className="panel">
         <div className="panel-head">

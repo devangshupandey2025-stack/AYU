@@ -10,9 +10,18 @@ import { ingest } from "./convex.js";
 
 const PREFIX = process.env.MQTT_TOPIC_PREFIX || "cardiosentinel";
 const KINDS = ["heartbeat", "vitals", "ecg", "status"];
+const MAX_SESSIONS = 5000;
 
 // The edge sends sessionId only on status/ecg, so remember it per device.
 const sessionByDevice = new Map();
+
+function setSession(deviceId, sessionId) {
+  if (sessionByDevice.size >= MAX_SESSIONS) {
+    const firstKey = sessionByDevice.keys().next().value;
+    if (firstKey) sessionByDevice.delete(firstKey);
+  }
+  sessionByDevice.set(deviceId, sessionId);
+}
 
 const numOrUndefined = (value) =>
   typeof value === "number" && isFinite(value) ? value : undefined;
@@ -70,7 +79,7 @@ async function handleMessage(topic, payload) {
   const patientId = typeof msg.patientId === "string" ? msg.patientId : patientIdFromTopic;
 
   if (typeof msg.sessionId === "string" && msg.sessionId) {
-    sessionByDevice.set(deviceId, msg.sessionId);
+    setSession(deviceId, msg.sessionId);
   }
   const sessionId = msg.sessionId ?? sessionByDevice.get(deviceId) ?? "";
 

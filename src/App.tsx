@@ -35,11 +35,15 @@ export default function App() {
   const ecg = useQuery(api.ecg.getRecentEcg, ecgArgs);
 
   const online = Boolean(state?.online) && !isStale(state?.lastSeenMs);
-  const hrSeries = (vitals ?? []).map((v) => v.bpm);
-  const spo2Series = (vitals ?? [])
-    .map((v) => v.spo2)
-    .filter((v): v is number => typeof v === "number");
-  const rrSeries = (heartbeats ?? []).map((h) => h.rrMs);
+  const hrSeries = useMemo(() => (vitals ?? []).map((v) => v.bpm), [vitals]);
+  const spo2Series = useMemo(
+    () =>
+      (vitals ?? [])
+        .map((v) => v.spo2)
+        .filter((v): v is number => typeof v === "number"),
+    [vitals],
+  );
+  const rrSeries = useMemo(() => (heartbeats ?? []).map((h) => h.rrMs), [heartbeats]);
 
   return (
     <div className="app">
