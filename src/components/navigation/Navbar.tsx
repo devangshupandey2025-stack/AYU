@@ -76,28 +76,24 @@ export function Navbar() {
   const handleReportsClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    // Reports route placeholder (future integration hook)
     console.info('[OccluSense Navbar] Reports clicked — route scheduled for future integration.');
   }, []);
 
   const handleAboutClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    // About route placeholder (future integration hook)
     console.info('[OccluSense Navbar] About clicked — route scheduled for future integration.');
   }, []);
 
   const handleLoginClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    // Login authentication placeholder (future integration hook)
     console.info('[OccluSense Navbar] Log in clicked — authentication scheduled for future integration.');
   }, []);
 
   const handleSignupClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    // Sign up authentication placeholder (future integration hook)
     console.info('[OccluSense Navbar] Sign up clicked — registration scheduled for future integration.');
   }, []);
 
@@ -107,7 +103,7 @@ export function Navbar() {
         className={`occlusense-navbar-shell ${isScrolled ? 'is-scrolled' : ''}`}
         aria-label="Main navigation"
       >
-        {/* Brand: OccluSense */}
+        {/* Brand: OccluSense (Pure White) */}
         <button
           type="button"
           className="occlusense-brand"
@@ -119,17 +115,14 @@ export function Navbar() {
               viewBox="0 0 24 16"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
               <path d="M1 8h4.5l2.2-5 3.3 11 3-8 2 4h7" />
             </svg>
           </span>
-          <span className="occlusense-brand-text">
-            <span className="occlusense-brand-occlu">Occlu</span>
-            <span className="occlusense-brand-sense">Sense</span>
-          </span>
+          <span className="occlusense-brand-text">OccluSense</span>
         </button>
 
         {/* Center Navigation Links */}
@@ -172,21 +165,21 @@ export function Navbar() {
           </li>
         </ul>
 
-        {/* Right Auth Group: 3D Raised Buttons */}
+        {/* Right Auth Group: Transparent Pill Buttons with Left-to-Right Fill */}
         <div className="occlusense-auth-group">
           <button
             type="button"
-            className="occlusense-btn-3d occlusense-btn-login"
+            className="occlusense-btn-pill occlusense-btn-login"
             onClick={handleLoginClick}
           >
-            Log in
+            <span className="occlusense-btn-text">Log in</span>
           </button>
           <button
             type="button"
-            className="occlusense-btn-3d occlusense-btn-signup"
+            className="occlusense-btn-pill occlusense-btn-signup"
             onClick={handleSignupClick}
           >
-            Sign up
+            <span className="occlusense-btn-text">Sign up</span>
           </button>
         </div>
 
@@ -258,17 +251,17 @@ export function Navbar() {
         <div className="occlusense-mobile-auth">
           <button
             type="button"
-            className="occlusense-btn-3d occlusense-btn-signup"
+            className="occlusense-btn-pill occlusense-btn-signup"
             onClick={handleSignupClick}
           >
-            Sign up
+            <span className="occlusense-btn-text">Sign up</span>
           </button>
           <button
             type="button"
-            className="occlusense-btn-3d occlusense-btn-login"
+            className="occlusense-btn-pill occlusense-btn-login"
             onClick={handleLoginClick}
           >
-            Log in
+            <span className="occlusense-btn-text">Log in</span>
           </button>
         </div>
       </div>
