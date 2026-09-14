@@ -10,6 +10,7 @@ export function Navbar() {
 
   const isLandingPage = location.pathname === '/';
   const isDashboardPage = location.pathname.startsWith('/dashboard');
+  const isAboutPage = location.pathname === '/about';
 
   // Lightweight passive scroll listener for navbar background opacity
   useEffect(() => {
@@ -82,8 +83,15 @@ export function Navbar() {
   const handleAboutClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    console.info('[OccluSense Navbar] About clicked — route scheduled for future integration.');
-  }, []);
+    if (isAboutPage) {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    } else {
+      navigate('/about');
+    }
+  }, [isAboutPage, navigate]);
 
   const handleLoginClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -157,7 +165,7 @@ export function Navbar() {
           <li className="occlusense-nav-item">
             <button
               type="button"
-              className="occlusense-nav-link"
+              className={`occlusense-nav-link ${isAboutPage ? 'is-active' : ''}`}
               onClick={handleAboutClick}
             >
               About
@@ -237,7 +245,7 @@ export function Navbar() {
           <li>
             <button
               type="button"
-              className="occlusense-mobile-link"
+              className={`occlusense-mobile-link ${isAboutPage ? 'is-active' : ''}`}
               onClick={handleAboutClick}
             >
               About

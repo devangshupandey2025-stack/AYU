@@ -2,21 +2,27 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
+import { AboutPage } from '../pages/AboutPage';
 
 function AppLayout() {
   const { pathname } = useLocation();
-  const isLanding = pathname === '/';
+  const isDashboard = pathname.startsWith('/dashboard');
 
   useEffect(() => {
-    document.title = pathname.startsWith('/dashboard')
-      ? 'Monitoring | OccluSense' : 'OccluSense | Anatomical Heart';
+    if (pathname === '/about') {
+      document.title = 'OccluSense | About';
+    } else if (pathname.startsWith('/dashboard')) {
+      document.title = 'Monitoring | OccluSense';
+    } else {
+      document.title = 'OccluSense | Anatomical Heart';
+    }
     // Place keyboard users at the new content when the route changes.
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [pathname]);
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      {!isLanding && (
+      {isDashboard && (
         <header className="app-header">
           <Link className="brand" to="/" aria-label="OccluSense home">
             <span className="brand-mark" aria-hidden="true">OS</span>OccluSense
@@ -37,6 +43,7 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="dashboard" element={<PatientDashboard />} />
         <Route path="dashboard/:patientId" element={<PatientDashboard />} />
         <Route path="*" element={
