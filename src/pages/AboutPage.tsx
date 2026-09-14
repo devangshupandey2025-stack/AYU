@@ -16,12 +16,24 @@ export function AboutPage() {
   const navigate = useNavigate();
 
   const handleExploreClick = useCallback(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     navigate('/');
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
   }, [navigate]);
 
   const handleMonitoringClick = useCallback(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     navigate('/dashboard');
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    });
   }, [navigate]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
 
   // Architecture Section Scroll-Driven Progressive Reveal Refs
   const archSectionRef = useRef<HTMLElement>(null);
