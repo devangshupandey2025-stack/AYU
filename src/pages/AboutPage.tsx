@@ -1,7 +1,16 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Navbar } from '../components/navigation/Navbar';
 import './AboutPage.css';
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(Math.max(v, min), max);
+}
+
+function smoothstep(min: number, max: number, value: number): number {
+  const x = clamp((value - min) / (max - min), 0, 1);
+  return x * x * (3 - 2 * x);
+}
 
 export function AboutPage() {
   const navigate = useNavigate();
@@ -13,6 +22,190 @@ export function AboutPage() {
   const handleMonitoringClick = useCallback(() => {
     navigate('/dashboard');
   }, [navigate]);
+
+  // Architecture Section Scroll-Driven Progressive Reveal Refs
+  const archSectionRef = useRef<HTMLElement>(null);
+  const archStageContainerRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Smooth, frame-rate independent damped scroll animation for architecture reveal
+  useEffect(() => {
+    const section = archSectionRef.current;
+    if (!section || typeof window === 'undefined') return;
+
+    // Check prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    let rafId: number | null = null;
+    let targetProgress = 0;
+    let displayProgress = 0;
+    let lastTime = performance.now();
+
+    const getTargetProgress = (): number => {
+      const container = archStageContainerRef.current;
+      const targetEl = container || section;
+      if (!targetEl) return 0;
+      const rect = targetEl.getBoundingClientRect();
+      const h = window.innerHeight;
+      const start = h * 0.70;
+      const end = h * 0.08;
+      const travelDist = start - end;
+      return clamp((start - rect.top) / travelDist, 0, 1);
+    };
+
+    const applyTransforms = (progress: number) => {
+      const isWide = window.innerWidth >= 1024;
+      if (!isWide) return;
+
+      const container = archStageContainerRef.current;
+      const width = container ? container.clientWidth : 1200;
+      const colStep = width / 5;
+      const yTop = -115;
+      const yBottom = 115;
+
+      // Exact approved 10-stage choreography timeline in natural continuous scroll:
+      // 0.00-0.07: Stage 1 only (centered)
+      // 0.07-0.17: Stage 2 separates
+      // 0.17-0.27: Stage 3 separates
+      // 0.27-0.37: Stage 4 separates
+      // 0.37-0.47: Stage 5 separates
+      // 0.47-0.53: brief top-row hold
+      // 0.53-0.62: Stage 6 descends from Stage 1
+      // 0.62-0.71: Stage 7 descends from Stage 2
+      // 0.71-0.80: Stage 8 descends from Stage 3
+      // 0.80-0.89: Stage 9 descends from Stage 4
+      // 0.89-0.97: Stage 10 descends from Stage 5
+      // 0.97-1.00: Completed 5x2 state hold
+
+      let k = 1;
+      let s2Op = 0, s3Op = 0, s4Op = 0, s5Op = 0;
+      let s2Sc = 0.94, s3Sc = 0.94, s4Sc = 0.94, s5Sc = 0.94;
+
+      if (progress < 0.07) {
+        k = 1;
+      } else if (progress < 0.17) {
+        const t = smoothstep(0.07, 0.17, progress);
+        k = 1 + t;
+        s2Op = t;
+        s2Sc = 0.94 + 0.06 * t;
+      } else if (progress < 0.27) {
+        const t = smoothstep(0.17, 0.27, progress);
+        k = 2 + t;
+        s2Op = 1;
+        s2Sc = 1;
+        s3Op = t;
+        s3Sc = 0.94 + 0.06 * t;
+      } else if (progress < 0.37) {
+        const t = smoothstep(0.27, 0.37, progress);
+        k = 3 + t;
+        s2Op = 1; s2Sc = 1;
+        s3Op = 1; s3Sc = 1;
+        s4Op = t;
+        s4Sc = 0.94 + 0.06 * t;
+      } else if (progress < 0.47) {
+        const t = smoothstep(0.37, 0.47, progress);
+        k = 4 + t;
+        s2Op = 1; s2Sc = 1;
+        s3Op = 1; s3Sc = 1;
+        s4Op = 1; s4Sc = 1;
+        s5Op = t;
+        s5Sc = 0.94 + 0.06 * t;
+      } else {
+        k = 5;
+        s2Op = 1; s2Sc = 1;
+        s3Op = 1; s3Sc = 1;
+        s4Op = 1; s4Sc = 1;
+        s5Op = 1; s5Sc = 1;
+      }
+
+      const topOpacities = [1, s2Op, s3Op, s4Op, s5Op];
+      const topScales = [1, s2Sc, s3Sc, s4Sc, s5Sc];
+
+      // Update top row cards (0..4)
+      for (let i = 0; i < 5; i++) {
+        const card = cardRefs.current[i];
+        if (!card) continue;
+        const targetX = (i - (k - 1) / 2) * colStep;
+        card.style.transform = `translate3d(${targetX.toFixed(2)}px, ${yTop}px, 0) scale(${topScales[i].toFixed(4)})`;
+        card.style.opacity = `${topOpacities[i].toFixed(4)}`;
+      }
+
+      // Phase 2: Vertical splits for bottom row cards (5..9)
+      const verticalBands = [
+        [0.53, 0.62], // Stage 6 from Stage 1 (col 0)
+        [0.62, 0.71], // Stage 7 from Stage 2 (col 1)
+        [0.71, 0.80], // Stage 8 from Stage 3 (col 2)
+        [0.80, 0.89], // Stage 9 from Stage 4 (col 3)
+        [0.89, 0.97], // Stage 10 from Stage 5 (col 4)
+      ];
+
+      for (let c = 0; c < 5; c++) {
+        const card = cardRefs.current[5 + c];
+        if (!card) continue;
+        const [bStart, bEnd] = verticalBands[c];
+        const targetX = (c - 2) * colStep;
+
+        let tVal = 0;
+        if (progress >= bEnd) {
+          tVal = 1;
+        } else if (progress > bStart) {
+          tVal = smoothstep(bStart, bEnd, progress);
+        }
+
+        const currentY = yTop + (yBottom - yTop) * tVal;
+        const scaleVal = 0.94 + 0.06 * tVal;
+
+        card.style.transform = `translate3d(${targetX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0) scale(${scaleVal.toFixed(4)})`;
+        card.style.opacity = `${tVal.toFixed(4)}`;
+      }
+    };
+
+    const updateFrame = (now: number) => {
+      const deltaTime = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      // Frame-rate independent exponential smoothing (damping ~16 for responsive, smooth tracking)
+      const alpha = 1 - Math.exp(-16 * deltaTime);
+      displayProgress += (targetProgress - displayProgress) * alpha;
+
+      if (Math.abs(targetProgress - displayProgress) < 0.0003) {
+        displayProgress = targetProgress;
+      }
+
+      applyTransforms(displayProgress);
+
+      if (displayProgress !== targetProgress) {
+        rafId = window.requestAnimationFrame(updateFrame);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const handleScroll = () => {
+      targetProgress = getTargetProgress();
+      if (rafId === null) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(updateFrame);
+      }
+    };
+
+    // Initial positioning
+    targetProgress = getTargetProgress();
+    displayProgress = targetProgress;
+    applyTransforms(displayProgress);
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, []);
 
   return (
     <div className="about-page-wrapper">
@@ -104,77 +297,59 @@ export function AboutPage() {
             </p>
 
             <div className="about-pipeline" role="list">
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">01</span>
-                <h3 className="about-step-title">Measure</h3>
-                <p className="about-step-desc">Synchronized continuous acquisition from multimodal sensors.</p>
+              {/* TOP ROW: 4 stages */}
+              <div className="about-pipeline-row about-pipeline-row-top">
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">01</span>
+                  <h3 className="about-step-title">Measure</h3>
+                  <p className="about-step-desc">Synchronized continuous acquisition from multimodal sensors.</p>
+                </div>
+
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">02</span>
+                  <h3 className="about-step-title">Understand</h3>
+                  <p className="about-step-desc">Signal quality validation and morphological artifact rejection.</p>
+                </div>
+
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">03</span>
+                  <h3 className="about-step-title">Personalize</h3>
+                  <p className="about-step-desc">Dynamic calibration against the patient&apos;s individual baseline.</p>
+                </div>
+
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">04</span>
+                  <h3 className="about-step-title">Correlate</h3>
+                  <p className="about-step-desc">Cross-sensor fusion between electrical and hemodynamic channels.</p>
+                </div>
               </div>
 
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
+              {/* BOTTOM ROW: 3 stages (centered relative to top row) */}
+              <div className="about-pipeline-row about-pipeline-row-bottom">
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">05</span>
+                  <h3 className="about-step-title">Detect Change</h3>
+                  <p className="about-step-desc">Differentiating transient fluctuations from persistent shifts.</p>
+                </div>
 
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">02</span>
-                <h3 className="about-step-title">Understand</h3>
-                <p className="about-step-desc">Signal quality validation and morphological artifact rejection.</p>
-              </div>
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">06</span>
+                  <h3 className="about-step-title">Explain</h3>
+                  <p className="about-step-desc">Transparent reasoning for every alert and every non-alert.</p>
+                </div>
 
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
-
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">03</span>
-                <h3 className="about-step-title">Personalize</h3>
-                <p className="about-step-desc">Dynamic calibration against the patient&apos;s individual baseline.</p>
-              </div>
-
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
-
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">04</span>
-                <h3 className="about-step-title">Correlate</h3>
-                <p className="about-step-desc">Cross-sensor fusion between electrical and hemodynamic channels.</p>
-              </div>
-
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
-
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">05</span>
-                <h3 className="about-step-title">Detect Change</h3>
-                <p className="about-step-desc">Differentiating transient fluctuations from persistent shifts.</p>
-              </div>
-
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
-
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">06</span>
-                <h3 className="about-step-title">Explain</h3>
-                <p className="about-step-desc">Transparent reasoning for every alert and every non-alert.</p>
-              </div>
-
-              <div className="about-pipeline-connector" aria-hidden="true">
-                <span className="about-connector-line" />
-              </div>
-
-              <div className="about-pipeline-step" role="listitem">
-                <span className="about-step-number">07</span>
-                <h3 className="about-step-title">Prioritize</h3>
-                <p className="about-step-desc">Acuity ranking to surface patients requiring immediate review.</p>
+                <div className="about-pipeline-step" role="listitem">
+                  <span className="about-step-number">07</span>
+                  <h3 className="about-step-title">Prioritize</h3>
+                  <p className="about-step-desc">Acuity ranking to surface patients requiring immediate review.</p>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* ============================================================
-            SECTION 4: PHYSICAL MONITORING LAYER
+            SECTION 4: PHYSICAL MONITORING LAYER (ENHANCED FLOWCHART)
             ============================================================ */}
         <section className="about-section about-hardware" aria-labelledby="about-hardware-title">
           <div className="about-container">
@@ -188,6 +363,7 @@ export function AboutPage() {
             </p>
 
             <div className="about-hardware-layout">
+              {/* Sensor Nodes */}
               <div className="about-sensor-group">
                 <div className="about-node-card">
                   <div className="about-node-header">
@@ -223,12 +399,23 @@ export function AboutPage() {
                 </div>
               </div>
 
-              <div className="about-hw-connector-row" aria-hidden="true">
-                <div className="about-hw-line" />
-                <span className="about-hw-arrow">↓</span>
-                <span className="about-hw-label">Synchronous Serial Bus (I²C / ADC)</span>
+              {/* Enhanced 3-Stem Converging Flowchart Connector */}
+              <div className="about-hw-converging-connector" aria-hidden="true">
+                <svg viewBox="0 0 600 65" className="about-converging-svg" preserveAspectRatio="none">
+                  {/* Stem from ECG (left) */}
+                  <path d="M 100 0 V 30 H 300" fill="none" stroke="rgba(255,255,255,0.60)" strokeWidth="1.75" />
+                  {/* Stem from Pulse (center) */}
+                  <path d="M 300 0 V 30" fill="none" stroke="rgba(255,255,255,0.60)" strokeWidth="1.75" />
+                  {/* Stem from SpO2 (right) */}
+                  <path d="M 500 0 V 30 H 300" fill="none" stroke="rgba(255,255,255,0.60)" strokeWidth="1.75" />
+                  {/* Central Trunk down to ESP32 */}
+                  <line x1="300" y1="30" x2="300" y2="52" stroke="rgba(255,255,255,0.85)" strokeWidth="2" />
+                  <polygon points="293,50 300,62 307,50" fill="rgba(255,255,255,0.85)" />
+                </svg>
+                <span className="about-hw-bus-label">Synchronous Serial Telemetry Bus (I²C / High-Speed ADC)</span>
               </div>
 
+              {/* ESP32 Processing Node */}
               <div className="about-microcontroller-card">
                 <div className="about-mcu-badge">MICROCONTROLLER &amp; EDGE ACQUISITION</div>
                 <h3 className="about-mcu-title">ESP32 Processing Node</h3>
@@ -239,14 +426,27 @@ export function AboutPage() {
                 </p>
               </div>
 
-              <div className="about-hw-connector-row" aria-hidden="true">
-                <div className="about-hw-line" />
-                <span className="about-hw-arrow">↓</span>
-                <span className="about-hw-label">Encrypted Telemetry Stream</span>
+              {/* Vertical Connector: ESP32 to Engine */}
+              <div className="about-hw-stream-connector" aria-hidden="true">
+                <div className="about-stream-line-wrap">
+                  <svg viewBox="0 0 24 55" className="about-stream-svg">
+                    <line x1="12" y1="0" x2="12" y2="42" stroke="rgba(255,255,255,0.75)" strokeWidth="2" />
+                    <polygon points="6,40 12,52 18,40" fill="rgba(255,255,255,0.75)" />
+                  </svg>
+                </div>
+                <span className="about-stream-label">Encrypted Telemetry Stream</span>
               </div>
 
-              <div className="about-mcu-target">
-                <span className="about-target-pill">OccluSense Processing Engine</span>
+              {/* OccluSense Processing Engine — Rectangular Architecture Node (NOT a button) */}
+              <div className="about-processing-engine-node">
+                <div className="about-engine-node-inner">
+                  <div className="about-engine-badge">CENTRAL ANALYTICS ENGINE</div>
+                  <h3 className="about-engine-title">OccluSense Processing Engine</h3>
+                  <p className="about-engine-desc">
+                    Cloud analytics layer coordinating multi-sensor cross-correlation, longitudinal baseline
+                    modeling, and explainable decision-support synthesis.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -439,106 +639,100 @@ export function AboutPage() {
         </section>
 
         {/* ============================================================
-            SECTION 6: SYSTEM ARCHITECTURE
+            SECTION 6: SYSTEM ARCHITECTURE (NATURAL CONTINUOUS SCROLL)
             ============================================================ */}
-        <section className="about-section about-architecture" aria-labelledby="about-arch-title">
-          <div className="about-container">
-            <p className="about-section-tag">END-TO-END FLOW</p>
-            <h2 id="about-arch-title" className="about-section-heading">
-              From Sensor to Insight
-            </h2>
-            <p className="about-section-lead">
-              A robust architectural pipeline connects physical biometric sensors to actionable
-              decision-support interfaces.
-            </p>
-
-            <div className="about-arch-stepper" role="list">
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 01</span>
-                <h3 className="about-arch-name">Physiological Signals</h3>
-                <p className="about-arch-detail">Continuous biopotential and optical micro-signals from the patient.</p>
+        <section
+          ref={archSectionRef}
+          className="about-section about-architecture-scroll"
+          aria-labelledby="about-arch-title"
+        >
+          <div className="about-container about-container-wide">
+              <div className="about-arch-header-wrap">
+                <p className="about-section-tag">END-TO-END FLOW</p>
+                <h2 id="about-arch-title" className="about-section-heading">
+                  From Sensor to Insight
+                </h2>
+                <p className="about-section-lead">
+                  A robust architectural pipeline connects physical biometric sensors to actionable
+                  decision-support interfaces.
+                </p>
               </div>
 
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 02</span>
-                <h3 className="about-arch-name">ESP32 Acquisition</h3>
-                <p className="about-arch-detail">Edge digitization, analog filtering, and millisecond synchronization.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 03</span>
-                <h3 className="about-arch-name">Data Transmission</h3>
-                <p className="about-arch-detail">Encrypted, low-latency telemetry transport to secure cloud endpoints.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 04</span>
-                <h3 className="about-arch-name">Processing &amp; Storage</h3>
-                <p className="about-arch-detail">High-throughput time-series indexing, buffering, and baseline modeling.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 05</span>
-                <h3 className="about-arch-name">Signal Quality (SQA)</h3>
-                <p className="about-arch-detail">Artifact rejection, noise estimation, and confidence scoring.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 06</span>
-                <h3 className="about-arch-name">Baseline &amp; Trend</h3>
-                <p className="about-arch-detail">Longitudinal statistical modeling against personal history.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 07</span>
-                <h3 className="about-arch-name">Multimodal Correlation</h3>
-                <p className="about-arch-detail">Cross-sensor validation between ECG and optical pulse dynamics.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 08</span>
-                <h3 className="about-arch-name">Event Detection</h3>
-                <p className="about-arch-detail">Cluster persistent deviations into discrete physiological events.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 09</span>
-                <h3 className="about-arch-name">Explainable Insights</h3>
-                <p className="about-arch-detail">Synthesize structured clinical rationale and confidence metrics.</p>
-              </div>
-
-              <div className="about-arch-flow-indicator" aria-hidden="true">→</div>
-
-              <div className="about-arch-stage" role="listitem">
-                <span className="about-arch-index">STAGE 10</span>
-                <h3 className="about-arch-name">Monitoring &amp; Reports</h3>
-                <p className="about-arch-detail">Deliver prioritized visual dashboards and longitudinal case reports.</p>
+              {/* Animated 5x2 Spatial Stage (Zero arrows - spatial motion communicates flow) */}
+              <div ref={archStageContainerRef} className="about-arch-spatial-viewport" role="list">
+                {/* 10 Architectural Stages */}
+                {[
+                  {
+                    idx: 'STAGE 01',
+                    name: 'Physiological Signals',
+                    detail: 'Continuous biopotential and optical micro-signals from the patient.',
+                  },
+                  {
+                    idx: 'STAGE 02',
+                    name: 'ESP32 Acquisition',
+                    detail: 'Edge digitization, analog filtering, and millisecond synchronization.',
+                  },
+                  {
+                    idx: 'STAGE 03',
+                    name: 'Data Transmission',
+                    detail: 'Encrypted, low-latency telemetry transport to secure cloud endpoints.',
+                  },
+                  {
+                    idx: 'STAGE 04',
+                    name: 'Processing & Storage',
+                    detail: 'High-throughput time-series indexing, buffering, and baseline modeling.',
+                  },
+                  {
+                    idx: 'STAGE 05',
+                    name: 'Signal Quality (SQA)',
+                    detail: 'Artifact rejection, noise estimation, and confidence scoring.',
+                  },
+                  {
+                    idx: 'STAGE 06',
+                    name: 'Baseline & Trend',
+                    detail: 'Longitudinal statistical modeling against personal history.',
+                  },
+                  {
+                    idx: 'STAGE 07',
+                    name: 'Multimodal Correlation',
+                    detail: 'Cross-sensor validation between ECG and optical pulse dynamics.',
+                  },
+                  {
+                    idx: 'STAGE 08',
+                    name: 'Event Detection',
+                    detail: 'Cluster persistent deviations into discrete physiological events.',
+                  },
+                  {
+                    idx: 'STAGE 09',
+                    name: 'Explainable Insights',
+                    detail: 'Synthesize structured clinical rationale and confidence metrics.',
+                  },
+                  {
+                    idx: 'STAGE 10',
+                    name: 'Monitoring & Reports',
+                    detail: 'Deliver prioritized visual dashboards and longitudinal case reports.',
+                  },
+                ].map((stg, i) => (
+                  <div
+                    key={stg.idx}
+                    ref={(el) => { cardRefs.current[i] = el; }}
+                    className={`about-arch-dynamic-card about-arch-card-${i < 5 ? 'top' : 'bottom'}`}
+                    role="listitem"
+                  >
+                    <span className="about-arch-index">{stg.idx}</span>
+                    <h3 className="about-arch-name">{stg.name}</h3>
+                    <p className="about-arch-detail">{stg.detail}</p>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
         </section>
 
         {/* ============================================================
-            SECTION 7: WHAT MAKES OCCLUSENSE DIFFERENT
+            SECTION 7: WHAT MAKES OCCLUSENSE DIFFERENT (WAVE CONNECTORS)
             ============================================================ */}
         <section className="about-section about-different" aria-labelledby="about-different-title">
-          <div className="about-container">
+          <div className="about-container about-container-wide">
             <p className="about-section-tag">CORE DIFFERENTIATOR</p>
             <h2 id="about-different-title" className="about-section-heading">
               What Makes OccluSense Different
@@ -553,56 +747,109 @@ export function AboutPage() {
               </p>
             </div>
 
-            <div className="about-five-questions">
+            {/* Five Core Questions with Clean Alternating Stepped Connectors */}
+            <div className="about-five-questions-flow">
               <h3 className="about-questions-title">The Five Core Inquiries</h3>
-              <div className="about-questions-grid">
-                <div className="about-question-item">
-                  <span className="about-q-num">1</span>
-                  <div className="about-q-content">
+
+              <div className="about-questions-interactive-container">
+                {/* Responsive SVG Stepped / Orthogonal Connectors Layer */}
+                <svg
+                  className="about-questions-stepped-svg"
+                  viewBox="0 0 1000 320"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <marker
+                      id="arrow-stepped"
+                      viewBox="0 0 10 10"
+                      refX="7"
+                      refY="5"
+                      markerWidth="6"
+                      markerHeight="6"
+                      orient="auto"
+                    >
+                      <path d="M 0 2 L 7 5 L 0 8 z" fill="rgba(255,255,255,0.78)" />
+                    </marker>
+                  </defs>
+
+                  {/* 1 -> 2: TOP connector (UP -> RIGHT -> DOWN into Card 2) */}
+                  <path
+                    d="M 160 70 V 42 A 12 12 0 0 1 172 30 H 228 A 12 12 0 0 1 240 42 V 66"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.72)"
+                    strokeWidth="1.75"
+                    markerEnd="url(#arrow-stepped)"
+                  />
+
+                  {/* 2 -> 3: BOTTOM connector (DOWN -> RIGHT -> UP into Card 3) */}
+                  <path
+                    d="M 360 250 V 278 A 12 12 0 0 0 372 290 H 428 A 12 12 0 0 0 440 278 V 254"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.72)"
+                    strokeWidth="1.75"
+                    markerEnd="url(#arrow-stepped)"
+                  />
+
+                  {/* 3 -> 4: TOP connector (UP -> RIGHT -> DOWN into Card 4) */}
+                  <path
+                    d="M 560 70 V 42 A 12 12 0 0 1 572 30 H 628 A 12 12 0 0 1 640 42 V 66"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.72)"
+                    strokeWidth="1.75"
+                    markerEnd="url(#arrow-stepped)"
+                  />
+
+                  {/* 4 -> 5: BOTTOM connector (DOWN -> RIGHT -> UP into Card 5) */}
+                  <path
+                    d="M 760 250 V 278 A 12 12 0 0 0 772 290 H 828 A 12 12 0 0 0 840 278 V 254"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.72)"
+                    strokeWidth="1.75"
+                    markerEnd="url(#arrow-stepped)"
+                  />
+                </svg>
+
+                {/* 5 Cards Row */}
+                <div className="about-questions-row">
+                  <div className="about-question-card">
+                    <span className="about-q-num">1</span>
                     <h4 className="about-q-text">Is the signal trustworthy?</h4>
                     <p className="about-q-desc">
                       Evaluates electrode impedance, motion artifacts, and signal-to-noise ratio before
                       interpreting telemetry.
                     </p>
                   </div>
-                </div>
 
-                <div className="about-question-item">
-                  <span className="about-q-num">2</span>
-                  <div className="about-q-content">
+                  <div className="about-question-card">
+                    <span className="about-q-num">2</span>
                     <h4 className="about-q-text">Is this unusual for this patient?</h4>
                     <p className="about-q-desc">
                       References the patient&apos;s own circadian baseline rather than a static, one-size-fits-all
                       population standard.
                     </p>
                   </div>
-                </div>
 
-                <div className="about-question-item">
-                  <span className="about-q-num">3</span>
-                  <div className="about-q-content">
+                  <div className="about-question-card">
+                    <span className="about-q-num">3</span>
                     <h4 className="about-q-text">Is the change persistent?</h4>
                     <p className="about-q-desc">
                       Tracks temporal progression to separate momentary physiologic fluctuations from sustained
                       clinical decline.
                     </p>
                   </div>
-                </div>
 
-                <div className="about-question-item">
-                  <span className="about-q-num">4</span>
-                  <div className="about-q-content">
+                  <div className="about-question-card">
+                    <span className="about-q-num">4</span>
                     <h4 className="about-q-text">Do other signals support it?</h4>
                     <p className="about-q-desc">
                       Demands multimodal concordance between electrical conduction and mechanical peripheral
                       perfusion.
                     </p>
                   </div>
-                </div>
 
-                <div className="about-question-item">
-                  <span className="about-q-num">5</span>
-                  <div className="about-q-content">
+                  <div className="about-question-card">
+                    <span className="about-q-num">5</span>
                     <h4 className="about-q-text">Does the pattern justify escalation?</h4>
                     <p className="about-q-desc">
                       Weighs severity, persistence, and confidence to protect clinicians from alarm fatigue.
@@ -615,7 +862,7 @@ export function AboutPage() {
         </section>
 
         {/* ============================================================
-            SECTION 8: FROM RAW DATA TO CLINICAL CONTEXT
+            SECTION 8: FROM RAW DATA TO CLINICAL CONTEXT (STAGGERED TRIAD)
             ============================================================ */}
         <section className="about-section about-context-demo" aria-labelledby="about-context-title">
           <div className="about-container">
@@ -627,117 +874,116 @@ export function AboutPage() {
               A concrete comparison between typical telemetry alerting and OccluSense contextualization.
             </p>
 
-            <div className="about-transformation-flow">
-              {/* Step 1: Raw Data */}
-              <div className="about-flow-card about-card-raw">
-                <div className="about-card-badge">STEP 1 · RAW READINGS</div>
-                <h3 className="about-card-title">Isolated Telemetry</h3>
-                <div className="about-data-box">
-                  <div className="about-data-line">
-                    <span className="about-data-label">Heart Rate</span>
-                    <span className="about-data-value">108 BPM</span>
+            {/* Staggered Triad Layout: Center card sits higher, lateral diagonal curves connect them */}
+            <div className="about-triad-wrapper">
+              <div className="about-triad-grid">
+                {/* Step 1: Raw Readings (Left / Lower) */}
+                <div className="about-triad-card about-triad-left">
+                  <div className="about-card-badge">STEP 1 · RAW READINGS</div>
+                  <h3 className="about-card-title">Isolated Telemetry</h3>
+                  <div className="about-data-box">
+                    <div className="about-data-line">
+                      <span className="about-data-label">Heart Rate</span>
+                      <span className="about-data-value">108 BPM</span>
+                    </div>
+                    <div className="about-data-line">
+                      <span className="about-data-label">SpO₂</span>
+                      <span className="about-data-value">93%</span>
+                    </div>
+                    <div className="about-data-line">
+                      <span className="about-data-label">ECG Channel</span>
+                      <span className="about-data-value">Morphology variation detected</span>
+                    </div>
                   </div>
-                  <div className="about-data-line">
-                    <span className="about-data-label">SpO₂</span>
-                    <span className="about-data-value">93%</span>
-                  </div>
-                  <div className="about-data-line">
-                    <span className="about-data-label">ECG Channel</span>
-                    <span className="about-data-value">Morphology variation detected</span>
-                  </div>
-                </div>
-                <p className="about-flow-note">
-                  Standard monitors trigger fragmented alarms on single threshold breaches without context.
-                </p>
-              </div>
-
-              <div className="about-flow-divider" aria-hidden="true">
-                <span className="about-divider-arrow">↓</span>
-              </div>
-
-              {/* Step 2: Contextual Analysis */}
-              <div className="about-flow-card about-card-context">
-                <div className="about-card-badge">STEP 2 · CONTEXTUAL ANALYSIS</div>
-                <h3 className="about-card-title">Multimodal Evaluation</h3>
-                <ul className="about-context-list">
-                  <li>
-                    <strong>Baseline Deviation:</strong> Heart rate is elevated +24 BPM above patient&apos;s resting baseline (84 BPM).
-                  </li>
-                  <li>
-                    <strong>Cross-Sensor Corroboration:</strong> SpO₂ declined 4% concurrently with the heart rate acceleration.
-                  </li>
-                  <li>
-                    <strong>Temporal Persistence:</strong> The altered state has persisted continuously for 14 minutes.
-                  </li>
-                  <li>
-                    <strong>Data Confidence:</strong> Signal quality index is 94% with valid electrode impedance.
-                  </li>
-                </ul>
-              </div>
-
-              <div className="about-flow-divider" aria-hidden="true">
-                <span className="about-divider-arrow">↓</span>
-              </div>
-
-              {/* Step 3: Actionable Insight */}
-              <div className="about-flow-card about-card-insight">
-                <div className="about-card-badge">STEP 3 · ACTIONABLE INSIGHT</div>
-                <h3 className="about-card-title">Clinical Decision Support</h3>
-                <div className="about-insight-body">
-                  <p className="about-insight-statement">
-                    <strong>Persistent Hemodynamic &amp; Electrical Shift:</strong> Meaningful physiological
-                    deterioration detected with high confidence (92%).
+                  <p className="about-flow-note">
+                    Standard monitors trigger fragmented alarms on single threshold breaches without context.
                   </p>
-                  <div className="about-insight-meta">
-                    <span className="about-priority-badge">ELEVATED REVIEW PRIORITY</span>
-                    <span className="about-rationale">Rationale: Multi-sensor concordance &middot; 14 min sustained deviation</span>
-                  </div>
                 </div>
-              </div>
-            </div>
 
-            <p className="about-demo-disclaimer">
-              * The example above illustrates the system&apos;s contextual reasoning logic and does not represent an actual patient diagnostic record.
-            </p>
-          </div>
-        </section>
+                {/* Diagonal Connector 1: Left to Elevated Center */}
+                <div className="about-triad-connector about-triad-connector-left" aria-hidden="true">
+                  <svg viewBox="0 0 100 80" className="about-triad-svg">
+                    <defs>
+                      <marker id="arrow-triad-1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(255,255,255,0.65)" />
+                      </marker>
+                    </defs>
+                    <path
+                      d="M 0 70 C 40 70, 50 15, 95 15"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.50)"
+                      strokeWidth="1.75"
+                      markerEnd="url(#arrow-triad-1)"
+                    />
+                  </svg>
+                </div>
 
-        {/* ============================================================
-            SECTION 9: PROJECT SCOPE & CLINICAL POSITIONING
-            ============================================================ */}
-        <section className="about-section about-scope" aria-labelledby="about-scope-title">
-          <div className="about-container">
-            <div className="about-scope-box">
-              <p className="about-section-tag">PROJECT SCOPE &amp; ETHICS</p>
-              <h2 id="about-scope-title" className="about-scope-title">
-                Designed for Early Warning, Not Diagnosis
-              </h2>
-              <div className="about-scope-prose">
-                <p>
-                  OccluSense is currently a prototype and research-oriented clinical decision-support
-                  framework. It is engineered to augment clinical awareness by continuously collecting,
-                  correlating, contextualizing, explaining, and prioritizing physiological telemetry.
-                </p>
-                <div className="about-scope-callout">
-                  <h3 className="about-callout-heading">What OccluSense Is Not</h3>
-                  <ul className="about-scope-exclusions">
-                    <li>It is <strong>not</strong> a certified diagnostic medical device.</li>
-                    <li>It is <strong>not</strong> a replacement for trained medical professionals or clinical judgment.</li>
-                    <li>It <strong>never</strong> autonomously diagnoses disease or prescribes therapeutic interventions.</li>
+                {/* Step 2: Contextual Analysis (Center / Higher / Elevated) */}
+                <div className="about-triad-card about-triad-center">
+                  <div className="about-card-badge">STEP 2 · CONTEXTUAL ANALYSIS</div>
+                  <h3 className="about-card-title">Multimodal Evaluation</h3>
+                  <ul className="about-context-list">
+                    <li>
+                      <strong>Baseline Deviation:</strong> Heart rate is elevated +24 BPM above patient&apos;s resting baseline (84 BPM).
+                    </li>
+                    <li>
+                      <strong>Cross-Sensor Corroboration:</strong> SpO₂ declined 4% concurrently with the heart rate acceleration.
+                    </li>
+                    <li>
+                      <strong>Temporal Persistence:</strong> The altered state has persisted continuously for 14 minutes.
+                    </li>
+                    <li>
+                      <strong>Data Confidence:</strong> Signal quality index is 94% with valid electrode impedance.
+                    </li>
                   </ul>
                 </div>
-                <p className="about-scope-summary">
-                  Its sole mission is to serve as an intelligent early-warning assistant—highlighting
-                  patients who appear to be departing from their stable baseline so care teams can
-                  intervene before decompensation occurs.
-                </p>
+
+                {/* Diagonal Connector 2: Elevated Center to Right */}
+                <div className="about-triad-connector about-triad-connector-right" aria-hidden="true">
+                  <svg viewBox="0 0 100 80" className="about-triad-svg">
+                    <defs>
+                      <marker id="arrow-triad-2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="rgba(255,255,255,0.65)" />
+                      </marker>
+                    </defs>
+                    <path
+                      d="M 5 15 C 50 15, 60 70, 100 70"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.50)"
+                      strokeWidth="1.75"
+                      markerEnd="url(#arrow-triad-2)"
+                    />
+                  </svg>
+                </div>
+
+                {/* Step 3: Actionable Insight (Right / Lower) */}
+                <div className="about-triad-card about-triad-right">
+                  <div className="about-card-badge">STEP 3 · ACTIONABLE INSIGHT</div>
+                  <h3 className="about-card-title">Clinical Decision Support</h3>
+                  <div className="about-insight-body">
+                    <p className="about-insight-statement">
+                      <strong>Persistent Hemodynamic &amp; Electrical Shift:</strong> Meaningful physiological
+                      deterioration detected with high confidence (92%).
+                    </p>
+                    <div className="about-insight-meta">
+                      <span className="about-priority-badge">ELEVATED REVIEW PRIORITY</span>
+                      <span className="about-rationale">Rationale: Multi-sensor concordance &middot; 14 min sustained deviation</span>
+                    </div>
+                  </div>
+                </div>
               </div>
+
+              {/* Required Demonstration Disclaimer directly under the 3 panels */}
+              <p className="about-demo-disclaimer">
+                * The example above illustrates the system&apos;s contextual reasoning logic and does not represent an actual patient diagnostic record.
+              </p>
             </div>
           </div>
         </section>
 
         {/* ============================================================
-            SECTION 10: CLOSING STATEMENT & NAVIGATION ACTIONS
+            SECTION 9: CLOSING STATEMENT & NAVIGATION ACTIONS
+            (Now comes BEFORE the legal project disclaimer)
             ============================================================ */}
         <section className="about-section about-closing" aria-labelledby="about-closing-statement">
           <div className="about-container">
@@ -771,6 +1017,29 @@ export function AboutPage() {
             </div>
           </div>
         </section>
+
+        {/* ============================================================
+            SECTION 10: PROJECT SCOPE & LEGAL DISCLAIMER
+            (Subtle, Understated Footer Notice at Very Bottom of Page)
+            ============================================================ */}
+        <footer className="about-scope-footer" aria-labelledby="about-scope-notice-title">
+          <div className="about-container about-container-narrow">
+            <div className="about-scope-footer-content">
+              <p id="about-scope-notice-title" className="about-scope-footer-tag">
+                RESEARCH PROTOTYPE NOTICE &amp; CLINICAL SCOPE
+              </p>
+              <p className="about-scope-footer-text">
+                OccluSense is currently a prototype and research-oriented clinical decision-support
+                framework engineered to augment clinical awareness by collecting, correlating,
+                contextualizing, explaining, and prioritizing physiological telemetry. It is not a
+                certified diagnostic medical device, is not a replacement for trained medical
+                professionals or clinical judgment, and never autonomously diagnoses disease or prescribes
+                therapeutic interventions. All telemetry interpretations serve solely as assistive
+                decision-support information to be evaluated by licensed medical personnel.
+              </p>
+            </div>
+          </div>
+        </footer>
       </main>
     </div>
   );
