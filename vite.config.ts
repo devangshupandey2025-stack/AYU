@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -12,9 +12,16 @@ export default defineConfig({
       name: 'preserve-heart-assets',
       // The legacy loader resolves these paths at runtime. Emit unchanged GLBs
       // so production serves the same model paths as the development server.
+      // `human-body.glb` is built by scripts/build-body.mjs and may be absent in a
+      // fresh checkout, so a missing file is skipped rather than failing the build.
       generateBundle() {
-        for (const name of ['VH_M_Heart.glb', 'heart.glb']) {
-          this.emitFile({ type: 'asset', fileName: `models/${name}`, source: readFileSync(fromRoot(`models/${name}`)) });
+        for (const name of ['VH_M_Heart.glb', 'heart.glb', 'human-body.glb']) {
+          const source = fromRoot(`models/${name}`);
+          if (!existsSync(source)) {
+            this.warn(`models/${name} not found — skipping (run scripts/build-body.mjs to generate it)`);
+            continue;
+          }
+          this.emitFile({ type: 'asset', fileName: `models/${name}`, source: readFileSync(source) });
         }
       },
     },

@@ -2,11 +2,75 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cardiosentinel",
   "compatibility_date": "2025-06-01",
+
+  // Hono API + hardware ingest. Non-API traffic falls through to the built SPA.
+  "main": "worker/index.ts",
+
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    // The SPA fallback would otherwise swallow /api and /ingest, so the Worker is
+    // always invoked first and decides whether to serve assets itself.
+    "run_worker_first": true
   },
+
   "observability": {
     "enabled": true
+  },
+
+  // Structured application and simulation metadata.
+  // Create once with: wrangler d1 create cardiosentinel
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cardiosentinel",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+
+  // Large assets: anatomical models, processed datasets, textures, simulation
+  // configuration. Deliberately not in D1.
+  // Create once with: wrangler r2 bucket create cardiosentinel-anatomy
+  "r2_buckets": [
+    {
+      "binding": "ANATOMY",
+      "bucket_name": "cardiosentinel-anatomy"
+    }
+  ],
+
+  // Single-writer coordination for one patient's live state and socket fan-out.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PATIENT_SESSION",
+        "class_name": "PatientSession"
+      }
+    ]
+  },
+
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PatientSession"]
+    }
+  ],
+
+  // Baselines, alerts, obstruction inference and retention pruning.
+  "triggers": {
+    "crons": ["*/1 * * * *"]
+  },
+
+  // Non-secret configuration. Secrets are set out-of-band:
+  //   wrangler secret put DEVICE_SECRET   (hardware ingest)
+  //   wrangler secret put ADMIN_TOKEN     (anatomy asset upload)
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ANATOMY_VERSION": "authored-2026.09",
+    "MAX_ECG_SAMPLES": "5000",
+    // In production the SPA and the API share an origin, so no browser origin needs
+    // CORS. Set this only when the frontend is served from somewhere else.
+    "ALLOWED_ORIGINS": ""
   }
 }

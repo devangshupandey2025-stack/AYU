@@ -1,5 +1,15 @@
 # CardioSentinel backend
 
+> **Legacy / optional.** Device ingress now runs on Cloudflare — hardware POSTs
+> directly to the Worker's `/ingest/*` routes (see `docs/hardware-ingest.md`).
+> This Node process is kept because it still works and because the MQTT path may
+> suit firmware that is already deployed, but it is no longer the primary route
+> and nothing in the app depends on it.
+>
+> The rule-based analysis it performs (rolling personal baselines, z-score alerts)
+> has been ported to the Worker's cron trigger in `worker/analysis.ts`, which is
+> the version that should be extended.
+
 Two independent jobs, one entry point:
 
 ```
