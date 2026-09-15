@@ -1,6 +1,7 @@
 import { BODY, ORGAN_BY_ID } from './organs';
 import { VESSELS, type VesselDef, type VesselKind } from './vessels';
 import { BEDS, type BedDef } from './beds';
+import { registerToModel } from './landmarks';
 import {
   BLOOD_DENSITY_KG_M3,
   BLOOD_VISCOSITY_PA_S,
@@ -179,7 +180,9 @@ function resolveVessels(pwvMS: number): Map<string, ResolvedVessel> {
     visiting.add(id);
 
     const parent = def.parent ? resolve(def.parent) : null;
-    const points: Point3[] = def.points.map(([x, y, z]) => [x, y, z] as Point3);
+    // Authored centrelines live in an idealised 175 cm frame; register them to the
+    // measured skeleton so the vessels sit in the model's actual tissue planes.
+    const points: Point3[] = def.points.map((p) => registerToModel([p[0], p[1], p[2]]));
 
     let rootDistanceCm = 0;
     let onsetMs = 0;

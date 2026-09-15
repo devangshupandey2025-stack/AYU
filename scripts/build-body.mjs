@@ -273,9 +273,11 @@ const LAYER_KEYWORDS = [
   ['muscles', /muscle|musculus/i],
 ];
 
-function layerFor(name) {
+function layerFor(meshId) {
+  // Prefer the anatomical concept name; fall back to the raw id.
+  const label = ontologyNames.get(meshId) ?? meshId;
   for (const [layer, pattern] of LAYER_KEYWORDS) {
-    if (pattern.test(name)) return layer;
+    if (pattern.test(label)) return layer;
   }
   return 'organs';
 }
@@ -283,10 +285,54 @@ function layerFor(name) {
 // ----------------------------------------------------------------------- main
 
 const args = process.argv.slice(2);
+
+function flagValue(flag) {
+  const index = args.indexOf(flag);
+  return index > -1 ? args[index + 1] : undefined;
+}
+
+const outPath = flagValue('--out') ?? 'models/human-body.glb';
+const ontologyPath = flagValue('--ontology');
+
+/**
+ * BodyParts3D ships millimetres, Z-up. The app and the vascular network are
+ * authored in centimetres, Y-up, feet at y = 0. Baking the conversion into the
+ * asset keeps every consumer from having to know the source convention.
+ */
+const zUpMillimetres = args.includes('--z-up-mm');
+
+// --in is variadic: everything up to the next --flag belongs to it.
 const inIndex = args.indexOf('--in');
-const outIndex = args.indexOf('--out');
-const inputs = inIndex > -1 ? args.slice(inIndex + 1, outIndex > -1 ? outIndex : undefined) : [];
-const outPath = outIndex > -1 ? args[outIndex + 1] : 'models/human-body.glb';
+const inputs = [];
+if (inIndex > -1) {
+  for (let i = inIndex + 1; i < args.length; i++) {
+    if (args[i].startsWith('--')) break;
+    inputs.push(args[i]);
+  }
+}
+
+/**
+ * BodyParts3D names meshes by an opaque element id (`FJ2810`), so the filename
+ * carries no anatomical meaning. The ontology file is what maps
+ * `concept id -> name -> element file id`, and it is the only reliable way to
+ * classify. Without it every mesh falls through to `organs`.
+ */
+const ontologyNames = new Map();
+if (ontologyPath) {
+  if (!fs.existsSync(ontologyPath)) {
+    console.warn(`ontology file not found: ${ontologyPath}`);
+  } else {
+    for (const line of fs.readFileSync(ontologyPath, 'utf8').split(/\r?\n/)) {
+      // "FMA3710   vascular tree   FJ2925"
+      const match = line.match(/^\s*(FMA\d+)\s+(.+?)\s+(FJ\d+)\s*$/);
+      // First wins. A mesh id appears under many concepts, ordered most specific
+      // first and generalising afterwards (skin -> organ -> anatomical entity), so
+      // keeping the last would label the skin surface "organ".
+      if (match && !ontologyNames.has(match[3])) ontologyNames.set(match[3], match[2].trim());
+    }
+    console.log(`ontology: ${ontologyNames.size} mesh-id -> name mappings`);
+  }
+}
 
 if (inputs.length === 0) {
   console.error('Usage: node scripts/build-body.mjs --in <obj-or-dir...> --out models/human-body.glb');
@@ -312,13 +358,32 @@ console.log(`found ${files.length} OBJ files`);
 
 const parts = [];
 for (const file of files) {
-  const name = path.basename(file, '.obj');
+  const id = path.basename(file, '.obj');
   const { positions, indices, faceCount } = parseObj(fs.readFileSync(file, 'utf8'));
   if (faceCount === 0) {
-    console.warn(`  no faces in ${name}, skipping`);
+    console.warn(`  no faces in ${id}, skipping`);
     continue;
   }
-  parts.push({ name, layer: layerFor(name), positions, indices });
+  const layer = layerFor(id);
+
+  if (zUpMillimetres) {
+    // (x, y, z) in mm, Z-up  ->  (x, z, -y) in cm, Y-up
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i];
+      const y = positions[i + 1];
+      const z = positions[i + 2];
+      positions[i] = x * 0.1;
+      positions[i + 1] = z * 0.1;
+      positions[i + 2] = -y * 0.1;
+    }
+  }
+
+  // Name the mesh by its anatomical concept, not its opaque element id. The
+  // runtime layer classifier (`src/lib/anatomy/manifest.ts`) matches on node
+  // names, so an id-only name would put every mesh in the `organs` layer and the
+  // layer toggles would do nothing.
+  const label = ontologyNames.get(id) ?? id;
+  parts.push({ name: `${label} [${id}]`, layer, positions, indices });
 }
 
 if (parts.length === 0) {

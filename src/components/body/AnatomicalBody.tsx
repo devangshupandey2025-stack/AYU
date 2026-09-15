@@ -13,7 +13,8 @@ export type BodyAvailability = 'checking' | 'present' | 'missing';
 
 interface AnatomicalBodyProps {
   layers: Record<AnatomyLayer, boolean>;
-  onAvailability: (state: BodyAvailability) => void;
+  /** Optional: the scene no longer surfaces a missing-model notice. */
+  onAvailability?: (state: BodyAvailability) => void;
   /** Receive the loaded, normalised scene so vessels can be registered to it. */
   onModelReady?: (info: { heightCm: number; originOffset: number }) => void;
 }
@@ -200,7 +201,7 @@ export function AnatomicalBody({ layers, onAvailability, onModelReady }: Anatomi
   }, [asset]);
 
   useEffect(() => {
-    onAvailability(availability);
+    onAvailability?.(availability);
   }, [availability, onAvailability]);
 
   if (availability !== 'present') return null;

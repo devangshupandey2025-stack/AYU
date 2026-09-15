@@ -8,8 +8,6 @@ import {
   type BodyLayer,
   type CameraPreset,
 } from '../components/body/BodyScene';
-import type { BodyAvailability } from '../components/body/AnatomicalBody';
-import { ANATOMY_ASSET_BY_ID } from '../lib/anatomy/manifest';
 import { VesselDetailPanel } from '../components/body/VesselDetailPanel';
 import { TwinHud } from '../components/twin/TwinHud';
 import { CardiacRhythmProvider, useCardiacRhythm } from '../hooks/useCardiacRhythm';
@@ -86,8 +84,6 @@ function TwinExperience() {
   const [stenoses, setStenoses] = useState<Record<string, StenosisState>>({});
   const [haemodynamics, setHaemodynamics] = useState<HaemodynamicResult | null>(null);
 
-  const [bodyAvailability, setBodyAvailability] = useState<BodyAvailability>('checking');
-
   const patientId = readout.patientId ?? null;
 
   // Pull persisted blockages for the selected patient, if the backend is reachable.
@@ -117,10 +113,6 @@ function TwinExperience() {
   // Stable identity: BodyScene calls this from an effect keyed on the solve result.
   const handleHaemodynamics = useCallback((result: HaemodynamicResult) => {
     setHaemodynamics(result);
-  }, []);
-
-  const handleBodyAvailability = useCallback((state: BodyAvailability) => {
-    setBodyAvailability(state);
   }, []);
 
   const handleSetBlockage = useCallback(
@@ -155,30 +147,11 @@ function TwinExperience() {
             stenoses={stenoses}
             pulseEnabled={pulseEnabled}
             onHaemodynamics={handleHaemodynamics}
-            onBodyAvailability={handleBodyAvailability}
           />
         </HeartCanvas>
 
         <div className="twin-vignette" aria-hidden="true" />
 
-        {/* No placeholder body is shown. A procedural humanoid cannot look like a
-            real human, so the scene states what is missing instead of faking it. */}
-        {bodyAvailability === 'missing' && (
-          <div className="anatomy-missing" role="status">
-            <p className="anatomy-missing__eyebrow">Anatomical model required</p>
-            <h2>No full-body model installed</h2>
-            <p>
-              The scene loads <code>{ANATOMY_ASSET_BY_ID['human-body'].path}</code> and renders
-              nothing until it exists. A body built from primitives would not look human and
-              would misrepresent the anatomy, so it is deliberately not substituted.
-            </p>
-            <p className="anatomy-missing__source">
-              Source and licence: <code>docs/anatomy-sources.md</code>. The vascular network is
-              already authored in the same frame, so vessels register to the model as soon as it
-              is present.
-            </p>
-          </div>
-        )}
 
         {selectedVesselId && (
           <VesselDetailPanel

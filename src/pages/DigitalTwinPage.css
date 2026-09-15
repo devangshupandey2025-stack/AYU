@@ -660,58 +660,6 @@
   margin-top: 0.9rem;
 }
 
-/* Shown when no licensed anatomical model is installed. Deliberately informative
-   rather than a placeholder body. */
-.anatomy-missing {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  width: min(34rem, 88vw);
-  padding: 1.4rem 1.6rem;
-  border-radius: 1rem;
-  border: 1px solid rgba(255, 180, 92, 0.32);
-  background: linear-gradient(160deg, rgba(14, 20, 29, 0.94), rgba(7, 11, 17, 0.96));
-  backdrop-filter: blur(14px);
-  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.95);
-  text-align: left;
-}
-
-.anatomy-missing__eyebrow {
-  margin: 0 0 0.35rem;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #ffb45c;
-}
-
-.anatomy-missing h2 {
-  margin: 0 0 0.6rem;
-  font-size: 1.15rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-
-.anatomy-missing p {
-  margin: 0 0 0.55rem;
-  font-size: 0.78rem;
-  line-height: 1.6;
-  color: #c3d1dc;
-}
-
-.anatomy-missing__source {
-  color: var(--text-dim, #7f97a3) !important;
-  font-size: 0.72rem !important;
-}
-
-.anatomy-missing code {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
-  color: var(--accent, #3bf0c4);
-}
-
 .twin-presets {
   display: flex;
   flex-wrap: wrap;

@@ -21,7 +21,6 @@ import { VesselFlow, type FlowVessel } from '../twin/VesselFlow';
 import { createCircleParticleTexture } from '../heart/HeartNetworkGenerator';
 import {
   BODY,
-  ORGANS,
   getVascularNetwork,
   solveHaemodynamics,
   type HaemodynamicResult,
@@ -36,17 +35,18 @@ export type BodyLayer =
   | 'organs'
   | 'arteries'
   | 'veins'
-  | 'capillaries'
   | 'flow';
 
 export const DEFAULT_LAYERS: Record<BodyLayer, boolean> = {
-  skin: true,
+  // No skin surface is shipped: the archive's skin mesh is deliberately excluded,
+  // along with the reproductive organs. `skeleton` and `organs` are what the
+  // model actually contains.
+  skin: false,
   muscles: false,
-  skeleton: false,
+  skeleton: true,
   organs: true,
   arteries: true,
   veins: true,
-  capillaries: true,
   flow: true,
 };
 
@@ -57,7 +57,6 @@ export const BODY_LAYER_LABELS: Record<BodyLayer, string> = {
   organs: 'Organs',
   arteries: 'Arteries',
   veins: 'Veins',
-  capillaries: 'Capillaries',
   flow: 'Blood flow',
 };
 
@@ -138,7 +137,7 @@ interface BodySceneProps {
   stenoses: Record<string, StenosisState>;
   pulseEnabled?: boolean;
   onHaemodynamics: (result: HaemodynamicResult) => void;
-  onBodyAvailability: (state: BodyAvailability) => void;
+  onBodyAvailability?: (state: BodyAvailability) => void;
 }
 
 export function BodyScene({
@@ -201,16 +200,6 @@ export function BodyScene({
         opacity: 0.9,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-      }),
-      capillary: new THREE.PointsMaterial({
-        color: new THREE.Color(0xd94a63),
-        size: 0.42,
-        map: particleTexture,
-        transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        sizeAttenuation: true,
       }),
     }),
     [uniforms, particleTexture],
@@ -279,35 +268,6 @@ export function BodyScene({
     uniforms.uExpansion.value = pulseEnabled ? 1 : 0;
     uniforms.uGlowStrength.value = pulseEnabled ? 0.6 : 0.26;
   });
-
-  // --- capillary beds --------------------------------------------------------
-  // A density field, not individual capillaries: real beds number in the billions
-  // at ~5-10 um and cannot be drawn literally. Point count follows each organ's
-  // share of cardiac output, so a well-perfused organ simply looks denser.
-  const capillaryGeometry = useMemo(() => {
-    const positions: number[] = [];
-    for (const organ of ORGANS) {
-      const count = Math.max(30, Math.round(organ.flowShare * 5200));
-      const [cx, cy, cz] = organ.position;
-      const [rx, ry, rz] = organ.radii;
-      for (let i = 0; i < count; i++) {
-        // Rejection-free sampling inside the ellipsoid via cube-root radius.
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const r = Math.cbrt(Math.random()) * 1.05;
-        positions.push(
-          cx + r * Math.sin(phi) * Math.cos(theta) * rx,
-          cy + r * Math.cos(phi) * ry,
-          cz + r * Math.sin(phi) * Math.sin(theta) * rz,
-        );
-      }
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    return geometry;
-  }, []);
-
-  useEffect(() => () => capillaryGeometry.dispose(), [capillaryGeometry]);
 
   // --- flow columns ----------------------------------------------------------
   const flowVessels = useMemo<FlowVessel[]>(() => {
@@ -416,15 +376,6 @@ export function BodyScene({
         {/* Licensed anatomical model. Renders nothing until one is installed —
             a procedural humanoid cannot look like a real human. */}
         <AnatomicalBody layers={bodyLayers} onAvailability={onBodyAvailability} />
-
-        {layers.capillaries && (
-          <points
-            geometry={capillaryGeometry}
-            material={materials.capillary}
-            renderOrder={4}
-            raycast={() => null}
-          />
-        )}
 
         {layers.arteries && vascular.arteries && (
           <>
