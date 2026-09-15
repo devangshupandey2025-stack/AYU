@@ -67,11 +67,17 @@ assert(loginContent.includes("Please enter your email address."), 'LoginPage val
 assert(loginContent.includes("Please enter a valid email address."), 'LoginPage validates email format');
 assert(loginContent.includes("Please enter your password."), 'LoginPage validates password presence');
 
-console.log('\n=== TEST 7: SignupPage Specifications & UI-Only Constraint ===');
+console.log('\n=== TEST 7: SignupPage Clerk Core 3 Integration ===');
 const signupContent = readFileSync(resolve(projectRoot, 'src/pages/SignupPage.tsx'), 'utf8');
-assert(signupContent.includes("Authentication integration pending."), 'SignupPage indicates pending auth integration');
+assert(!signupContent.includes("Authentication integration pending."), 'SignupPage does NOT fake success with pending notice');
 assert(!signupContent.includes("localStorage.setItem('token'"), 'SignupPage does not write fake auth tokens');
-assert(!signupContent.includes("navigate('/dashboard')"), 'SignupPage does not simulate redirect to /dashboard');
+assert(signupContent.includes("useSignUp"), 'SignupPage imports and uses useSignUp from @clerk/react');
+assert(signupContent.includes("signUp.password"), 'SignupPage uses Core 3 signUp.password API');
+assert(signupContent.includes("signUp.verifications.sendEmailCode"), 'SignupPage uses signUp.verifications.sendEmailCode');
+assert(signupContent.includes("signUp.verifications.verifyEmailCode"), 'SignupPage uses signUp.verifications.verifyEmailCode');
+assert(signupContent.includes("signUp.finalize"), 'SignupPage uses signUp.finalize to activate session');
+assert(signupContent.includes("signUp.reset"), 'SignupPage uses signUp.reset for change email flow');
+assert(signupContent.includes("id=\"clerk-captcha\""), 'SignupPage includes Clerk captcha mount point');
 assert(signupContent.includes("Please enter your full name."), 'SignupPage validates name');
 assert(signupContent.includes("Password must be at least 8 characters."), 'SignupPage validates password length');
 assert(signupContent.includes("Passwords do not match."), 'SignupPage validates password confirmation');

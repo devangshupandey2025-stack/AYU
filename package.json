@@ -20,6 +20,7 @@
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run --outdir=dist-worker"
   },
   "dependencies": {
+    "@clerk/react": "^6.15.2",
     "@hono/zod-validator": "^0.9.1",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
