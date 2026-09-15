@@ -257,6 +257,221 @@
 }
 
 /* ============================================================
+   PROFILE BUTTON & DROPDOWN (Restrained Dark Aesthetic)
+   ============================================================ */
+.occlusense-profile-container {
+  position: relative;
+  display: inline-flex;
+}
+
+.occlusense-btn-profile {
+  min-width: 124px;
+  border-color: rgba(190, 200, 210, 0.56);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 10px;
+}
+
+.occlusense-btn-profile.is-active {
+  border-color: #FFFFFF;
+}
+
+.occlusense-avatar-badge {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.occlusense-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.occlusense-avatar-initials {
+  font-size: 10px;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transition: color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.occlusense-btn-profile:hover .occlusense-avatar-initials {
+  color: #06090D;
+}
+
+.occlusense-profile-chevron {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 5px;
+  stroke: rgba(255, 255, 255, 0.85);
+  transition:
+    transform 200ms ease,
+    stroke 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.occlusense-profile-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.occlusense-btn-profile:hover .occlusense-profile-chevron {
+  stroke: #06090D;
+}
+
+/* Profile Dropdown Menu (Restrained, subtle blur, no glow, no blue) */
+.occlusense-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 230px;
+  max-width: 280px;
+  background: rgba(8, 10, 14, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px;
+  z-index: 1000;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: occlusenseDropdownFade 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes occlusenseDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.occlusense-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 8px;
+}
+
+.occlusense-profile-header-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.occlusense-profile-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.occlusense-profile-name {
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.occlusense-profile-email {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.occlusense-profile-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 8px 0;
+}
+
+.occlusense-profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.occlusense-profile-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 480;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+  outline: none;
+}
+
+.occlusense-profile-action-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.occlusense-profile-action-btn:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 1px;
+}
+
+.occlusense-profile-action-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.occlusense-profile-signout:hover {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.occlusense-profile-signout:hover .occlusense-profile-action-icon {
+  stroke: #fca5a5;
+}
+
+/* Neutral Loading Placeholder (prevents auth flicker) */
+.occlusense-auth-placeholder {
+  min-width: 220px;
+  height: 42px;
+  visibility: hidden;
+}
+
+
+/* ============================================================
    MOBILE TOGGLE & MENU (Minimalist & Transparent)
    ============================================================ */
 .occlusense-mobile-toggle {
@@ -388,6 +603,80 @@
   width: 100%;
 }
 
+.occlusense-mobile-auth-placeholder {
+  height: 94px;
+  visibility: hidden;
+}
+
+/* Mobile Signed-In Profile Section */
+.occlusense-mobile-profile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+.occlusense-mobile-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.occlusense-mobile-profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.occlusense-mobile-profile-info {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.occlusense-mobile-profile-name {
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.occlusense-mobile-profile-email {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.occlusense-mobile-profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.occlusense-mobile-profile-actions .occlusense-btn-pill {
+  width: 100%;
+  height: 40px;
+  font-size: 13.5px;
+}
+
 /* ============================================================
    RESPONSIVE BREAKPOINTS
    ============================================================ */
@@ -413,6 +702,12 @@
   .occlusense-btn-signup {
     min-width: 96px;
     padding: 0 16px;
+    font-size: 13.5px;
+    height: 38px;
+  }
+  .occlusense-btn-profile {
+    min-width: 104px;
+    padding: 0 12px 0 8px;
     font-size: 13.5px;
     height: 38px;
   }
