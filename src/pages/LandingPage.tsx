@@ -17,7 +17,6 @@ import {
 } from '../components/heart/heartScrollConfig';
 import { getTravelProgress, smoothstep } from '../components/heart/heartScrollMath';
 import { ChamberStoryRow } from '../components/landing/ChamberStoryRow';
-import { AutoRotateIcon } from '../components/ui/AutoRotateIcon';
 import { HeartbeatIcon } from '../components/ui/HeartbeatIcon';
 import { useFeatureScheduler } from '../hooks/useFeatureScheduler';
 import { Navbar } from '../components/navigation/Navbar';
@@ -34,7 +33,6 @@ export function LandingPage() {
   const { cardFeatures, requestNextFeature } = useFeatureScheduler();
   const [selectedChamber, setSelectedChamber] = useState<ChamberId | null>(null);
   const [hoveredChamber, setHoveredChamber] = useState<ChamberId | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
   const [heartbeatEnabled, setHeartbeatEnabled] = useState(true);
   const [experienceProgress, setExperienceProgress] = useState(0);
   const [experienceStart, setExperienceStart] = useState(0);
@@ -99,23 +97,35 @@ export function LandingPage() {
   });
 
   useLayoutEffect(() => {
+    const requestedBehavior = (location.state as {
+      homeSectionScrollBehavior?: ScrollBehavior;
+    } | null)?.homeSectionScrollBehavior;
+    const navigationEntry = window.performance
+      .getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const isPlainHomepageReload =
+      location.hash === '' && navigationEntry?.type === 'reload';
     const destinationId =
       location.hash === '#explore'
         ? 'explore'
-        : location.hash === '' || location.hash === '#about' || location.hash === '#experience'
+        : location.hash === '#about' ||
+            location.hash === '#experience' ||
+            (location.hash === '' && (isPlainHomepageReload || requestedBehavior))
           ? 'experience'
           : null;
     if (!destinationId) return;
 
     let secondFrameId = 0;
+    const previousScrollRestoration = window.history.scrollRestoration;
+    if (isPlainHomepageReload) {
+      window.history.scrollRestoration = 'manual';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
     const firstFrameId = window.requestAnimationFrame(() => {
       secondFrameId = window.requestAnimationFrame(() => {
         const target = document.getElementById(destinationId);
         if (!target) return;
 
-        const requestedBehavior = (location.state as {
-          homeSectionScrollBehavior?: ScrollBehavior;
-        } | null)?.homeSectionScrollBehavior;
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const targetDocumentTop = target.getBoundingClientRect().top + window.scrollY;
         window.scrollTo({
@@ -129,6 +139,9 @@ export function LandingPage() {
     return () => {
       window.cancelAnimationFrame(firstFrameId);
       window.cancelAnimationFrame(secondFrameId);
+      if (isPlainHomepageReload) {
+        window.history.scrollRestoration = previousScrollRestoration;
+      }
     };
   }, [location.hash, location.key, location.state]);
 
@@ -353,10 +366,6 @@ export function LandingPage() {
     }
   };
 
-  const handleToggleRotate = () => {
-    setAutoRotate((prev) => !prev);
-  };
-
   const handleToggleHeartbeat = () => {
     setHeartbeatEnabled((prev) => !prev);
   };
@@ -421,7 +430,6 @@ export function LandingPage() {
         >
           <HeartCanvas>
             <LandingHeartScene
-              autoRotate={autoRotate}
               scrollSnapshotRef={scrollSnapshotRef}
               introHeartDockRef={introHeartDockRef}
               experienceProgress={experienceProgress}
@@ -449,16 +457,6 @@ export function LandingPage() {
         >
           <h2 id="hero-title" className="sr-only">Heart Model Controls</h2>
           <div className="scene-controls">
-            <button
-              type="button"
-              id="toggle-rotate"
-              aria-pressed={autoRotate}
-              disabled={!exploreInteractive}
-              onClick={handleToggleRotate}
-            >
-              <AutoRotateIcon enabled={autoRotate} />
-              <span>Auto Rotate</span>
-            </button>
             <button
               type="button"
               id="toggle-heartbeat"

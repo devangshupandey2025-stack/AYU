@@ -59,7 +59,9 @@ export function Navbar() {
       e.preventDefault();
       setMobileOpen(false);
       navigate('/', {
-        state: isLandingPage ? { homeSectionScrollBehavior: 'smooth' } : undefined,
+        state: {
+          homeSectionScrollBehavior: isLandingPage ? 'smooth' : 'auto',
+        },
       });
     },
     [isLandingPage, navigate]
@@ -68,11 +70,11 @@ export function Navbar() {
   const handleBrandClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (isLandingPage) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-    }
-    navigate('/');
+    navigate('/', {
+      state: {
+        homeSectionScrollBehavior: isLandingPage ? 'smooth' : 'auto',
+      },
+    });
   }, [isLandingPage, navigate]);
 
   const handleDashboardClick = useCallback(

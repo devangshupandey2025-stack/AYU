@@ -8,7 +8,6 @@ import { DEFAULT_STORY_TIMING, HERO_TOP_EPSILON, getExploreScrollY, isAtHeroTop,
 import { interpolateShortestAngle, screenToWorldTarget, smoothstep } from './heartScrollMath';
 
 interface LandingHeartSceneProps {
-  autoRotate?: boolean;
   resetToken?: number;
   scrollSnapshotRef?: React.RefObject<LandingScrollSnapshot>;
   introHeartDockRef?: React.RefObject<HTMLDivElement | null>;
@@ -36,7 +35,6 @@ const LOCKED_POLAR_ANGLE = Math.acos(0.1 / CANONICAL_RADIUS); // ~1.54997 rad
 const CANONICAL_THETA = 0.0; // Azimuth pointing down +z axis
 
 export function LandingHeartScene({
-  autoRotate = false,
   resetToken = 0,
   scrollSnapshotRef,
   introHeartDockRef,
@@ -165,7 +163,7 @@ export function LandingHeartScene({
         hasWarnedRadius.current = false;
         controlsRef.current.enabled = true;
         controlsRef.current.enableRotate = true;
-        controlsRef.current.autoRotate = autoRotate && !prefersReducedMotion;
+        controlsRef.current.autoRotate = false;
         controlsRef.current.update();
       } else {
         // STORY MODE: Deterministic story camera owns camera.
@@ -282,8 +280,6 @@ export function LandingHeartScene({
     }
   });
 
-  const effectiveAutoRotate = autoRotate && !prefersReducedMotion;
-
   // 1. Dynamic responsive FOV matching legacy breakpoints
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
@@ -357,8 +353,7 @@ export function LandingHeartScene({
         enablePan={false}
         enableDamping
         dampingFactor={0.05}
-        autoRotate={effectiveAutoRotate}
-        autoRotateSpeed={2.1}
+        autoRotate={false}
         minPolarAngle={LOCKED_POLAR_ANGLE}
         maxPolarAngle={LOCKED_POLAR_ANGLE}
         minAzimuthAngle={-Infinity}
