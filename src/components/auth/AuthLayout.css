@@ -378,10 +378,24 @@
 }
 
 .auth-inline-link {
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.88);
   text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.38);
   text-underline-offset: 3px;
   cursor: pointer;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+  outline: none;
+}
+
+.auth-inline-link:hover {
+  color: #FFFFFF;
+  text-decoration-color: #FFFFFF;
+}
+
+.auth-inline-link:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* Primary Auth Action Button */

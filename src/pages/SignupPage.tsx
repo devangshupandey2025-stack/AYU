@@ -90,7 +90,7 @@ export function SignupPage() {
     }
 
     if (!agreeTerms) {
-      nextErrors.agreeTerms = 'You must agree to the Terms and Privacy Policy.';
+      nextErrors.agreeTerms = 'You must agree to the Terms of Service and Privacy Policy.';
     }
 
     setErrors(nextErrors);
@@ -176,6 +176,7 @@ export function SignupPage() {
         password,
         firstName,
         ...(lastName ? { lastName } : {}),
+        legalAccepted: agreeTerms,
       });
 
       if (response.error) {
@@ -188,6 +189,7 @@ export function SignupPage() {
             emailAddress: email.trim(),
             password,
             unsafeMetadata: { fullName: trimmedName },
+            legalAccepted: agreeTerms,
           });
 
           if (fallbackResponse.error) {
@@ -285,6 +287,7 @@ export function SignupPage() {
     setResendStatus(null);
     setPassword('');
     setConfirmPassword('');
+    setAgreeTerms(false);
     setErrors({});
 
     try {
@@ -468,8 +471,26 @@ export function SignupPage() {
               aria-describedby={errors.agreeTerms ? 'signup-terms-error' : undefined}
             />
             <label htmlFor="signup-terms" className="auth-checkbox-label">
-              I agree to the <span className="auth-inline-link">Terms</span> and{' '}
-              <span className="auth-inline-link">Privacy Policy</span>
+              I agree to the{' '}
+              <Link
+                to="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="auth-inline-link"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link
+                to="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="auth-inline-link"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Privacy Policy
+              </Link>
             </label>
           </div>
           {errors.agreeTerms && (
