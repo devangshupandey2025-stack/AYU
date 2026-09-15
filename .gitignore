@@ -1,33 +1,75 @@
-# Dependencies & Build Output
-node_modules/
-dist/
-dist-worker/
-.wrangler/
-
-# Operating System & Editors
-.DS_Store
-*.log
-*.local
-.idea/
+# ---------------------------------------------------------------------------
+# Command Code
+# ---------------------------------------------------------------------------
 .commandcode/
 
-# Environment & Secrets
+# ---------------------------------------------------------------------------
+# Secrets - never commit
+# ---------------------------------------------------------------------------
 .env
-.env.*
+.env.local
+.env.*.local
 !.env.example
-.dev.vars
-.dev.vars.*
 
-# Local Reference Documents
-/CARDIOSENTINEL_ROADMAP.md
-/docs/audit/FRONTEND_AUDIT.md
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
 
-# Downloadable Installers
-*.exe
+# ---------------------------------------------------------------------------
+# Virtual environments
+# ---------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
 
-# ESP32 firmware (device sketches + secrets.h hold live credentials)
-cardiosentinel_esp32.ino
-cardiosentinel_esp32_v2.ino
-esp32/
-mit-bih-arrythmia-database-1.0.0/
-29925314/
+# ---------------------------------------------------------------------------
+# Editors / IDEs
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+
+# ---------------------------------------------------------------------------
+# Regenerable source data
+# ---------------------------------------------------------------------------
+# Source dataset, ~4.6 GB. Re-extract from processed_omi.zip.
+processed_omi/
+
+# Signal and feature caches, multi-GB. Rebuild with:
+#   python scripts/build_cache.py
+#   python scripts/featurize.py --leads I II III aVR aVL aVF V1 V2 V3 V4 V5 V6
+cache/
+
+# ---------------------------------------------------------------------------
+# Trained weights (binaries)
+# ---------------------------------------------------------------------------
+# Rebuild with scripts/export_models.py and scripts/export_territory.py.
+# models/manifest.json is kept because it carries the CV metrics and the
+# exact reconstruction spec, which is what makes a weight rebuild verifiable.
+
+
+# ONNX exports and tensor caches (e.g. ANOMALY/artifacts). Kept out of git for
+# size; the .json descriptors alongside them stay tracked because they are small
+# and record the architecture and export settings.
+
+# ---------------------------------------------------------------------------
+# Run outputs
+# ---------------------------------------------------------------------------
+reports/*.log
+*.log
+
+# ---------------------------------------------------------------------------
+# OS noise
+# ---------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store

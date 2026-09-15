@@ -1,0 +1,73 @@
+{
+  "modelVersion": "ecg-single-lead-temporal_cnn-final_tcnn",
+  "lead": "MLII",
+  "samplingRateHz": 250,
+  "windowSamples": 1250,
+  "windowSeconds": 5.0,
+  "inputChannels": 1,
+  "anomalyThreshold": 0.09355903416872025,
+  "preprocessing": {
+    "fs": 250.0,
+    "highpassHz": 0.5,
+    "lowpassHz": 40.0,
+    "bandpassSos": [
+      [
+        0.02196126343374193,
+        0.04392252686748386,
+        0.02196126343374193,
+        1.0,
+        -0.6215552807265685,
+        0.1305843533436152
+      ],
+      [
+        1.0,
+        2.0,
+        1.0,
+        1.0,
+        -0.8176588707461863,
+        0.5194597165945805
+      ],
+      [
+        1.0,
+        -2.0,
+        1.0,
+        1.0,
+        -1.976514489017057,
+        0.9766768504796793
+      ],
+      [
+        1.0,
+        -2.0,
+        1.0,
+        1.0,
+        -1.9904258738606502,
+        0.990584060251276
+      ]
+    ],
+    "causal": true,
+    "notchHz": 60.0,
+    "notchSos": [
+      [
+        0.975478390750534,
+        -0.12250158988968947,
+        0.9754783907505347,
+        1.0,
+        -0.12250158988968951,
+        0.950956781501068
+      ]
+    ]
+  },
+  "createdUtc": "2026-09-13T18:39:31+00:00",
+  "notes": "Single-lead model. The second MIT-BIH channel is never an input, never an auxiliary signal and must never appear in the inference path.",
+  "hopSeconds": 2.5,
+  "validationAuprc": 0.8038132336966353,
+  "validationAuroc": 0.8489288943799829,
+  "validationSensitivity": 0.8828087167070218,
+  "validationSpecificity": 0.625170998632011,
+  "eventSensitivity": 0.8065573770491803,
+  "sourceSplit": "MIT-BIH",
+  "deployment": "server-side Node via onnxruntime-node",
+  "metricsSource": "validation",
+  "parityMaxAbsDiff": 9.5367431640625e-07,
+  "sizeBytes": 54205
+}
