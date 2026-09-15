@@ -11,6 +11,7 @@ export interface AuthInputProps {
   placeholder?: string;
   required?: boolean;
   autoComplete?: string;
+  inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
   error?: string | null;
   disabled?: boolean;
 }
@@ -25,6 +26,7 @@ export function AuthInput({
   placeholder,
   required = false,
   autoComplete,
+  inputMode,
   error,
   disabled = false,
 }: AuthInputProps) {
@@ -68,6 +70,7 @@ export function AuthInput({
           placeholder={placeholder}
           required={required}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
