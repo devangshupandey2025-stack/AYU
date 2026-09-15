@@ -11,10 +11,10 @@ export function SignupPage() {
   const { signUp, errors: clerkErrors, fetchStatus } = useSignUp();
   const isFetching = fetchStatus === 'fetching';
 
-  // If already signed in, redirect to /dashboard
+  // If already signed in, redirect to /
   useEffect(() => {
     if (isAuthLoaded && isSignedIn) {
-      navigate('/dashboard', { replace: true });
+      navigate('/', { replace: true });
     }
   }, [isAuthLoaded, isSignedIn, navigate]);
 
@@ -237,7 +237,7 @@ export function SignupPage() {
             if (session?.currentTask) {
               return;
             }
-            const targetUrl = decorateUrl ? decorateUrl('/dashboard') : '/dashboard';
+            const targetUrl = decorateUrl ? decorateUrl('/') : '/';
             if (targetUrl.startsWith('http://') || targetUrl.startsWith('https://')) {
               window.location.href = targetUrl;
             } else {
@@ -250,7 +250,7 @@ export function SignupPage() {
           handleClerkError(finalizeRes.error);
         } else {
           // Fallback navigation in case navigate callback was not invoked
-          navigate('/dashboard', { replace: true });
+          navigate('/', { replace: true });
         }
       }
     } catch (err) {
