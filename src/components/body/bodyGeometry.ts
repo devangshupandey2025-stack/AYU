@@ -24,13 +24,15 @@ const MAX_TUBULAR = 220;
 
 /**
  * Radii below ~2 mm are sub-pixel at full-body zoom, so small vessels are scaled
- * up to stay legible. A deliberate visual exaggeration, not anatomy — the panel
- * reports the true calibre alongside it.
+ * up to stay legible. This is a deliberate visual exaggeration, not anatomy, and
+ * the ratio is reported in the vessel panel so the true calibre is always visible.
  */
 export function exaggerateRadius(radiusCm: number): number {
-  const THRESHOLD = 0.2;
+  const THRESHOLD = 0.25;
   if (radiusCm >= THRESHOLD) return radiusCm;
-  return THRESHOLD * Math.pow(radiusCm / THRESHOLD, 0.6);
+  // Exponent below 1 lifts the smallest calibres hardest, which is what stops
+  // distal vessels reading as hairlines that look disconnected from the tree.
+  return THRESHOLD * Math.pow(radiusCm / THRESHOLD, 0.5);
 }
 
 function radialSegments(radiusCm: number): number {
@@ -114,6 +116,43 @@ export function buildVesselTube(vessel: ResolvedVessel, shrink = 1): THREE.Buffe
   return geometry;
 }
 
+/**
+ * A sphere at a vessel's proximal end.
+ *
+ * Child tubes are mathematically snapped onto their parent's centreline, but the
+ * cylinders do not share vertices, so a branch reads as two touching tubes with a
+ * visible seam — the "disconnected segments" look. A sphere of the branch's own
+ * calibre at the junction closes it, which is standard practice when rendering a
+ * tube tree.
+ *
+ * The junction is given the vessel's own pulse timing so it dilates with the branch
+ * rather than staying rigid while the tube around it moves.
+ */
+function buildJunctionSphere(vessel: ResolvedVessel): THREE.BufferGeometry {
+  const radius = exaggerateRadius(vessel.diameterMm / 20);
+  const [x, y, z] = vessel.points[0];
+
+  const geometry = new THREE.SphereGeometry(radius, 8, 6);
+  geometry.translate(x, y, z);
+
+  const count = geometry.attributes.position.count;
+  geometry.setAttribute(
+    'aDelayMs',
+    new THREE.BufferAttribute(new Float32Array(count).fill(vessel.onsetMs), 1),
+  );
+  geometry.setAttribute(
+    'aPulseAmp',
+    new THREE.BufferAttribute(
+      new Float32Array(count).fill(radius * (vessel.kind === 'artery' ? 0.07 : 0.012)),
+      1,
+    ),
+  );
+  geometry.setAttribute('aLong', new THREE.BufferAttribute(new Float32Array(count), 1));
+  geometry.deleteAttribute('uv');
+
+  return geometry;
+}
+
 export interface VascularGeometrySet {
   /** Merged wall geometry per circulation. */
   arteries: THREE.BufferGeometry | null;
@@ -158,7 +197,15 @@ export function buildVascularGeometry(): VascularGeometrySet {
 
     for (const point of vessel.points) bounds.expandByPoint(new THREE.Vector3(point[0], point[1], point[2]));
 
-    groups[vesselGroup(vessel)].push({ vesselIndex, geometry, faces });
+    const entries = groups[vesselGroup(vessel)];
+    entries.push({ vesselIndex, geometry, faces });
+
+    // Weld the branch. Junctions are pickable as part of the vessel they belong to.
+    if (vessel.parent) {
+      const junction = buildJunctionSphere(vessel);
+      const junctionFaces = (junction.index?.count ?? 0) / 3;
+      entries.push({ vesselIndex, geometry: junction, faces: junctionFaces });
+    }
   }
 
   const merge = (entries: Entry[]): { geometry: THREE.BufferGeometry | null; faceMap: Int32Array } => {
