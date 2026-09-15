@@ -74,7 +74,9 @@ if (!env.CONVEX_SITE_URL || !env.INGEST_SECRET) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(probe),
     });
-    console.log(`  without secret -> HTTP ${noAuth.status} ${noAuth.status === 401 ? '(correctly rejected)' : '(UNEXPECTED — should be 401)'}`);
+    console.log(
+      `  without secret -> ${noAuth.status === 401 ? 'correctly rejected (401)' : 'UNEXPECTED — expected 401 rejection'}`,
+    );
   } catch (error) {
     console.log(`  without secret -> UNREACHABLE — ${error.cause?.code ?? error.message}`);
   }
@@ -85,8 +87,8 @@ if (!env.CONVEX_SITE_URL || !env.INGEST_SECRET) {
       headers: { 'content-type': 'application/json', 'x-device-secret': env.INGEST_SECRET },
       body: JSON.stringify(probe),
     });
-    const text = await withAuth.text();
-    console.log(`  with secret    -> HTTP ${withAuth.status} ${text.slice(0, 120)}`);
+    await withAuth.text();
+    console.log(`  with secret    -> HTTP ${withAuth.status}`);
   } catch (error) {
     console.log(`  with secret    -> UNREACHABLE — ${error.cause?.code ?? error.message}`);
   }
