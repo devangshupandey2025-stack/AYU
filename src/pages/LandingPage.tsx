@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import './LandingPage.css';
+import './AboutPage.css';
+import { AboutIntroHero } from '../components/about/AboutIntroHero';
+import { AboutRemainingSections } from '../components/about/AboutRemainingSections';
 import { HeartCanvas } from '../components/heart/HeartCanvas';
 import { LandingHeartScene } from '../components/heart/LandingHeartScene';
 import { HeartModel } from '../components/heart/HeartModel';
@@ -20,8 +24,18 @@ import { Navbar } from '../components/navigation/Navbar';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
+const MIN_PRESENTATION_TRANSITION_DISTANCE = 280;
+const MAX_PRESENTATION_TRANSITION_DISTANCE = 480;
+
+function getPresentationTransitionDistance(viewportHeight: number): number {
+  return Math.min(
+    MAX_PRESENTATION_TRANSITION_DISTANCE,
+    Math.max(MIN_PRESENTATION_TRANSITION_DISTANCE, viewportHeight * 0.45)
+  );
+}
 
 export function LandingPage() {
+  const location = useLocation();
   // Query parameter comparison toggle: ?heartRenderer=legacy vs default native R3F
   const isLegacy =
     typeof window !== 'undefined' &&
@@ -32,9 +46,20 @@ export function LandingPage() {
   const [hoveredChamber, setHoveredChamber] = useState<ChamberId | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [heartbeatEnabled, setHeartbeatEnabled] = useState(true);
+  const [presentationProgress, setPresentationProgress] = useState(0);
+  const [presentationTransitionStart, setPresentationTransitionStart] = useState(0);
+  const [exitProgress, setExitProgress] = useState(0);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   // Hero section ref for story scroll range derivation
-  const heroRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const introHeartDockRef = useRef<HTMLDivElement>(null);
+  const exploreStoryRef = useRef<HTMLElement>(null);
+  const exploreExitZoneRef = useRef<HTMLDivElement>(null);
+  const exploreExitLayoutRef = useRef({ storyBottom: 0, distance: 0 });
 
   // Section refs for header-compensated smooth scrolling and card bounds
   const chamberSectionRefs: Record<ChamberId, React.RefObject<HTMLElement | null>> = {
@@ -59,6 +84,72 @@ export function LandingPage() {
     dockRefs: chamberDockRefs,
   });
 
+  useLayoutEffect(() => {
+    if (location.hash !== '#about' && location.hash !== '#explore') return;
+
+    let secondFrameId = 0;
+    const firstFrameId = window.requestAnimationFrame(() => {
+      secondFrameId = window.requestAnimationFrame(() => {
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target) return;
+
+        const requestedBehavior = (location.state as {
+          homeSectionScrollBehavior?: ScrollBehavior;
+        } | null)?.homeSectionScrollBehavior;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targetDocumentTop = target.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({
+          top: Math.ceil(targetDocumentTop),
+          behavior: requestedBehavior === 'smooth' && !reduceMotion ? 'smooth' : 'auto',
+        });
+        target.focus({ preventScroll: true });
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(firstFrameId);
+      window.cancelAnimationFrame(secondFrameId);
+    };
+  }, [location.hash, location.key, location.state]);
+
+  useLayoutEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const measureExploreExit = () => {
+      const story = exploreStoryRef.current;
+      const exitZone = exploreExitZoneRef.current;
+      if (!story || !exitZone) return;
+
+      const storyRect = story.getBoundingClientRect();
+      const exitRect = exitZone.getBoundingClientRect();
+      exploreExitLayoutRef.current = {
+        storyBottom: storyRect.bottom + window.scrollY,
+        distance: exitRect.height,
+      };
+    };
+
+    measureExploreExit();
+    const resizeObserver = new ResizeObserver(measureExploreExit);
+    if (exploreStoryRef.current) resizeObserver.observe(exploreStoryRef.current);
+    if (exploreExitZoneRef.current) resizeObserver.observe(exploreExitZoneRef.current);
+    window.addEventListener('resize', measureExploreExit, { passive: true });
+    window.addEventListener('orientationchange', measureExploreExit, { passive: true });
+    void document.fonts?.ready.then(measureExploreExit);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', measureExploreExit);
+      window.removeEventListener('orientationchange', measureExploreExit);
+    };
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (event: MediaQueryListEvent) => setPrefersReducedMotion(event.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
   // Chamber arrival progress state for connector lines and visual activation
   const [chamberProgress, setChamberProgress] = useState<Record<ChamberId, number>>({
     'right-atrium': 0,
@@ -77,8 +168,33 @@ export function LandingPage() {
       const scrollY = window.scrollY;
       const viewportHeight = window.innerHeight;
       const isReady = snap.ready;
+      const exploreOffset = isReady ? snap.hero.documentTop : 0;
+      const transitionDistance = getPresentationTransitionDistance(viewportHeight);
+      const transitionStart = exploreOffset - transitionDistance;
+      setPresentationTransitionStart(transitionStart);
+      const rawPresentationProgress = isReady
+        ? Math.min(1, Math.max(0, (scrollY - transitionStart) / transitionDistance))
+        : 0;
+      const nextPresentationProgress = smoothstep(0, 1, rawPresentationProgress);
+      setPresentationProgress(nextPresentationProgress);
 
-      if (!isReady || isAtHeroTop(scrollY)) {
+      const exitLayout = exploreExitLayoutRef.current;
+      if (exitLayout.storyBottom > 0 && exitLayout.distance > 0) {
+        const exitStart = exitLayout.storyBottom - viewportHeight;
+        const rawExitProgress = Math.min(
+          1,
+          Math.max(0, (scrollY - exitStart) / exitLayout.distance)
+        );
+        setExitProgress(
+          prefersReducedMotion
+            ? rawExitProgress >= 0.5
+              ? 1
+              : 0
+            : smoothstep(0, 1, rawExitProgress)
+        );
+      }
+
+      if (!isReady || isAtHeroTop(scrollY, exploreOffset)) {
         setChamberProgress((prev) => {
           if (
             prev['right-atrium'] === 0 &&
@@ -131,7 +247,10 @@ export function LandingPage() {
           if (dockSnapshot && dockSnapshot.height > 0) {
             const dockDocTop = dockSnapshot.documentTop;
             const rawTravelStart = dockDocTop - viewportHeight * motionConfig.travelStartFactor;
-            const travelStartScroll = Math.max(DEFAULT_STORY_TIMING.clearanceEndScroll, rawTravelStart);
+            const travelStartScroll = Math.max(
+              exploreOffset + DEFAULT_STORY_TIMING.clearanceEndScroll,
+              rawTravelStart
+            );
             let travelEndScroll = dockDocTop - viewportHeight * motionConfig.travelEndFactor;
             if (travelEndScroll <= travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance) {
               travelEndScroll = travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance;
@@ -173,7 +292,13 @@ export function LandingPage() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [scrollSnapshotRef]);
+  }, [prefersReducedMotion, scrollSnapshotRef]);
+
+  useEffect(() => {
+    if (presentationProgress >= 1 && exitProgress <= 0) return;
+    setSelectedChamber(null);
+    setHoveredChamber(null);
+  }, [exitProgress, presentationProgress]);
 
   const handleExitDirectFocus = () => {
     setSelectedChamber(null);
@@ -187,13 +312,18 @@ export function LandingPage() {
   });
 
   const handleSelectChamber = (id: ChamberId) => {
+    if (exitProgress > 0) return;
     setSelectedChamber(id);
     const elem = chamberSectionRefs[id]?.current;
     if (elem) {
       const sectionTop = elem.getBoundingClientRect().top + window.scrollY;
       const targetTop = Math.max(0, sectionTop - window.innerHeight * 0.22);
 
-      if (isAtHeroTop(window.scrollY)) {
+      const exploreOffset = scrollSnapshotRef.current.ready
+        ? scrollSnapshotRef.current.hero.documentTop
+        : 0;
+
+      if (isAtHeroTop(window.scrollY, exploreOffset)) {
         // Direct Focus Mode initiated from hero
         beginFocusNavigation(id, targetTop, () => {
           elem.focus({ preventScroll: true });
@@ -237,28 +367,50 @@ export function LandingPage() {
     : selectedChamber
     ? CHAMBER_BY_ID[selectedChamber].label
     : '';
+  const presentationComplete = presentationProgress >= 1;
+  const exitStarted = exitProgress > 0;
+  const exitComplete = exitProgress >= 1;
+  const exploreInteractive = presentationComplete && !exitStarted;
+  const controlsOpacity = smoothstep(0.7, 1, presentationProgress) * (1 - exitProgress);
 
   return (
     <main id="main-content" className="landing-page" tabIndex={-1}>
       <Navbar />
-      <h1 className="sr-only">Interactive anatomical heart</h1>
+
+      <div id="about" className="about-page landing-about-intro" tabIndex={-1}>
+        <AboutIntroHero heartDockRef={introHeartDockRef} />
+      </div>
 
       {/* 3D Heart Stage establishing positioning context for Canvas and Controls */}
-      <div ref={heroRef} className="heart-stage">
+      <section
+        id="explore"
+        ref={heroRef}
+        className="heart-stage"
+        aria-labelledby="explore-title"
+        tabIndex={-1}
+      >
+        <h2 id="explore-title" className="sr-only">Explore the anatomical heart</h2>
+
         {/* Fixed/Full 3D WebGL Canvas Stage */}
-        <div className="landing-webgl-container">
+        <div
+          className={`landing-webgl-container${exploreInteractive ? '' : ' is-presentation-locked'}${exitComplete ? ' is-exit-complete' : ''}`}
+          style={{ opacity: 1 - exitProgress }}
+        >
           <HeartCanvas>
             <LandingHeartScene
               autoRotate={autoRotate}
               scrollSnapshotRef={scrollSnapshotRef}
+              introHeartDockRef={introHeartDockRef}
+              presentationProgress={presentationProgress}
+              presentationTransitionStart={presentationTransitionStart}
             >
               <HeartModel
                 bpm={LANDING_BPM}
                 heartbeatEnabled={heartbeatEnabled}
-                selectedChamber={selectedChamber}
-                hoveredChamber={hoveredChamber}
-                onSelectChamber={handleSelectChamber}
-                onHoverChamber={setHoveredChamber}
+                selectedChamber={exploreInteractive ? selectedChamber : null}
+                hoveredChamber={exploreInteractive ? hoveredChamber : null}
+                onSelectChamber={exploreInteractive ? handleSelectChamber : undefined}
+                onHoverChamber={exploreInteractive ? setHoveredChamber : undefined}
                 scrollSnapshotRef={scrollSnapshotRef}
               />
             </LandingHeartScene>
@@ -266,13 +418,19 @@ export function LandingPage() {
         </div>
 
         {/* Heart Controls Overlay */}
-        <section className="heart-controls" aria-label="Heart model controls">
+        <section
+          className={`heart-controls${exploreInteractive ? '' : ' is-presentation-locked'}`}
+          aria-label="Heart model controls"
+          aria-hidden={!exploreInteractive}
+          style={{ opacity: controlsOpacity }}
+        >
           <h2 id="hero-title" className="sr-only">Heart Model Controls</h2>
           <div className="scene-controls">
             <button
               type="button"
               id="toggle-rotate"
               aria-pressed={autoRotate}
+              disabled={!exploreInteractive}
               onClick={handleToggleRotate}
             >
               <AutoRotateIcon enabled={autoRotate} />
@@ -282,6 +440,7 @@ export function LandingPage() {
               type="button"
               id="toggle-heartbeat"
               aria-pressed={heartbeatEnabled}
+              disabled={!exploreInteractive}
               onClick={handleToggleHeartbeat}
             >
               <HeartbeatIcon enabled={heartbeatEnabled} />
@@ -296,11 +455,15 @@ export function LandingPage() {
             {tooltipText}
           </div>
         </section>
-      </div>
+      </section>
 
       {/* Educational Infographic Story Rows Container */}
       <div className="landing-overlay-container">
-        <section className="information" aria-label="CardioSentinel core capabilities">
+        <section
+          ref={exploreStoryRef}
+          className="information"
+          aria-label="CardioSentinel core capabilities"
+        >
           <ChamberStoryRow
             chamberId="right-atrium"
             index={1}
@@ -353,6 +516,12 @@ export function LandingPage() {
             side="right"
           />
         </section>
+      </div>
+
+      <div ref={exploreExitZoneRef} className="explore-exit-zone" aria-hidden="true" />
+
+      <div className="landing-about-remaining">
+        <AboutRemainingSections />
       </div>
     </main>
   );

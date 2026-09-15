@@ -8,6 +8,36 @@
   overflow-x: hidden;
 }
 
+.landing-about-intro,
+.landing-about-remaining {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+.landing-about-intro {
+  padding-bottom: 0;
+}
+
+.about-hero-split-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(20rem, 0.7fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 5rem);
+}
+
+.about-hero-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.about-hero-heart-dock {
+  width: 100%;
+  min-height: clamp(25rem, 56vh, 35rem);
+  pointer-events: none;
+}
+
 /* 3D Heart Stage - Establishes positioning context for Canvas and Controls */
 .heart-stage {
   position: relative;
@@ -31,6 +61,7 @@
   touch-action: pan-y;
   overflow: hidden;
   pointer-events: auto;
+  will-change: opacity;
 }
 
 .landing-webgl-container canvas {
@@ -43,6 +74,18 @@
 
 .landing-webgl-container canvas:active {
   cursor: grabbing;
+}
+
+.landing-webgl-container.is-presentation-locked {
+  pointer-events: none;
+}
+
+.landing-webgl-container.is-presentation-locked canvas {
+  cursor: default;
+}
+
+.landing-webgl-container.is-exit-complete {
+  visibility: hidden;
 }
 
 /* Controls Overlay - Positioned comfortably above the bottom of the visible heart stage */
@@ -61,6 +104,27 @@
   flex-direction: column;
   align-items: center;
   pointer-events: none;
+}
+
+.heart-controls.is-presentation-locked {
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .about-hero-split-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .about-hero-heart-dock {
+    min-height: clamp(19rem, 46vh, 28rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .about-hero-heart-dock {
+    min-height: clamp(16rem, 40vh, 22rem);
+  }
 }
 
 .sr-only {
@@ -237,6 +301,10 @@
 
 /* Reduced-motion accessibility overrides */
 @media (prefers-reduced-motion: reduce) {
+  .heart-controls.is-presentation-locked {
+    opacity: 0 !important;
+  }
+
   .auto-rotate-arrow-group.is-spinning,
   .heartbeat-pulse-group.is-pulse-on,
   .heartbeat-pulse-group.is-pulse-off {
@@ -283,6 +351,15 @@
   padding: 2rem clamp(1rem, 3.5vw, 3rem);
   display: flex;
   flex-direction: column;
+  pointer-events: none;
+}
+
+.explore-exit-zone {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(14rem, 30vh, 21rem);
+  background: #000000;
   pointer-events: none;
 }
 
@@ -830,4 +907,3 @@
     padding: 6vh 0 12vh;
   }
 }
-
