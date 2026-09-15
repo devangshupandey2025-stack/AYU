@@ -15,6 +15,10 @@
   pointer-events: auto;
 }
 
+.landing-experience {
+  position: relative;
+}
+
 .landing-about-intro {
   padding-bottom: 0;
 }

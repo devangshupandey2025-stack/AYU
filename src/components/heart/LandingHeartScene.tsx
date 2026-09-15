@@ -12,8 +12,8 @@ interface LandingHeartSceneProps {
   resetToken?: number;
   scrollSnapshotRef?: React.RefObject<LandingScrollSnapshot>;
   introHeartDockRef?: React.RefObject<HTMLDivElement | null>;
-  presentationProgress?: number;
-  presentationTransitionStart?: number;
+  experienceProgress?: number;
+  experienceStart?: number;
   children?: React.ReactNode;
 }
 
@@ -40,8 +40,8 @@ export function LandingHeartScene({
   resetToken = 0,
   scrollSnapshotRef,
   introHeartDockRef,
-  presentationProgress = 0,
-  presentationTransitionStart = 0,
+  experienceProgress = 0,
+  experienceStart = 0,
   children,
 }: LandingHeartSceneProps) {
   const { gl, scene, camera, size } = useThree();
@@ -119,7 +119,7 @@ export function LandingHeartScene({
       entrySpherical: new THREE.Spherical(),
       introPlane: new THREE.Plane(),
       introPlaneNormal: new THREE.Vector3(),
-      introWorldTarget: new THREE.Vector3(),
+      introAnchorWorld: new THREE.Vector3(),
       introRaycaster: new THREE.Raycaster(),
       introSpinQuaternion: new THREE.Quaternion(),
       introFinalQuaternion: new THREE.Quaternion(),
@@ -140,7 +140,7 @@ export function LandingHeartScene({
       ? scrollY < exploreOffset
         ? 0
         : 1
-      : presentationProgress;
+      : experienceProgress;
     const presentationComplete = effectivePresentationProgress >= 1;
 
     const atHeroTop = isAtHeroTop(scrollY, exploreOffset);
@@ -227,12 +227,8 @@ export function LandingHeartScene({
         const dock = introDockLayout.current;
         const viewportWidth = size.width;
         const viewportHeight = size.height;
-        const screenX = dock.documentLeft - (scrollSnapshotRef?.current?.scrollX ?? window.scrollX) + dock.width * 0.5;
-        const dockProjectionScrollY =
-          effectivePresentationProgress > 0
-            ? Math.min(presentationTransitionStart, dock.documentTop)
-            : scrollY;
-        const screenY = dock.documentTop - dockProjectionScrollY + dock.height * 0.5;
+        const screenX = dock.documentLeft + dock.width * 0.5;
+        const screenY = dock.documentTop - experienceStart + dock.height * 0.5;
 
         camera.getWorldDirection(scratch.introPlaneNormal);
         scratch.introPlane.setFromNormalAndCoplanarPoint(
@@ -251,11 +247,11 @@ export function LandingHeartScene({
             camera,
             scratch.introPlane,
             scratch.introRaycaster,
-            scratch.introWorldTarget
+            scratch.introAnchorWorld
           )
         ) {
           masterPresentation.position
-            .copy(scratch.introWorldTarget)
+            .copy(scratch.introAnchorWorld)
             .multiplyScalar(1 - effectivePresentationProgress);
         }
 

@@ -16,8 +16,7 @@ export function Navbar() {
 
   const isLandingPage = location.pathname === '/';
   const isDashboardPage = location.pathname.startsWith('/dashboard');
-  const isExploreSection = isLandingPage && location.hash === '#explore';
-  const isAboutSection = isLandingPage && location.hash !== '#explore';
+  const isExploreExperience = isLandingPage;
   const isTwinPage = location.pathname.startsWith('/twin');
 
   // Lightweight passive scroll listener for navbar background opacity
@@ -55,20 +54,16 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen]);
 
-  const handleHomeSectionClick = useCallback(
-    (section: 'about' | 'explore') => (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleExploreClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
       setMobileOpen(false);
-
-      navigate(`/#${section}`, {
+      navigate('/', {
         state: isLandingPage ? { homeSectionScrollBehavior: 'smooth' } : undefined,
       });
     },
     [isLandingPage, navigate]
   );
-
-  const handleExploreClick = handleHomeSectionClick('explore');
-  const handleAboutClick = handleHomeSectionClick('about');
 
   const handleBrandClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -178,11 +173,11 @@ export function Navbar() {
         <ul className="occlusense-nav-center">
           <li className="occlusense-nav-item">
             <a
-              href="/#explore"
-              className={`occlusense-nav-link ${isExploreSection ? 'is-active' : ''}`}
+              href="/"
+              className={`occlusense-nav-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >
-              Explore the Heart
+              Explore
             </a>
           </li>
           <li className="occlusense-nav-item">
@@ -213,15 +208,6 @@ export function Navbar() {
               <HeartPulse size={15} strokeWidth={2} aria-hidden="true" />
               Digital twin
             </button>
-          </li>
-          <li className="occlusense-nav-item">
-            <a
-              href="/#about"
-              className={`occlusense-nav-link ${isAboutSection ? 'is-active' : ''}`}
-              onClick={handleAboutClick}
-            >
-              About
-            </a>
           </li>
         </ul>
 
@@ -277,11 +263,11 @@ export function Navbar() {
         <ul className="occlusense-mobile-links">
           <li>
             <a
-              href="/#explore"
-              className={`occlusense-mobile-link ${isExploreSection ? 'is-active' : ''}`}
+              href="/"
+              className={`occlusense-mobile-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >
-              Explore the Heart
+              Explore
             </a>
           </li>
           <li>
@@ -301,15 +287,6 @@ export function Navbar() {
             >
               Reports
             </button>
-          </li>
-          <li>
-            <a
-              href="/#about"
-              className={`occlusense-mobile-link ${isAboutSection ? 'is-active' : ''}`}
-              onClick={handleAboutClick}
-            >
-              About
-            </a>
           </li>
           <li>
             <button

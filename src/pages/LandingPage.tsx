@@ -24,16 +24,6 @@ import { Navbar } from '../components/navigation/Navbar';
 
 // Simulated landing page BPM constant (owned by page, not graphics model)
 const LANDING_BPM = 67.2;
-const MIN_PRESENTATION_TRANSITION_DISTANCE = 280;
-const MAX_PRESENTATION_TRANSITION_DISTANCE = 480;
-
-function getPresentationTransitionDistance(viewportHeight: number): number {
-  return Math.min(
-    MAX_PRESENTATION_TRANSITION_DISTANCE,
-    Math.max(MIN_PRESENTATION_TRANSITION_DISTANCE, viewportHeight * 0.45)
-  );
-}
-
 export function LandingPage() {
   const location = useLocation();
   // Query parameter comparison toggle: ?heartRenderer=legacy vs default native R3F
@@ -46,8 +36,8 @@ export function LandingPage() {
   const [hoveredChamber, setHoveredChamber] = useState<ChamberId | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
   const [heartbeatEnabled, setHeartbeatEnabled] = useState(true);
-  const [presentationProgress, setPresentationProgress] = useState(0);
-  const [presentationTransitionStart, setPresentationTransitionStart] = useState(0);
+  const [experienceProgress, setExperienceProgress] = useState(0);
+  const [experienceStart, setExperienceStart] = useState(0);
   const [exitProgress, setExitProgress] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     typeof window !== 'undefined' &&
@@ -56,10 +46,34 @@ export function LandingPage() {
 
   // Hero section ref for story scroll range derivation
   const heroRef = useRef<HTMLElement>(null);
+  const experienceRef = useRef<HTMLElement>(null);
   const introHeartDockRef = useRef<HTMLDivElement>(null);
   const exploreStoryRef = useRef<HTMLElement>(null);
   const exploreExitZoneRef = useRef<HTMLDivElement>(null);
   const exploreExitLayoutRef = useRef({ storyBottom: 0, distance: 0 });
+
+  useLayoutEffect(() => {
+    const experience = experienceRef.current;
+    if (!experience || typeof window === 'undefined') return;
+
+    const measureExperienceStart = () => {
+      const rect = experience.getBoundingClientRect();
+      setExperienceStart(rect.top + window.scrollY);
+    };
+
+    measureExperienceStart();
+    const resizeObserver = new ResizeObserver(measureExperienceStart);
+    resizeObserver.observe(experience);
+    window.addEventListener('resize', measureExperienceStart, { passive: true });
+    window.addEventListener('orientationchange', measureExperienceStart, { passive: true });
+    void document.fonts?.ready.then(measureExperienceStart);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', measureExperienceStart);
+      window.removeEventListener('orientationchange', measureExperienceStart);
+    };
+  }, []);
 
   // Section refs for header-compensated smooth scrolling and card bounds
   const chamberSectionRefs: Record<ChamberId, React.RefObject<HTMLElement | null>> = {
@@ -85,12 +99,18 @@ export function LandingPage() {
   });
 
   useLayoutEffect(() => {
-    if (location.hash !== '#about' && location.hash !== '#explore') return;
+    const destinationId =
+      location.hash === '#explore'
+        ? 'explore'
+        : location.hash === '' || location.hash === '#about' || location.hash === '#experience'
+          ? 'experience'
+          : null;
+    if (!destinationId) return;
 
     let secondFrameId = 0;
     const firstFrameId = window.requestAnimationFrame(() => {
       secondFrameId = window.requestAnimationFrame(() => {
-        const target = document.getElementById(location.hash.slice(1));
+        const target = document.getElementById(destinationId);
         if (!target) return;
 
         const requestedBehavior = (location.state as {
@@ -169,14 +189,11 @@ export function LandingPage() {
       const viewportHeight = window.innerHeight;
       const isReady = snap.ready;
       const exploreOffset = isReady ? snap.hero.documentTop : 0;
-      const transitionDistance = getPresentationTransitionDistance(viewportHeight);
-      const transitionStart = exploreOffset - transitionDistance;
-      setPresentationTransitionStart(transitionStart);
-      const rawPresentationProgress = isReady
-        ? Math.min(1, Math.max(0, (scrollY - transitionStart) / transitionDistance))
+      const experienceDistance = Math.max(1, exploreOffset - experienceStart);
+      const rawExperienceProgress = isReady
+        ? Math.min(1, Math.max(0, (scrollY - experienceStart) / experienceDistance))
         : 0;
-      const nextPresentationProgress = smoothstep(0, 1, rawPresentationProgress);
-      setPresentationProgress(nextPresentationProgress);
+      setExperienceProgress(smoothstep(0, 1, rawExperienceProgress));
 
       const exitLayout = exploreExitLayoutRef.current;
       if (exitLayout.storyBottom > 0 && exitLayout.distance > 0) {
@@ -292,13 +309,13 @@ export function LandingPage() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [prefersReducedMotion, scrollSnapshotRef]);
+  }, [experienceStart, prefersReducedMotion, scrollSnapshotRef]);
 
   useEffect(() => {
-    if (presentationProgress >= 1 && exitProgress <= 0) return;
+    if (experienceProgress >= 1 && exitProgress <= 0) return;
     setSelectedChamber(null);
     setHoveredChamber(null);
-  }, [exitProgress, presentationProgress]);
+  }, [exitProgress, experienceProgress]);
 
   const handleExitDirectFocus = () => {
     setSelectedChamber(null);
@@ -367,28 +384,34 @@ export function LandingPage() {
     : selectedChamber
     ? CHAMBER_BY_ID[selectedChamber].label
     : '';
-  const presentationComplete = presentationProgress >= 1;
+  const presentationComplete = experienceProgress >= 1;
   const exitStarted = exitProgress > 0;
   const exitComplete = exitProgress >= 1;
   const exploreInteractive = presentationComplete && !exitStarted;
-  const controlsOpacity = smoothstep(0.7, 1, presentationProgress) * (1 - exitProgress);
+  const controlsOpacity = smoothstep(0.7, 1, experienceProgress) * (1 - exitProgress);
 
   return (
     <main id="main-content" className="landing-page" tabIndex={-1}>
       <Navbar />
 
-      <div id="about" className="about-page landing-about-intro" tabIndex={-1}>
-        <AboutIntroHero heartDockRef={introHeartDockRef} />
-      </div>
-
-      {/* 3D Heart Stage establishing positioning context for Canvas and Controls */}
       <section
-        id="explore"
-        ref={heroRef}
-        className="heart-stage"
-        aria-labelledby="explore-title"
+        id="experience"
+        ref={experienceRef}
+        className="landing-experience"
         tabIndex={-1}
       >
+        <div id="about" className="about-page landing-about-intro" tabIndex={-1}>
+          <AboutIntroHero heartDockRef={introHeartDockRef} />
+        </div>
+
+        {/* Measured canonical anchor within the continuous OccluSense experience. */}
+        <section
+          id="explore"
+          ref={heroRef}
+          className="heart-stage"
+          aria-labelledby="explore-title"
+          tabIndex={-1}
+        >
         <h2 id="explore-title" className="sr-only">Explore the anatomical heart</h2>
 
         {/* Fixed/Full 3D WebGL Canvas Stage */}
@@ -401,8 +424,8 @@ export function LandingPage() {
               autoRotate={autoRotate}
               scrollSnapshotRef={scrollSnapshotRef}
               introHeartDockRef={introHeartDockRef}
-              presentationProgress={presentationProgress}
-              presentationTransitionStart={presentationTransitionStart}
+              experienceProgress={experienceProgress}
+              experienceStart={experienceStart}
             >
               <HeartModel
                 bpm={LANDING_BPM}
@@ -454,6 +477,7 @@ export function LandingPage() {
           >
             {tooltipText}
           </div>
+        </section>
         </section>
       </section>
 

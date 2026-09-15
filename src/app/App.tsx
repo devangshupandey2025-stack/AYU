@@ -91,7 +91,7 @@ export function App() {
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="twin" element={<DigitalTwinPage />} />
-        <Route path="about" element={<Navigate to="/#about" replace />} />
+        <Route path="about" element={<Navigate to="/" replace />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="login" element={<LoginPage />} />
