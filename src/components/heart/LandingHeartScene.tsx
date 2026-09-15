@@ -13,6 +13,7 @@ interface LandingHeartSceneProps {
   introHeartDockRef?: React.RefObject<HTMLDivElement | null>;
   experienceProgress?: number;
   experienceStart?: number;
+  exploreInteractive?: boolean;
   children?: React.ReactNode;
 }
 
@@ -40,6 +41,7 @@ export function LandingHeartScene({
   introHeartDockRef,
   experienceProgress = 0,
   experienceStart = 0,
+  exploreInteractive = true,
   children,
 }: LandingHeartSceneProps) {
   const { gl, scene, camera, size } = useThree();
@@ -139,7 +141,10 @@ export function LandingHeartScene({
         ? 0
         : 1
       : experienceProgress;
-    const presentationComplete = effectivePresentationProgress >= 1;
+    const isPresentationReady =
+      effectivePresentationProgress >= 0.999 ||
+      (scrollSnapshotRef?.current?.ready && scrollY >= exploreOffset - HERO_TOP_EPSILON);
+    const presentationComplete = isPresentationReady && exploreInteractive;
 
     const atHeroTop = isAtHeroTop(scrollY, exploreOffset);
 
@@ -221,7 +226,7 @@ export function LandingHeartScene({
 
     const masterPresentation = masterPresentationRef.current;
     if (masterPresentation) {
-      if (!presentationComplete && camera instanceof THREE.PerspectiveCamera) {
+      if (!isPresentationReady && camera instanceof THREE.PerspectiveCamera) {
         const dock = introDockLayout.current;
         const viewportWidth = size.width;
         const viewportHeight = size.height;
@@ -348,6 +353,7 @@ export function LandingHeartScene({
       {/* Interactive OrbitControls - Rotation ONLY (Zoom & Pan strictly disabled) */}
       <OrbitControls
         ref={controlsRef}
+        enabled={exploreInteractive}
         enableRotate={true}
         enableZoom={false}
         enablePan={false}

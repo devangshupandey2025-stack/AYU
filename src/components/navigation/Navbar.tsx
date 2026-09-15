@@ -58,7 +58,7 @@ export function Navbar() {
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
       setMobileOpen(false);
-      navigate('/', {
+      navigate('/#explore', {
         state: {
           homeSectionScrollBehavior: isLandingPage ? 'smooth' : 'auto',
         },
@@ -175,7 +175,7 @@ export function Navbar() {
         <ul className="occlusense-nav-center">
           <li className="occlusense-nav-item">
             <a
-              href="/"
+              href="/#explore"
               className={`occlusense-nav-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >
@@ -265,7 +265,7 @@ export function Navbar() {
         <ul className="occlusense-mobile-links">
           <li>
             <a
-              href="/"
+              href="/#explore"
               className={`occlusense-mobile-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >

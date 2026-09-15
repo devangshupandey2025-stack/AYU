@@ -13,6 +13,7 @@ import { useChamberFocusNavigation } from '../components/heart/useChamberFocusNa
 import {
   CHAMBER_MOTION_CONFIG,
   DEFAULT_STORY_TIMING,
+  HERO_TOP_EPSILON,
   isAtHeroTop,
 } from '../components/heart/heartScrollConfig';
 import { getTravelProgress, smoothstep } from '../components/heart/heartScrollMath';
@@ -206,7 +207,11 @@ export function LandingPage() {
       const rawExperienceProgress = isReady
         ? Math.min(1, Math.max(0, (scrollY - experienceStart) / experienceDistance))
         : 0;
-      setExperienceProgress(smoothstep(0, 1, rawExperienceProgress));
+      const nextExperienceProgress =
+        rawExperienceProgress >= 0.999 || (isReady && scrollY >= exploreOffset - HERO_TOP_EPSILON)
+          ? 1
+          : smoothstep(0, 1, rawExperienceProgress);
+      setExperienceProgress(nextExperienceProgress);
 
       const exitLayout = exploreExitLayoutRef.current;
       if (exitLayout.storyBottom > 0 && exitLayout.distance > 0) {
@@ -325,7 +330,7 @@ export function LandingPage() {
   }, [experienceStart, prefersReducedMotion, scrollSnapshotRef]);
 
   useEffect(() => {
-    if (experienceProgress >= 1 && exitProgress <= 0) return;
+    if (experienceProgress >= 0.999 && exitProgress <= 0) return;
     setSelectedChamber(null);
     setHoveredChamber(null);
   }, [exitProgress, experienceProgress]);
@@ -393,7 +398,12 @@ export function LandingPage() {
     : selectedChamber
     ? CHAMBER_BY_ID[selectedChamber].label
     : '';
-  const presentationComplete = experienceProgress >= 1;
+  const isReady = scrollSnapshotRef.current.ready;
+  const exploreOffset = isReady ? scrollSnapshotRef.current.hero.documentTop : 0;
+  const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
+  const presentationComplete =
+    experienceProgress >= 0.999 ||
+    (isReady && currentScrollY >= exploreOffset - HERO_TOP_EPSILON);
   const exitStarted = exitProgress > 0;
   const exitComplete = exitProgress >= 1;
   const exploreInteractive = presentationComplete && !exitStarted;
@@ -434,6 +444,7 @@ export function LandingPage() {
               introHeartDockRef={introHeartDockRef}
               experienceProgress={experienceProgress}
               experienceStart={experienceStart}
+              exploreInteractive={exploreInteractive}
             >
               <HeartModel
                 bpm={LANDING_BPM}
