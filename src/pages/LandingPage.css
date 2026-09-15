@@ -410,14 +410,14 @@
 .feature-typewriter-title {
   font-family: "Didot", "Bodoni 72", "Bodoni MT", "Times New Roman", serif;
   font-style: italic;
-  font-size: clamp(1.65rem, 3.4vw, 2.25rem);
+  font-size: clamp(1.35rem, 3.4vw, 2.25rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.12;
   letter-spacing: -0.018em;
   color: #F4F6F8;
   margin-top: 0;
   margin-bottom: 0.95rem;
-  min-height: 2.35em; /* Accommodates up to 2 lines cleanly without card reflow */
+  min-height: 2.45em; /* Accommodates up to 2 lines cleanly without card reflow */
 }
 
 /* Tagline: Modern Clean Sans-Serif with Soft Fade In/Out */
@@ -564,8 +564,27 @@
   background: #000;
 }
 
-/* Responsive mobile & tablet adjustments */
-@media (max-width: 768px) {
+/* ============================================================
+   RESPONSIVE BREAKPOINTS & LAYOUT ADAPTATION
+   ============================================================ */
+
+/* Small Desktop / Tablet Landscape (961px to 1199px) */
+@media (min-width: 961px) and (max-width: 1199px) {
+  .chamber-story-row {
+    gap: clamp(1rem, 2vw, 2rem);
+  }
+  .chamber-dock {
+    flex: 0 0 44%;
+    max-width: 460px;
+  }
+  .info-card {
+    flex: 0 0 46%;
+    max-width: 480px;
+  }
+}
+
+/* Tablet Portrait & Mobile Transition (960px and down) */
+@media (max-width: 960px) {
   .scene-controls {
     gap: 0.5rem;
   }
@@ -602,14 +621,14 @@
     order: 1;
     width: 100%;
     max-width: 100%;
-    height: 260px;
+    height: clamp(240px, 32vh, 280px);
   }
 
   .chamber-story-row .chamber-connector-wrapper {
     order: 2;
     width: 100%;
     max-width: 100%;
-    height: 48px;
+    height: 44px;
   }
 
   .connector-svg-desktop {
@@ -619,7 +638,7 @@
   .connector-svg-mobile {
     display: block;
     width: 24px;
-    height: 48px;
+    height: 44px;
     margin: 0 auto;
     overflow: visible;
   }
@@ -627,8 +646,188 @@
   .chamber-story-row .info-card {
     order: 3;
     width: 100%;
+    max-width: 600px;
+    margin-top: 0.25rem;
+    margin-inline: auto;
+    padding: 0.5rem 0.5rem;
+  }
+
+  .feature-content-area {
+    min-height: 250px;
+  }
+
+  /* Pure white feature typography for high-contrast readability on mobile/tablet */
+  .feature-typewriter-title {
+    color: #FFFFFF;
+  }
+
+  .feature-typewriter-tagline {
+    color: #FFFFFF;
+    line-height: 1.5;
+  }
+
+  .feature-typewriter-description {
+    color: #FFFFFF;
+    line-height: 1.68;
+  }
+}
+
+/* Mobile Phone Portrait (480px and down) */
+@media (max-width: 480px) {
+  /* Hero Stage fills the initial mobile viewport so controls anchor to bottom */
+  .heart-stage {
+    height: 100svh;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  /* Heart Controls positioned cleanly at the bottom of the mobile hero */
+  .heart-controls {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    width: 100%;
     max-width: 100%;
-    margin-top: 0.5rem;
+    padding: 0 16px;
+    z-index: 10;
+  }
+
+  .scene-controls {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .scene-controls button {
+    min-height: 44px;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.82rem;
+    line-height: 1;
+    white-space: nowrap;
+    flex: 0 1 auto;
+  }
+
+  .chamber-tooltip {
+    order: -1;
+    min-height: 1.25rem;
+    margin-top: 0;
+    margin-bottom: 0.45rem;
+    font-size: 0.80rem;
+  }
+
+  .landing-overlay-container {
+    padding: 1.5rem clamp(0.75rem, 3vw, 1.25rem);
+  }
+
+  .chamber-story-row .chamber-dock {
+    height: 240px;
+  }
+
+  .feature-content-area {
+    min-height: 260px;
+  }
+
+  /* All dynamic feature text is pure white on phone layouts */
+  .feature-typewriter-title,
+  .feature-content-area .feature-typewriter-title {
+    color: #FFFFFF !important;
+    font-size: clamp(1.3rem, 5.2vw, 1.75rem);
+    min-height: 2.6em;
+  }
+
+  .feature-typewriter-tagline,
+  .feature-content-area .feature-typewriter-tagline {
+    color: #FFFFFF !important;
+    line-height: 1.5;
+  }
+
+  .feature-typewriter-tagline.is-visible {
+    opacity: 1;
+  }
+
+  .feature-typewriter-description,
+  .feature-content-area .feature-typewriter-description {
+    color: #FFFFFF !important;
+    line-height: 1.68;
+  }
+
+  .feature-typewriter-description.is-visible {
+    opacity: 1;
+  }
+
+  .typewriter-cursor {
+    background-color: #FFFFFF;
+  }
+}
+
+/* Small Mobile Phone (360px and down) */
+@media (max-width: 360px) {
+  .landing-overlay-container {
+    padding: 1.25rem 10px;
+  }
+
+  .heart-controls {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 0 8px;
+  }
+
+  .scene-controls {
+    gap: 8px;
+  }
+
+  .scene-controls button {
+    padding: 0.5rem 0.70rem;
+    font-size: 0.76rem;
+    min-height: 44px;
+    gap: 0.35rem;
+  }
+
+  .feature-typewriter-title,
+  .feature-content-area .feature-typewriter-title {
+    font-size: clamp(1.2rem, 5.4vw, 1.45rem);
+  }
+
+  .chamber-story-row .chamber-dock {
+    height: 220px;
+  }
+}
+
+/* Landscape Mobile (Short viewports <= 500px height) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .heart-stage {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 18rem;
+  }
+
+  .heart-controls {
+    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+    padding: 0 0.5rem;
+  }
+
+  .scene-controls {
+    gap: 0.5rem;
+  }
+
+  .scene-controls button {
+    padding: 0.38rem 0.8rem;
+    min-height: 38px;
+    font-size: 0.76rem;
+  }
+
+  .chamber-tooltip {
+    display: none;
+  }
+
+  .information {
+    gap: 8vh;
+    padding: 6vh 0 12vh;
   }
 }
 

@@ -1,0 +1,504 @@
+/* ============================================================
+   OCCLUSENSE MINIMALIST LANDING NAVBAR
+   Transparent, clean, monochrome floating overlay
+   Aligned with Auto Rotate / Heartbeat controls
+   ============================================================ */
+
+.occlusense-navbar-root {
+  position: fixed;
+  top: max(clamp(12px, 2vh, 18px), env(safe-area-inset-top, 12px));
+  left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left, 14px));
+  right: max(clamp(14px, 3vw, 28px), env(safe-area-inset-right, 14px));
+  z-index: 1000;
+  pointer-events: none; /* Passes heart dragging through surrounding space */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.occlusense-navbar-shell {
+  pointer-events: auto;
+  max-width: 1320px;
+  margin: 0 auto;
+  height: 72px;
+  padding: 0 clamp(16px, 2.5vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(8, 12, 17, 0.28);
+  border: 1px solid rgba(125, 145, 165, 0.30);
+  border-radius: 24px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+  transition:
+    background 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.occlusense-navbar-shell.is-scrolled {
+  background: rgba(8, 12, 17, 0.65);
+  border-color: rgba(135, 155, 175, 0.38);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* ============================================================
+   BRAND: OCCLUSENSE (Completely White)
+   ============================================================ */
+.occlusense-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  background: none;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: opacity 180ms ease;
+}
+
+.occlusense-brand:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+}
+
+.occlusense-brand:hover {
+  opacity: 0.88;
+}
+
+.occlusense-brand-icon {
+  width: 24px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.80);
+  flex-shrink: 0;
+}
+
+.occlusense-brand-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: rgba(255, 255, 255, 0.80);
+}
+
+.occlusense-brand-text {
+  color: #FFFFFF;
+  font-size: clamp(19px, 2vw, 22px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* ============================================================
+   CENTER NAVIGATION (Simple Text + White Underline)
+   ============================================================ */
+.occlusense-nav-center {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 32px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.occlusense-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.occlusense-nav-link {
+  position: relative;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 14.5px;
+  font-weight: 480;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  padding: 10px 4px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    text-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.occlusense-nav-link:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Hover: Pure white text with barely noticeable soft luminosity */
+.occlusense-nav-link:hover {
+  color: #FFFFFF;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.12);
+}
+
+/* Active item */
+.occlusense-nav-link.is-active {
+  color: #FFFFFF;
+  font-weight: 520;
+}
+
+/* Center-expanding thin white underline */
+.occlusense-nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 1px;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.occlusense-nav-link:hover::after,
+.occlusense-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   RIGHT AUTH BUTTONS (Transparent Outlined Pills + White Fill)
+   ============================================================ */
+.occlusense-auth-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Outlined Transparent Pill Base */
+.occlusense-btn-pill {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: transparent;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  border: 1px solid transparent;
+  transition:
+    border-color 240ms ease,
+    opacity 180ms ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.occlusense-btn-pill:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+}
+
+/* Text stays in front of fill pseudo-element */
+.occlusense-btn-text {
+  position: relative;
+  z-index: 1;
+  transition: color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Animated White Fill (Left to Right Sweep) */
+.occlusense-btn-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  z-index: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Button Differentiation (Borders) */
+.occlusense-btn-login {
+  min-width: 105px;
+  border-color: rgba(140, 155, 170, 0.38);
+}
+
+.occlusense-btn-signup {
+  min-width: 114px;
+  border-color: rgba(190, 200, 210, 0.56);
+}
+
+/* Hover: White Fill Sweeps In, Text Becomes Very Dark, Border Becomes White */
+.occlusense-btn-pill:hover {
+  border-color: #FFFFFF;
+}
+
+.occlusense-btn-pill:hover::before {
+  transform: scaleX(1);
+}
+
+.occlusense-btn-pill:hover .occlusense-btn-text {
+  color: #06090D;
+  font-weight: 550;
+}
+
+/* Active Press: Subtle opacity change without physical movement */
+.occlusense-btn-pill:active {
+  opacity: 0.84;
+}
+
+/* ============================================================
+   MOBILE TOGGLE & MENU (Minimalist & Transparent)
+   ============================================================ */
+.occlusense-mobile-toggle {
+  display: none;
+  background: none;
+  border: none;
+  padding: 8px;
+  color: #FFFFFF;
+  cursor: pointer;
+  border-radius: 8px;
+  outline: none;
+}
+
+.occlusense-mobile-toggle:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+}
+
+.occlusense-hamburger {
+  width: 22px;
+  height: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.occlusense-hamburger span {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-color: #FFFFFF;
+  border-radius: 1px;
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.occlusense-mobile-toggle[aria-expanded='true'] .occlusense-hamburger span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.occlusense-mobile-toggle[aria-expanded='true'] .occlusense-hamburger span:nth-child(2) {
+  opacity: 0;
+}
+
+.occlusense-mobile-toggle[aria-expanded='true'] .occlusense-hamburger span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.occlusense-mobile-menu {
+  display: none;
+  pointer-events: auto;
+  margin-top: 10px;
+  background: rgba(8, 12, 17, 0.88);
+  border: 1px solid rgba(125, 145, 165, 0.30);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  padding: 22px 20px;
+  flex-direction: column;
+  gap: 18px;
+  max-height: calc(100vh - 88px);
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: occlusenseMenuIn 220ms ease-out;
+}
+
+@keyframes occlusenseMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.occlusense-mobile-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.occlusense-mobile-link {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 15.5px;
+  font-weight: 480;
+  text-decoration: none;
+  padding: 10px 10px;
+  border-radius: 10px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.occlusense-mobile-link:hover,
+.occlusense-mobile-link:focus-visible {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+  outline: none;
+}
+
+.occlusense-mobile-link.is-active {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.occlusense-mobile-divider {
+  height: 1px;
+  background: rgba(125, 145, 165, 0.20);
+  margin: 4px 0;
+}
+
+.occlusense-mobile-auth {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.occlusense-mobile-auth .occlusense-btn-pill {
+  width: 100%;
+}
+
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* Tablet (1120px down to 961px) */
+@media (max-width: 1120px) {
+  .occlusense-nav-center {
+    gap: clamp(10px, 1.5vw, 18px);
+  }
+  .occlusense-nav-link {
+    font-size: 13.5px;
+    padding: 6px 2px;
+  }
+  .occlusense-auth-group {
+    gap: 8px;
+  }
+  .occlusense-btn-login {
+    min-width: 88px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    height: 38px;
+  }
+  .occlusense-btn-signup {
+    min-width: 96px;
+    padding: 0 16px;
+    font-size: 13.5px;
+    height: 38px;
+  }
+}
+
+/* Mobile & Tablet Portrait Transition (960px and down) */
+@media (max-width: 960px) {
+  .occlusense-nav-center,
+  .occlusense-auth-group {
+    display: none;
+  }
+  .occlusense-mobile-toggle {
+    display: flex;
+  }
+  .occlusense-navbar-shell {
+    height: 64px;
+    border-radius: 20px;
+  }
+  .occlusense-mobile-menu.is-open {
+    display: flex;
+  }
+}
+
+/* Small Mobile (360px and down) */
+@media (max-width: 360px) {
+  .occlusense-navbar-root {
+    left: 8px;
+    right: 8px;
+  }
+  .occlusense-navbar-shell {
+    height: 56px;
+    padding: 0 12px;
+  }
+  .occlusense-brand-text {
+    font-size: 18px;
+  }
+  .occlusense-brand {
+    gap: 8px;
+  }
+}
+
+/* Landscape Mobile (Short viewports <= 500px height) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .occlusense-navbar-root {
+    top: max(6px, env(safe-area-inset-top, 6px));
+  }
+  .occlusense-navbar-shell {
+    height: 48px;
+    border-radius: 14px;
+    padding: 0 14px;
+  }
+  .occlusense-brand-text {
+    font-size: 17px;
+  }
+  .occlusense-brand-icon {
+    width: 20px;
+    height: 14px;
+  }
+  .occlusense-mobile-menu {
+    padding: 12px 16px;
+    gap: 10px;
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+  }
+  .occlusense-mobile-link {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY & REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .occlusense-navbar-shell,
+  .occlusense-nav-link,
+  .occlusense-nav-link::after,
+  .occlusense-btn-pill,
+  .occlusense-btn-pill::before,
+  .occlusense-btn-text,
+  .occlusense-mobile-menu,
+  .occlusense-hamburger span {
+    transition: none !important;
+    animation: none !important;
+  }
+  .occlusense-btn-pill:hover::before {
+    transform: none !important;
+  }
+}
