@@ -2,12 +2,16 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
+import { DigitalTwinPage } from '../pages/DigitalTwinPage';
 
 function AppLayout() {
   const { pathname } = useLocation();
   useEffect(() => {
     document.title = pathname.startsWith('/dashboard')
-      ? 'Monitoring | CardioSentinel' : 'CardioSentinel | Anatomical heart';
+      ? 'Monitoring | CardioSentinel'
+      : pathname.startsWith('/twin')
+        ? 'Digital twin | CardioSentinel'
+        : 'CardioSentinel | Anatomical heart';
     // Place keyboard users at the new content when the route changes.
     document.getElementById('main-content')?.focus({ preventScroll: true });
   }, [pathname]);
@@ -20,6 +24,7 @@ function AppLayout() {
         </Link>
         <nav aria-label="Main navigation">
           <NavLink to="/" end>Explore the heart</NavLink>
+          <NavLink to="/twin">Digital twin</NavLink>
           <NavLink to="/dashboard">Monitoring</NavLink>
         </nav>
       </header>
@@ -33,6 +38,7 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
+        <Route path="twin" element={<DigitalTwinPage />} />
         <Route path="dashboard" element={<PatientDashboard />} />
         <Route path="dashboard/:patientId" element={<PatientDashboard />} />
         <Route path="*" element={

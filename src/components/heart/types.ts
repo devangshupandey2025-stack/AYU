@@ -126,6 +126,13 @@ export interface HeartModelProps {
    * Enables/disables contraction animation. Phase continues advancing. Default true.
    */
   heartbeatEnabled?: boolean;
+  /**
+   * Optional external cardiac phase in [0, 1). When supplied, the local phase
+   * integrator is bypassed and the myocardium is driven by this clock instead,
+   * keeping contraction locked to an outside source (e.g. a shared rhythm
+   * engine or measured R-peaks). Omit to keep the internal bpm-driven clock.
+   */
+  phaseRefOverride?: React.RefObject<number>;
   /** Active selected chamber identifier, if any. */
   selectedChamber?: ChamberId | null;
   /** Active hovered chamber identifier, if any. */

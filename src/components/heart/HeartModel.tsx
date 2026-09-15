@@ -67,6 +67,7 @@ interface RegisteredChamber {
 export function HeartModel({
   bpm,
   heartbeatEnabled = true,
+  phaseRefOverride,
   selectedChamber = null,
   hoveredChamber = null,
   onSelectChamber,
@@ -342,9 +343,13 @@ export function HeartModel({
 
     const boundedDelta = Math.min(delta, 0.1);
 
-    // BPM Handling: If valid positive number, advance phase
+    // BPM Handling: an external clock (when supplied) owns the phase outright so
+    // contraction stays locked to the shared rhythm; otherwise integrate locally.
     const isBpmValid = typeof bpm === 'number' && Number.isFinite(bpm) && bpm > 0;
-    if (isBpmValid && !prefersReducedMotion) {
+    const externalPhase = phaseRefOverride?.current;
+    if (typeof externalPhase === 'number' && Number.isFinite(externalPhase)) {
+      phaseRef.current = ((externalPhase % 1) + 1) % 1;
+    } else if (isBpmValid && !prefersReducedMotion) {
       phaseRef.current = (phaseRef.current + boundedDelta * (bpm / 60)) % 1;
     }
 
