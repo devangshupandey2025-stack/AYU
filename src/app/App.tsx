@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
+import { DigitalTwinPage } from '../pages/DigitalTwinPage';
 import { AboutPage } from '../pages/AboutPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SignupPage } from '../pages/SignupPage';
@@ -17,6 +18,8 @@ function AppLayout() {
       document.title = 'OccluSense | Log in';
     } else if (pathname === '/signup') {
       document.title = 'OccluSense | Sign up';
+    } else if (pathname.startsWith('/twin')) {
+      document.title = 'Digital twin | OccluSense';
     } else if (pathname.startsWith('/dashboard')) {
       document.title = 'Monitoring | OccluSense';
     } else {
@@ -35,6 +38,7 @@ function AppLayout() {
           </Link>
           <nav aria-label="Main navigation">
             <NavLink to="/" end>Explore the heart</NavLink>
+            <NavLink to="/twin">Digital twin</NavLink>
             <NavLink to="/dashboard">Monitoring</NavLink>
           </nav>
         </header>
@@ -49,6 +53,7 @@ export function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
+        <Route path="twin" element={<DigitalTwinPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />

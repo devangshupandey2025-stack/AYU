@@ -1,6 +1,7 @@
 # Dependencies & Build Output
 node_modules/
 dist/
+dist-worker/
 .wrangler/
 
 # Operating System & Editors
@@ -14,6 +15,8 @@ dist/
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 
 # Local Reference Documents
 /CARDIOSENTINEL_ROADMAP.md

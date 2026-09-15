@@ -415,6 +415,80 @@
   outline-offset: 2px;
 }
 
+.auth-submit-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+  background-color: transparent;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+#clerk-captcha {
+  margin-top: 4px;
+}
+
+.auth-field-error.form-level-error {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.30);
+  color: #F87171;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.auth-feedback-banner {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(59, 240, 196, 0.08);
+  border: 1px solid rgba(59, 240, 196, 0.25);
+  color: #3BF0C4;
+  font-size: 12.5px;
+  text-align: center;
+  margin-top: 8px;
+}
+
+.auth-verify-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 1.5rem;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.60);
+  text-align: center;
+}
+
+.auth-action-btn {
+  background: transparent;
+  border: none;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: opacity 0.18s ease;
+}
+
+.auth-action-btn:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.auth-action-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.auth-action-btn:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 2px;
+}
+
 /* Integration Pending Placeholder Notice */
 .auth-notice-banner {
   padding: 10px 14px;
