@@ -145,15 +145,25 @@ export function LandingHeartScene({
   useEffect(() => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
 
-    if (size.width < 640) {
-      camera.fov = 48; // Mobile
+    if (size.height < 500 && size.width > size.height) {
+      camera.fov = 60; // Landscape phone (height < 500px): comfortable clearance in short viewport
+    } else if (size.width < 360) {
+      camera.fov = 63; // Small phone (< 360px, e.g. 320x568)
+    } else if (size.width < 390) {
+      camera.fov = 62; // Standard phone (360px–389px, e.g. 368x899, 375x812, 360x800)
+    } else if (size.width < 430) {
+      camera.fov = 59; // Mid phone (390px–429px, e.g. 390x844, 412x915)
+    } else if (size.width <= 480) {
+      camera.fov = 56; // Large phone (430px–480px, e.g. 430x932)
+    } else if (size.width < 640) {
+      camera.fov = 48; // Phablet / small tablet (481px–639px)
     } else if (size.width < 1024) {
-      camera.fov = 44; // Tablet
+      camera.fov = 44; // Tablet (640px–1023px, UNCHANGED)
     } else {
-      camera.fov = 40; // Desktop
+      camera.fov = 40; // Desktop canonical (>= 1024px, UNCHANGED)
     }
     camera.updateProjectionMatrix();
-  }, [camera, size.width]);
+  }, [camera, size.width, size.height]);
 
   // 2. Immediate PMREM Environment generation & helper disposal
   useEffect(() => {
