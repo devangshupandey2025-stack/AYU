@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-
 import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
 import { AboutPage } from '../pages/AboutPage';
+import { LoginPage } from '../pages/LoginPage';
+import { SignupPage } from '../pages/SignupPage';
 
 function AppLayout() {
   const { pathname } = useLocation();
@@ -11,6 +13,10 @@ function AppLayout() {
   useEffect(() => {
     if (pathname === '/about') {
       document.title = 'OccluSense | About';
+    } else if (pathname === '/login') {
+      document.title = 'OccluSense | Log in';
+    } else if (pathname === '/signup') {
+      document.title = 'OccluSense | Sign up';
     } else if (pathname.startsWith('/dashboard')) {
       document.title = 'Monitoring | OccluSense';
     } else {
@@ -44,6 +50,8 @@ export function App() {
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="signup" element={<SignupPage />} />
         <Route path="dashboard" element={<PatientDashboard />} />
         <Route path="dashboard/:patientId" element={<PatientDashboard />} />
         <Route path="*" element={

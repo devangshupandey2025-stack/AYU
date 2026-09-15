@@ -97,14 +97,14 @@ export function Navbar() {
   const handleLoginClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    console.info('[OccluSense Navbar] Log in clicked — authentication scheduled for future integration.');
-  }, []);
+    navigate('/login');
+  }, [navigate]);
 
   const handleSignupClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
-    console.info('[OccluSense Navbar] Sign up clicked — registration scheduled for future integration.');
-  }, []);
+    navigate('/signup');
+  }, [navigate]);
 
   return (
     <div className="occlusense-navbar-root">
