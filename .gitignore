@@ -30,19 +30,27 @@ cardiosentinel_esp32.ino
 cardiosentinel_esp32_v2.ino
 esp32/
 
-# Python (model pipeline)
+# Python
 __pycache__/
 *.pyc
 
-# Model inputs and outputs — 245 MB between them, and not source.
+# Datasets and model artifacts.
 #
-# `model/data/` is the MIT-BIH Arrhythmia Database from PhysioNet: 705 files of
-# third-party clinical recordings, redistributed under its own terms. Bundling a copy
-# into this repository is a licensing decision, not a build step, and it would make
-# every clone permanently heavier. `model/models/` is ~140 MB of trained checkpoints
-# and ONNX exports, reproducible from the pipeline.
+# Several hundred megabytes between them, and none of it is source, so none of it
+# belongs in a clone. `mit-bih-arrythmia-database-1.0.0/` and `29925314/` are the raw
+# MIT-BIH Arrhythmia Database and its downloaded archive; `model/data/` is the same
+# corpus as the pipeline consumes it, and `model/models/` is ~140 MB of trained
+# checkpoints and ONNX exports.
+#
+# MIT-BIH is third-party clinical data from PhysioNet, redistributed under its own
+# terms — bundling a copy into this repository is a licensing decision rather than a
+# build step.
 #
 # The pipeline source under `model/` IS tracked — cardio_ml/, deploy/, scripts/ — so
-# the training and export steps are reviewable. Only its inputs and artifacts are not.
+# the training and export steps remain reviewable. Only its inputs and artifacts are
+# not. Note the two spellings of the raw database name: the directory on disk carries
+# the historical misspelling, so this entry has to match it exactly.
+mit-bih-arrythmia-database-1.0.0/
+29925314/
 model/data/
 model/models/

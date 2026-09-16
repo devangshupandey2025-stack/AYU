@@ -1,0 +1,46 @@
+OMI ECG DATASET EDA SUMMARY
+============================================================
+Total ECGs: 19955
+Training ECGs: 17960
+Testing ECGs: 1995
+Number of columns: 32
+
+Sampling frequency: 500 Hz
+ECG duration: 10 seconds
+Samples per ECG: 5000
+Number of leads: 12
+Signal shape: (5000, 12)
+
+Columns:
+ - Patient_id
+ - ecg_row_record
+ - ecg_med_record
+ - gender
+ - age
+ - Time_Interval
+ - AMI
+ - OMI
+ - CTO
+ - PCI
+ - NSTEMI
+ - STEMI
+ - UA
+ - LM
+ - PLAD
+ - MLAD
+ - DLAD
+ - DB
+ - PLCX
+ - MLCX
+ - DLCX
+ - OM
+ - PRCA
+ - MRCA
+ - DRCA
+ - VF_VT
+ - Paced
+ - Prior_PCI
+ - processed_file
+ - quality_flag
+ - quality_reason
+ - split

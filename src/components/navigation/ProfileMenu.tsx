@@ -4,7 +4,7 @@ import { useUser, useClerk } from '@clerk/react';
 
 export function ProfileMenu() {
   const { user } = useUser();
-  const { signOut, openUserProfile } = useClerk();
+  const { signOut } = useClerk();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -46,11 +46,6 @@ export function ProfileMenu() {
   const handleToggle = useCallback(() => {
     setIsOpen((prev) => !prev);
   }, []);
-
-  const handleManageAccount = useCallback(() => {
-    setIsOpen(false);
-    openUserProfile();
-  }, [openUserProfile]);
 
   const handleSignOut = useCallback(async () => {
     setIsOpen(false);
@@ -160,28 +155,6 @@ export function ProfileMenu() {
           <div className="occlusense-profile-divider" role="separator" />
 
           <div className="occlusense-profile-actions">
-            <button
-              type="button"
-              className="occlusense-profile-action-btn"
-              onClick={handleManageAccount}
-              role="menuitem"
-            >
-              <svg
-                className="occlusense-profile-action-icon"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="8" cy="8" r="3" />
-                <path d="M13.2 10.3a1.4 1.4 0 0 0 .3 1.5l.1.1a1.4 1.4 0 0 1-2 2l-.1-.1a1.4 1.4 0 0 0-1.5-.3 1.4 1.4 0 0 0-.9 1.3V15a1.4 1.4 0 0 1-2.8 0v-.2a1.4 1.4 0 0 0-.9-1.3 1.4 1.4 0 0 0-1.5.3l-.1.1a1.4 1.4 0 0 1-2-2l.1-.1a1.4 1.4 0 0 0 .3-1.5 1.4 1.4 0 0 0-1.3-.9H1a1.4 1.4 0 0 1 0-2.8h.2a1.4 1.4 0 0 0 1.3-.9 1.4 1.4 0 0 0-.3-1.5l-.1-.1a1.4 1.4 0 0 1 2-2l.1.1a1.4 1.4 0 0 0 1.5.3 1.4 1.4 0 0 0 .9-1.3V1a1.4 1.4 0 0 1 2.8 0v.2a1.4 1.4 0 0 0 .9 1.3 1.4 1.4 0 0 0 1.5-.3l.1-.1a1.4 1.4 0 0 1 2 2l-.1.1a1.4 1.4 0 0 0-.3 1.5 1.4 1.4 0 0 0 1.3.9h.2a1.4 1.4 0 0 1 0 2.8h-.2a1.4 1.4 0 0 0-1.3.9z" />
-              </svg>
-              <span>Manage account</span>
-            </button>
-
             <button
               type="button"
               className="occlusense-profile-action-btn occlusense-profile-signout"

@@ -4,6 +4,8 @@ import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
 import { DigitalTwinPage } from '../pages/DigitalTwinPage';
 import { AboutPage } from '../pages/AboutPage';
+import { TermsPage } from '../pages/TermsPage';
+import { PrivacyPage } from '../pages/PrivacyPage';
 import { LoginPage } from '../pages/LoginPage';
 import { SignupPage } from '../pages/SignupPage';
 import { ReportsPage } from '../pages/ReportsPage';
@@ -34,6 +36,10 @@ function AppLayout() {
   useEffect(() => {
     if (pathname === '/about') {
       document.title = 'OccluSense | About';
+    } else if (pathname === '/terms') {
+      document.title = 'OccluSense | Terms of Service';
+    } else if (pathname === '/privacy') {
+      document.title = 'OccluSense | Privacy Policy';
     } else if (pathname === '/login') {
       document.title = 'OccluSense | Log in';
     } else if (pathname === '/signup') {
@@ -87,6 +93,8 @@ export function App() {
         <Route index element={<LandingPage />} />
         <Route path="twin" element={<DigitalTwinPage />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="signup" element={<SignupPage />} />
         <Route path="dashboard" element={<PatientDashboard />} />

@@ -9,7 +9,7 @@ export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut, openUserProfile } = useClerk();
+  const { signOut } = useClerk();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,11 +121,6 @@ export function Navbar() {
     setMobileOpen(false);
     navigate('/signup');
   }, [navigate]);
-
-  const handleMobileManageAccount = useCallback(() => {
-    setMobileOpen(false);
-    openUserProfile();
-  }, [openUserProfile]);
 
   const handleMobileSignOut = useCallback(async () => {
     setMobileOpen(false);
@@ -353,13 +348,6 @@ export function Navbar() {
                 </div>
               </div>
               <div className="occlusense-mobile-profile-actions">
-                <button
-                  type="button"
-                  className="occlusense-btn-pill occlusense-btn-signup"
-                  onClick={handleMobileManageAccount}
-                >
-                  <span className="occlusense-btn-text">Manage account</span>
-                </button>
                 <button
                   type="button"
                   className="occlusense-btn-pill occlusense-btn-login"
