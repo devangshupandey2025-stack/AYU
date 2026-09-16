@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+lightgbm
+numpy
+scipy

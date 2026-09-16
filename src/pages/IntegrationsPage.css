@@ -1,0 +1,290 @@
+.wearable-page {
+  min-height: 100vh;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 4rem;
+  background:
+    radial-gradient(90% 60% at 80% 0%, rgba(24, 60, 76, 0.5), transparent 60%),
+    #070b10;
+  color: rgba(226, 238, 244, 0.95);
+}
+
+.wearable-head {
+  max-width: 78rem;
+  margin: 0 auto 1.6rem;
+}
+
+.wearable-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent, #3bf0c4);
+}
+
+.wearable-head h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.wearable-sub {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: rgba(150, 172, 184, 0.95);
+}
+
+.wearable-card {
+  max-width: 78rem;
+  margin: 0 auto 1.1rem;
+  padding: 1.1rem 1.15rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  background: rgba(12, 18, 25, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.wearable-card h2 {
+  margin: 0 0 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(150, 172, 184, 0.95);
+}
+
+.wearable-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.wearable-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.9rem;
+}
+
+.wearable-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent, #3bf0c4);
+  color: #04120e;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.wearable-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.wearable-ghost,
+.wearable-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.6rem;
+  border-radius: 0.4rem;
+  background: transparent;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.wearable-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(196, 214, 222, 0.92);
+}
+
+.wearable-danger {
+  border: 1px solid rgba(255, 95, 109, 0.35);
+  color: rgba(255, 160, 168, 0.95);
+}
+
+.wearable-ghost:disabled,
+.wearable-danger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wearable-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.wearable-meta div {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.wearable-meta dt {
+  margin: 0 0 0.2rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(140, 162, 174, 0.95);
+}
+
+.wearable-meta dd {
+  margin: 0;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wearable-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.55rem;
+}
+
+.wearable-metric {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.1rem 0.45rem;
+  align-items: center;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--accent, #3bf0c4);
+}
+
+.wearable-metric__label {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(140, 162, 174, 0.95);
+}
+
+.wearable-metric__value {
+  grid-column: 2;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(226, 238, 244, 0.95);
+}
+
+.wearable-stamp {
+  margin: -0.5rem 0 0.8rem;
+  font-size: 0.66rem;
+  color: rgba(140, 162, 174, 0.95);
+}
+
+.wearable-table-wrap {
+  overflow-x: auto;
+}
+
+.wearable-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wearable-table th,
+.wearable-table td {
+  padding: 0.42rem 0.55rem;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.wearable-table th:first-child,
+.wearable-table td:first-child {
+  text-align: left;
+}
+
+.wearable-table th {
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(140, 162, 174, 0.95);
+}
+
+.wearable-status {
+  max-width: 78rem;
+  margin: 0 auto 1.1rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+.wearable-status--ok {
+  border-left: 2px solid var(--accent, #3bf0c4);
+  background: rgba(59, 240, 196, 0.08);
+  color: rgba(190, 245, 228, 0.95);
+}
+
+.wearable-status--warn {
+  border-left: 2px solid #e0a33a;
+  background: rgba(224, 163, 58, 0.09);
+  color: rgba(250, 224, 178, 0.96);
+}
+
+.wearable-status--error {
+  border-left: 2px solid var(--danger, #ff5f6d);
+  background: rgba(255, 95, 109, 0.09);
+  color: rgba(255, 205, 209, 0.96);
+}
+
+.wearable-note {
+  margin: 0 0 0.9rem;
+  max-width: 68ch;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: rgba(150, 172, 184, 0.95);
+}
+
+.wearable-empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(150, 172, 184, 0.95);
+}
+
+.wearable-link {
+  color: var(--accent, #3bf0c4);
+}
+
+.wearable-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 78rem;
+  margin: 3rem auto;
+  font-size: 0.8rem;
+  color: rgba(150, 172, 184, 0.95);
+}
+
+.wearable-spin {
+  animation: wearable-spin 1s linear infinite;
+}
+
+@keyframes wearable-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wearable-spin {
+    animation: none;
+  }
+}

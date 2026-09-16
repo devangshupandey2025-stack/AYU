@@ -1,0 +1,17 @@
+-- Remove the stored-audio column.
+--
+-- `alerts.voice_key` held the R2 key of an ElevenLabs-generated MP3 that `<Play>` served
+-- to Twilio. That path has been removed: it required an API key, an R2 bucket and a
+-- public origin, and fell back to Twilio's built-in `<Say>` whenever any of the three
+-- was absent — which is the common case. The call channel now always speaks the alert
+-- directly.
+--
+-- Dropped rather than left in place because an always-NULL column invites someone to
+-- conclude that generated audio exists and is merely misconfigured. It does not exist.
+--
+-- Numbered 0008 rather than 0007: a concurrent change had already claimed 0007, and two
+-- migrations sharing a number makes the order people read them in a guess.
+--
+-- Safe: no row ever held a meaningful value in production (the remote database was
+-- created in this same session), and the only populated rows are local test fixtures.
+ALTER TABLE alerts DROP COLUMN voice_key;

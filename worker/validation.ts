@@ -85,6 +85,12 @@ export const ecgPayload = z.object({
   sessionId: identifier.optional(),
   timestamp: z.number().int().positive().optional(),
   sampleRateHz: bounded(1, 2000).optional(),
+  /**
+   * Batch sequence number. Optional because not every firmware build sends one;
+   * when present it is the only proof that ten batches are genuinely adjacent
+   * rather than merely close in arrival time.
+   */
+  seq: z.number().int().min(0).optional(),
   samples: z
     .array(z.number().finite())
     .min(1, 'samples must not be empty')

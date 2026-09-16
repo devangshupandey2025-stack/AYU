@@ -174,8 +174,14 @@ export interface VascularGeometrySet {
  * Faces are merged for draw-call reasons, so picking needs a face -> vessel map.
  * It is assembled here, where per-vessel face counts are still known, rather than
  * reconstructed later from a merged buffer.
+ *
+ * `radiusScale` inflates every tube, which is how the pick proxies are built. At
+ * full-body zoom the aorta is only a couple of pixels wide and the digital
+ * arteries are well under one, so ray-casting against the drawn geometry makes
+ * most of the tree unclickable. A separate, invisible set is built at a workable
+ * calibre and used only for hit-testing.
  */
-export function buildVascularGeometry(): VascularGeometrySet {
+export function buildVascularGeometry(radiusScale = 1): VascularGeometrySet {
   const network = getVascularNetwork();
 
   interface Entry {
@@ -192,7 +198,7 @@ export function buildVascularGeometry(): VascularGeometrySet {
     const vesselIndex = vesselIds.length;
     vesselIds.push(vessel.id);
 
-    const geometry = buildVesselTube(vessel);
+    const geometry = buildVesselTube(vessel, radiusScale);
     const faces = (geometry.index?.count ?? 0) / 3;
 
     for (const point of vessel.points) bounds.expandByPoint(new THREE.Vector3(point[0], point[1], point[2]));
@@ -201,7 +207,9 @@ export function buildVascularGeometry(): VascularGeometrySet {
     entries.push({ vesselIndex, geometry, faces });
 
     // Weld the branch. Junctions are pickable as part of the vessel they belong to.
-    if (vessel.parent) {
+    // A pick proxy skips them: at its exaggerated calibre the tubes already overlap
+    // across a branch, so the spheres would add surface without adding reach.
+    if (vessel.parent && radiusScale === 1) {
       const junction = buildJunctionSphere(vessel);
       const junctionFaces = (junction.index?.count ?? 0) / 3;
       entries.push({ vesselIndex, geometry: junction, faces: junctionFaces });

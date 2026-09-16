@@ -3,6 +3,13 @@
 Produced during Phase 0 inspection, before any restructuring. Everything below was
 **verified against the working tree**, not assumed.
 
+> **Update (wearable integration).** Three rows below are now out of date, and one
+> finding has been partly closed. Authentication is no longer absent: Clerk is wired
+> into the frontend, and `worker/clerk.ts` now verifies session JWTs locally against
+> Clerk's JWKS. That new gate covers `/api/me` and `/api/integrations/*` only — the
+> caveat in §4.4 still stands for every other read route. See
+> `docs/health-integration.md` for the wearable integration and its schema.
+
 ---
 
 ## 1. Current architecture
@@ -46,9 +53,9 @@ SPA assets and a REST/WebSocket API for hardware ingest, with D1 and a Durable O
 | Backend B | `backend/` Node 22 — HiveMQ MQTT bridge + rule-based analysis |
 | Backend C | `worker/` Cloudflare Worker — REST + WebSocket, D1, Durable Object |
 | Database | Convex tables **and** D1 — two stores, no synchronisation |
-| R2 | **absent** |
-| Authentication | **absent** — verified by grep: no auth, login, JWT, session, password or bearer anywhere in `src/`, `worker/` or `convex/` |
-| Authorization | only a shared device secret on `/ingest/*` |
+| R2 | **present** — anatomy assets, report captures, synthesised alert audio |
+| Authentication | Clerk on the frontend; **`worker/clerk.ts`** verifies session JWTs against Clerk's JWKS for `/api/me` and `/api/integrations/*`. No Clerk token reaches the hardware or report routes |
+| Authorization | shared device secret on `/ingest/*`; admin bearer token on anatomy uploads; Clerk session on the per-user integration routes |
 | Deployment | `wrangler.jsonc` — Worker + `./dist` assets, D1, DO, cron |
 | Env strategy | `VITE_CONVEX_URL` hardcoded fallback in `src/main.tsx`; `.dev.vars` (git-ignored); `backend/.env` |
 | Tests | none. Verification is ad-hoc scripts in `scratch/` |
@@ -91,8 +98,12 @@ right home for it (brief §Phase 1, §Phase 14).
    specifies Hono; it brings middleware, typed context and validation integration.
 2. **No R2.** Add the binding and an asset API.
 3. **No validation.** Ingest currently does manual coercion. Switch to Zod schemas.
-4. **No auth.** Every `/api/*` read endpoint is currently public, including patient
-   vitals. This must be closed before any real data exists (brief §Phase 16).
+4. **Auth.** Clerk is now wired into the frontend and verified server-side for
+   `/api/me` and `/api/integrations/*` (`worker/clerk.ts`). **Every other `/api/*` read
+   endpoint is still public, including patient vitals.** That gap is unchanged and must
+   be closed before real patient data exists (brief §Phase 16); the wearable
+   integration raises its urgency because D1 now holds measurements tied to a real
+   person's Google account.
 5. **No rate limiting.** A device — or an attacker — can write unbounded rows.
 6. **Schema is measurement-only.** No `patients`, `sessions`, `device_connections`,
    `blockages` history or asset registry.
@@ -110,11 +121,15 @@ right home for it (brief §Phase 1, §Phase 14).
    │                │   ├─ /api/simulation  → D1             │
    │                │   ├─ /api/sensors     → D1             │
    │                │   ├─ /api/stream      → Durable Object │
+   │                │   ├─ /api/me          → D1 (Clerk)     │
+   │                │   ├─ /api/integrations→ D1 (Clerk)     │
    │                │   ├─ /ingest/*        → D1 + DO        │──► D1
    │                │   └─ *                → ASSETS (SPA)   │
    │                └───────────────────────────────────────┘──► R2
    └──WS────────────►  Durable Object  PatientSession (hibernating)
-                       cron */1 * * * *  → baselines, alerts, retention
+                       cron */1 * * * *  → baselines, alerts, retention, wearable sync
+
+  Google Health API ──OAuth 2.0──► /api/integrations/google-health/callback ──► D1
 ```
 
 Durable Objects stay scoped to what genuinely needs single-writer coordination: the
@@ -132,15 +147,21 @@ Designed relationally. **Not** one table per noun in the brief — `organs`,
 
 ```
 patients ──┬─< device_connections >── devices
-           ├─< sessions ──┬─< sensor_readings
+           ├─< sessions ──┬─< sensor_readings   (source: device|manual|simulation|wearable)
            │              ├─< heartbeats
            │              └─< ecg_batches
            ├─< baselines                 (derived, 1 row/device)
            ├─< alerts                    (derived)
            ├─< blockages                 (per patient × vessel, manual|inferred)
-           └─< perfusion_observations    (derived)
+           ├─< perfusion_observations    (derived)
+           ├─< reports                   (frozen JSON snapshot)
+           ├─< health_connections        (encrypted OAuth tokens, per provider)
+           └─< health_daily_metrics      (one row per civil day, from a wearable)
 
-anatomy_versions ──< anatomy_assets     (R2 object registry + licence metadata)
+user_identities                          (Clerk user → opaque patient subject)
+oauth_states                             (single-use OAuth handshake state)
+notification_log                         (cross-isolate delivery dedupe + audit)
+anatomy_versions ──< anatomy_assets      (R2 object registry + licence metadata)
 audit_log                                (security-relevant events)
 ```
 
@@ -159,6 +180,14 @@ Design choices worth stating:
   suspicion are different claims about the world and must never be conflated.
 - **Retention is per table** (`heartbeats` 1 h, `ecg_batches` 30 min, `sensor_readings`
   6 h, resolved alerts 24 h) because their write volumes differ by orders of magnitude.
+  Synced wearable rows are the exception within `sensor_readings`: they are held for
+  **30 days**, because they are the only copy of a watch's history and a 30-day report
+  has to be able to read them.
+- **Wearable data is a second tier, not a second source.** Intraday samples join
+  `sensor_readings` under `source = 'wearable'`; device-computed daily aggregates get
+  their own table. A daily resting heart rate is not a measurement at an instant and
+  must not be averaged into a rolling baseline as though it were. It also never reaches
+  the live socket and never raises an acute alert — see `docs/health-integration.md`.
 
 ---
 

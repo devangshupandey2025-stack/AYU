@@ -1,0 +1,882 @@
+
+pytorch2.11.0+cu128:š§
+×
+ecg
+trunk.layers.0.block.0.weight
+trunk.layers.0.block.0.biasgetitemnode_Conv_119"Conv*
+kernel_shape@ *
+group *
+auto_pad"NOTSET *
+	dilations@ *
+strides@ *
+pads@@ J´
+	namespace¦: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.0: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.0.block: torch.nn.modules.container.Sequential/trunk.layers.0.block.1: torch.nn.modules.batchnorm.BatchNorm1d/_native_batch_norm_legit_no_training: aten._native_batch_norm_legit_no_training.defaultJ:
+!pkg.onnxscript.rewriter.rule_nameFuseBatchNormIntoConvJä
+pkg.torch.onnx.class_hierarchyÁ['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm1d', 'aten._native_batch_norm_legit_no_training.default']Jà
+pkg.torch.onnx.fx_nodeÅ%_native_batch_norm_legit_no_training : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv1d, %p_trunk_layers_0_block_1_weight, %p_trunk_layers_0_block_1_bias, %b_trunk_layers_0_block_1_running_mean, %b_trunk_layers_0_block_1_running_var, 0.1, 1e-05), kwargs = {})J¨
+pkg.torch.onnx.name_scopes‰['', 'trunk', 'trunk.layers', 'trunk.layers.0', 'trunk.layers.0.block', 'trunk.layers.0.block.1', '_native_batch_norm_legit_no_training']J¢
+pkg.torch.onnx.stack_traceƒFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
+    return F.batch_norm(
+Ÿ
+getitemrelu	node_relu"ReluJî
+	namespaceà: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.0: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.0.block: torch.nn.modules.container.Sequential/trunk.layers.0.block.2: torch.nn.modules.activation.ReLU/relu: aten.relu.defaultJ¾
+pkg.torch.onnx.class_hierarchy›['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']J„
+pkg.torch.onnx.fx_nodej%relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem,), kwargs = {})J‡
+pkg.torch.onnx.name_scopesi['', 'trunk', 'trunk.layers', 'trunk.layers.0', 'trunk.layers.0.block', 'trunk.layers.0.block.2', 'relu']J¹
+pkg.torch.onnx.stack_tracešFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+â
+relu
+trunk.layers.1.block.0.weight
+trunk.layers.1.block.0.bias	getitem_3node_Conv_120"Conv*
+kernel_shape@ *
+group *
+auto_pad"NOTSET *
+	dilations@ *
+strides@ *
+pads@@ J¶
+	namespace¨: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.1: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.1.block: torch.nn.modules.container.Sequential/trunk.layers.1.block.1: torch.nn.modules.batchnorm.BatchNorm1d/_native_batch_norm_legit_no_training_1: aten._native_batch_norm_legit_no_training.defaultJ:
+!pkg.onnxscript.rewriter.rule_nameFuseBatchNormIntoConvJä
+pkg.torch.onnx.class_hierarchyÁ['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm1d', 'aten._native_batch_norm_legit_no_training.default']Jä
+pkg.torch.onnx.fx_nodeÉ%_native_batch_norm_legit_no_training_1 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv1d_1, %p_trunk_layers_1_block_1_weight, %p_trunk_layers_1_block_1_bias, %b_trunk_layers_1_block_1_running_mean, %b_trunk_layers_1_block_1_running_var, 0.1, 1e-05), kwargs = {})Jª
+pkg.torch.onnx.name_scopes‹['', 'trunk', 'trunk.layers', 'trunk.layers.1', 'trunk.layers.1.block', 'trunk.layers.1.block.1', '_native_batch_norm_legit_no_training_1']J¢
+pkg.torch.onnx.stack_traceƒFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
+    return F.batch_norm(
+­
+	getitem_3relu_1node_relu_1"ReluJð
+	namespaceâ: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.1: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.1.block: torch.nn.modules.container.Sequential/trunk.layers.1.block.2: torch.nn.modules.activation.ReLU/relu_1: aten.relu.defaultJ¾
+pkg.torch.onnx.class_hierarchy›['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jˆ
+pkg.torch.onnx.fx_noden%relu_1 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_3,), kwargs = {})J‰
+pkg.torch.onnx.name_scopesk['', 'trunk', 'trunk.layers', 'trunk.layers.1', 'trunk.layers.1.block', 'trunk.layers.1.block.2', 'relu_1']J¹
+pkg.torch.onnx.stack_tracešFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+ä
+relu_1
+trunk.layers.2.block.0.weight
+trunk.layers.2.block.0.bias	getitem_6node_Conv_121"Conv*
+kernel_shape@ *
+group *
+auto_pad"NOTSET *
+	dilations@ *
+strides@ *
+pads@@ J¶
+	namespace¨: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.2: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.2.block: torch.nn.modules.container.Sequential/trunk.layers.2.block.1: torch.nn.modules.batchnorm.BatchNorm1d/_native_batch_norm_legit_no_training_2: aten._native_batch_norm_legit_no_training.defaultJ:
+!pkg.onnxscript.rewriter.rule_nameFuseBatchNormIntoConvJä
+pkg.torch.onnx.class_hierarchyÁ['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm1d', 'aten._native_batch_norm_legit_no_training.default']Jä
+pkg.torch.onnx.fx_nodeÉ%_native_batch_norm_legit_no_training_2 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv1d_2, %p_trunk_layers_2_block_1_weight, %p_trunk_layers_2_block_1_bias, %b_trunk_layers_2_block_1_running_mean, %b_trunk_layers_2_block_1_running_var, 0.1, 1e-05), kwargs = {})Jª
+pkg.torch.onnx.name_scopes‹['', 'trunk', 'trunk.layers', 'trunk.layers.2', 'trunk.layers.2.block', 'trunk.layers.2.block.1', '_native_batch_norm_legit_no_training_2']J¢
+pkg.torch.onnx.stack_traceƒFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\batchnorm.py", line 194, in forward
+    return F.batch_norm(
+­
+	getitem_6relu_2node_relu_2"ReluJð
+	namespaceâ: cardiosentinel_ecg.models.supervised.TemporalCNN/trunk: cardiosentinel_ecg.models.blocks.ConvTrunk/trunk.layers: torch.nn.modules.container.Sequential/trunk.layers.2: cardiosentinel_ecg.models.blocks.ConvBlock/trunk.layers.2.block: torch.nn.modules.container.Sequential/trunk.layers.2.block.2: torch.nn.modules.activation.ReLU/relu_2: aten.relu.defaultJ¾
+pkg.torch.onnx.class_hierarchy›['cardiosentinel_ecg.models.supervised.TemporalCNN', 'cardiosentinel_ecg.models.blocks.ConvTrunk', 'torch.nn.modules.container.Sequential', 'cardiosentinel_ecg.models.blocks.ConvBlock', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jˆ
+pkg.torch.onnx.fx_noden%relu_2 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_6,), kwargs = {})J‰
+pkg.torch.onnx.name_scopesk['', 'trunk', 'trunk.layers', 'trunk.layers.2', 'trunk.layers.2.block', 'trunk.layers.2.block.2', 'relu_2']J¹
+pkg.torch.onnx.stack_tracešFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 83, in forward
+    encoded = self.trunk(x).transpose(1, 2)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 75, in forward
+    return self.layers(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\blocks.py", line 35, in forward
+    return self.block(x)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+ß
+relu_2val_26node_Transpose_122"	Transpose*
+perm@@ @ Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ7
+!pkg.onnxscript.rewriter.rule_nameTransposeTransposeJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_ih_l0
+val_28
+val_27
+val_28val_31node_Slice_31"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_ih_l0
+val_27
+val_33
+val_28val_34node_Slice_34"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_ih_l0
+val_33
+val_37
+val_28val_38node_Slice_38"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_hh_l0
+val_28
+val_27
+val_28val_39node_Slice_39"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_hh_l0
+val_27
+val_33
+val_28val_41node_Slice_41"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+gru.weight_hh_l0
+val_33
+val_37
+val_28val_44node_Slice_44"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+«
+val_34
+val_31
+val_38val_45node_Concat_45"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+«
+val_41
+val_39
+val_44val_46node_Concat_46"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+œ
+val_45
+val_28val_47node_Unsqueeze_47"	UnsqueezeJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+œ
+val_46
+val_28val_48node_Unsqueeze_48"	UnsqueezeJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_ih_l0_reverse
+val_28
+val_27
+val_28val_65node_Slice_65"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_ih_l0_reverse
+val_27
+val_33
+val_28val_67node_Slice_67"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_ih_l0_reverse
+val_33
+val_37
+val_28val_70node_Slice_70"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_hh_l0_reverse
+val_28
+val_27
+val_28val_71node_Slice_71"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_hh_l0_reverse
+val_27
+val_33
+val_28val_73node_Slice_73"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+¶
+gru.weight_hh_l0_reverse
+val_33
+val_37
+val_28val_76node_Slice_76"SliceJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+«
+val_67
+val_65
+val_70val_77node_Concat_77"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+«
+val_73
+val_71
+val_76val_78node_Concat_78"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+œ
+val_77
+val_28val_79node_Unsqueeze_79"	UnsqueezeJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+œ
+val_78
+val_28val_80node_Unsqueeze_80"	UnsqueezeJq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+£
+val_47
+val_79val_97node_Concat_97"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+£
+val_48
+val_80val_98node_Concat_98"Concat*
+axis  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+‰	
+val_26
+val_97
+val_98
+val_99
+ 
+val_30val_100node_gru__1"GRU*
+	direction"bidirectional *
+linear_before_reset *
+layout  *
+hidden_size@ Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+ª
+val_100val_101node_Transpose_100"	Transpose*
+perm@ @@@ Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+®
+val_101
+val_113val_114node_Reshape_113"Reshape*
+	allowzero  Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+£
+val_114	getitem_9node_gru__0"	Transpose*
+perm@@ @ Jq
+	namespaced: cardiosentinel_ecg.models.supervised.TemporalCNN/gru: torch.nn.modules.rnn.GRU/gru: aten.gru.inputJ„
+pkg.torch.onnx.class_hierarchyb['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.rnn.GRU', 'aten.gru.input']Jï
+pkg.torch.onnx.fx_nodeÔ%gru : [num_users=1] = call_function[target=torch.ops.aten.gru.input](args = (%transpose_1, %zeros, [%p_gru_weight_ih_l0, %p_gru_weight_hh_l0, %p_gru_bias_ih_l0, %p_gru_bias_hh_l0, %p_gru_weight_ih_l0_reverse, %p_gru_weight_hh_l0_reverse, %p_gru_bias_ih_l0_reverse, %p_gru_bias_hh_l0_reverse], True, 1, 0.0, False, True, True), kwargs = {})J0
+pkg.torch.onnx.name_scopes['', 'gru', 'gru']JÅ
+pkg.torch.onnx.stack_trace¦File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 84, in forward
+    output, _ = self.gru(encoded)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\rnn.py", line 1449, in forward
+    result = _VF.gru(
+‚
+	getitem_9
+val_116mean	node_mean"
+ReduceMean*
+keepdims  *
+noop_with_empty_axes  JS
+	namespaceF: cardiosentinel_ecg.models.supervised.TemporalCNN/mean: aten.mean.dimJg
+pkg.torch.onnx.class_hierarchyE['cardiosentinel_ecg.models.supervised.TemporalCNN', 'aten.mean.dim']J†
+pkg.torch.onnx.fx_nodel%mean : [num_users=1] = call_function[target=torch.ops.aten.mean.dim](args = (%getitem_9, [1]), kwargs = {})J*
+pkg.torch.onnx.name_scopes['', 'mean']J­
+pkg.torch.onnx.stack_traceŽFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 85, in forward
+    pooled = output.mean(dim=1)
+â	
+mean
+head.1.weight
+head.1.biaslinearnode_linear"Gemm*
+transA  *
+transB *
+alpha  €? *
+beta  €? J¯
+	namespace¡: cardiosentinel_ecg.models.supervised.TemporalCNN/head: torch.nn.modules.container.Sequential/head.1: torch.nn.modules.linear.Linear/linear: aten.linear.defaultJ¹
+pkg.torch.onnx.class_hierarchy–['cardiosentinel_ecg.models.supervised.TemporalCNN', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.linear.Linear', 'aten.linear.default']J¨
+pkg.torch.onnx.fx_node%linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%clone, %p_head_1_weight, %p_head_1_bias), kwargs = {})J>
+pkg.torch.onnx.name_scopes ['', 'head', 'head.1', 'linear']JŠ
+pkg.torch.onnx.stack_traceëFile "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 86, in forward
+    return self.head(pooled).squeeze(-1)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\container.py", line 253, in forward
+    input = module(input)
+  File "C:\Users\Ibhan Mukherjee\AppData\Roaming\Python\Python314\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+ê
+linear
+val_117logitsnode_squeeze"SqueezeJY
+	namespaceL: cardiosentinel_ecg.models.supervised.TemporalCNN/squeeze: aten.squeeze.dimJj
+pkg.torch.onnx.class_hierarchyH['cardiosentinel_ecg.models.supervised.TemporalCNN', 'aten.squeeze.dim']Jˆ
+pkg.torch.onnx.fx_noden%squeeze : [num_users=1] = call_function[target=torch.ops.aten.squeeze.dim](args = (%linear, -1), kwargs = {})J-
+pkg.torch.onnx.name_scopes['', 'squeeze']J¶
+pkg.torch.onnx.stack_trace—File "C:\Users\Ibhan Mukherjee\Desktop\cardio\ml\cardiosentinel_ecg\models\supervised.py", line 86, in forward
+    return self.head(pooled).squeeze(-1)
+main_graph*x Btrunk.layers.0.block.0.weightj-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset1536j
+length1920p*¤ Btrunk.layers.0.block.0.biasJ€^XØ;ži½oÿ<úÒ”=réà¼®ˆs¼°=þ½Þºó‡Ç¼ÖWQ=%l¿¼Y@v¼Í^;HTq=¡ËJ;É«<`¼Vë›»Ÿb½™¾M=”ƒŽ¼‡†E½Ú ½} {½˜û½=r)½+{J=`Ï×»â9½¸0‘¼Ñ–Ñ=c¼*{@ Btrunk.layers.1.block.0.weightj-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset104832j
+length57344p*¤@Btrunk.layers.1.block.0.biasJ€Id?el>o?ÕÏ>J+?‘Z¼>D>"?‚½?5–D?²j,? |<>xÈ?9î/>R`0?“~à>Ðµ ?Ù±æ> ^U>]ñ)?' ?ûÅ=Vå¾þ”>ëø¿Ó»„=$y?ÐÏ>?ý|>„²
+¿¶¾>5>å¾#%¿é	?OvÒ>…¸É>……|>I*?{™¼>ÐžC?ü›?ã¡>¤+1?Øæ9?–1û>‚y·=*ªw>äœ±>Ü¿ÈI¦>Þ¹?³¸ ?™Có½@>$[?ì/±>Ž(?SàÉ>ßàô>Œ¬õ>Ü‚‘¾&ù>eÛ>QGh>Í7Í>*}€@Btrunk.layers.2.block.0.weightj-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset358784j
+length229376p*o€Btrunk.layers.2.block.0.biasj-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset0j
+length512p*nÀ€Bgru.weight_ih_l0j-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset162176j
+length98304p*kÀ@Bgru.weight_hh_l0j-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset6528j
+length49152p*vÀ€Bgru.weight_ih_l0_reversej-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset260480j
+length98304p*tÀ@Bgru.weight_hh_l0_reversej-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset55680j
+length49152p*e€Bhead.1.weightj-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset512j
+length512p*Bhead.1.biasJ„Íî<*`@Bval_30j-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset1024j
+length512p*Bval_33J€       *Bval_37JÀ       *`€Bval_99j-
+location!final_tcnn_temporal_cnn.onnx.dataj
+offset3456j
+length3072p*'Bval_113J9             €       *Bval_116J       *Bval_27J@       *Bval_28J        *Bval_117JÿÿÿÿÿÿÿÿZÀ
+ecg
+
+
+
+â	"=
+/pkg.torch.export.graph_signature.InputSpec.kind
+USER_INPUT"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"&
+!pkg.torch.onnx.original_node_namexbƒ
+logits
+
+
+"?
+0pkg.torch.export.graph_signature.OutputSpec.kindUSER_OUTPUT",
+!pkg.torch.onnx.original_node_namesqueezej3
+trunk.layers.0.block.0.weight
+
+ 
+
+j)
+trunk.layers.0.block.0.bias
+
+
+ j3
+trunk.layers.1.block.0.weight
+
+@
+ 
+j)
+trunk.layers.1.block.0.bias
+
+
+@j4
+trunk.layers.2.block.0.weight
+
+€
+@
+j*
+trunk.layers.2.block.0.bias
+	
+€jÚ
+gru.weight_ih_l0
+
+
+À
+€"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"7
+!pkg.torch.onnx.original_node_namep_gru_weight_ih_l0jÙ
+gru.weight_hh_l0
+	
+À
+@"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"7
+!pkg.torch.onnx.original_node_namep_gru_weight_hh_l0jê
+gru.weight_ih_l0_reverse
+
+
+À
+€"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"?
+!pkg.torch.onnx.original_node_namep_gru_weight_ih_l0_reversejé
+gru.weight_hh_l0_reverse
+	
+À
+@"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"?
+!pkg.torch.onnx.original_node_namep_gru_weight_hh_l0_reversejÓ
+head.1.weight
+	
+
+€"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"4
+!pkg.torch.onnx.original_node_namep_head_1_weightjÊ
+head.1.bias
+
+
+"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"2
+!pkg.torch.onnx.original_node_namep_head_1_biasj•
+val_30
+
+
+
+@"w
+$pkg.onnxscript.optimizer.folded_fromO['val_20', 'val_22', 'val_23', 'val_24', 'val_25', 'val_28', 'val_29', 'zeros']j
+val_33
+
+
+"w
+$pkg.onnxscript.optimizer.folded_fromO['val_20', 'val_22', 'val_23', 'val_24', 'val_25', 'val_27', 'val_32', 'zeros']j
+val_37
+
+
+"w
+$pkg.onnxscript.optimizer.folded_fromO['val_20', 'val_22', 'val_23', 'val_24', 'val_25', 'val_27', 'val_36', 'zeros']jÀ
+val_99
+	
+
+€"¤
+$pkg.onnxscript.optimizer.folded_fromû['gru.bias_hh_l0', 'gru.bias_hh_l0_reverse', 'gru.bias_ih_l0', 'gru.bias_ih_l0_reverse', 'val_20', 'val_22', 'val_23', 'val_24', 'val_25', 'val_27', 'val_28', 'val_32', 'val_36', 'val_49', 'val_50', 'val_51', 'val_52', 'val_53', 'val_54', 'val_55', 'val_56', 'val_57', 'val_58', 'val_59', 'val_60', 'val_61', 'val_62', 'val_63', 'val_64', 'val_81', 'val_82', 'val_83', 'val_84', 'val_85', 'val_86', 'val_87', 'val_88', 'val_89', 'val_90', 'val_91', 'val_92', 'val_93', 'val_94', 'val_95', 'val_96', 'zeros']jÙ
+val_113
+
+
+"Á
+$pkg.onnxscript.optimizer.folded_from˜['val_101', 'val_102', 'val_103', 'val_104', 'val_105', 'val_106', 'val_107', 'val_108', 'val_109', 'val_110', 'val_111', 'val_112', 'val_28', 'val_29']jU
+val_116
+
+
+">
+$pkg.onnxscript.optimizer.folded_from['val_103', 'val_115']jy
+val_27
+
+
+"c
+$pkg.onnxscript.optimizer.folded_from;['val_20', 'val_22', 'val_23', 'val_24', 'val_25', 'zeros']j
+val_28
+
+
+j
+val_117
+
+
+j
+getitem
+
+
+ 
+â	j
+relu
+
+
+ 
+â	j 
+	getitem_3
+
+
+@
+ñj
+relu_1
+
+
+@
+ñj!
+	getitem_6
+
+
+€
+¹j
+relu_2
+
+
+€
+¹j
+val_26
+
+¹
+
+€j
+val_31
+	
+@
+€j
+val_34
+	
+@
+€j
+val_38
+	
+@
+€j
+val_39
+
+@
+@j
+val_41
+
+@
+@j
+val_44
+
+@
+@j
+val_45
+
+
+À
+€j
+val_46
+	
+À
+@j
+val_47
+
+
+À
+€j
+val_48
+
+
+À
+@j
+val_65
+	
+@
+€j
+val_67
+	
+@
+€j
+val_70
+	
+@
+€j
+val_71
+
+@
+@j
+val_73
+
+@
+@j
+val_76
+
+@
+@j
+val_77
+
+
+À
+€j
+val_78
+	
+À
+@j
+val_79
+
+
+À
+€j
+val_80
+
+
+À
+@j
+val_97
+
+
+À
+€j
+val_98
+
+
+À
+@j"
+val_100
+
+¹
+
+
+@j"
+val_101
+
+¹
+
+
+@j
+val_114
+
+¹
+
+€j!
+	getitem_9
+
+
+¹
+€j
+mean
+	
+
+€j
+linear
+
+
+‚ä
+0pkg.torch.export.ExportedProgram.graph_signature¯
+# inputs
+p_trunk_layers_0_block_0_weight: PARAMETER target='trunk.layers.0.block.0.weight'
+p_trunk_layers_0_block_0_bias: PARAMETER target='trunk.layers.0.block.0.bias'
+p_trunk_layers_0_block_1_weight: PARAMETER target='trunk.layers.0.block.1.weight'
+p_trunk_layers_0_block_1_bias: PARAMETER target='trunk.layers.0.block.1.bias'
+p_trunk_layers_1_block_0_weight: PARAMETER target='trunk.layers.1.block.0.weight'
+p_trunk_layers_1_block_0_bias: PARAMETER target='trunk.layers.1.block.0.bias'
+p_trunk_layers_1_block_1_weight: PARAMETER target='trunk.layers.1.block.1.weight'
+p_trunk_layers_1_block_1_bias: PARAMETER target='trunk.layers.1.block.1.bias'
+p_trunk_layers_2_block_0_weight: PARAMETER target='trunk.layers.2.block.0.weight'
+p_trunk_layers_2_block_0_bias: PARAMETER target='trunk.layers.2.block.0.bias'
+p_trunk_layers_2_block_1_weight: PARAMETER target='trunk.layers.2.block.1.weight'
+p_trunk_layers_2_block_1_bias: PARAMETER target='trunk.layers.2.block.1.bias'
+p_gru_weight_ih_l0: PARAMETER target='gru.weight_ih_l0'
+p_gru_weight_hh_l0: PARAMETER target='gru.weight_hh_l0'
+p_gru_bias_ih_l0: PARAMETER target='gru.bias_ih_l0'
+p_gru_bias_hh_l0: PARAMETER target='gru.bias_hh_l0'
+p_gru_weight_ih_l0_reverse: PARAMETER target='gru.weight_ih_l0_reverse'
+p_gru_weight_hh_l0_reverse: PARAMETER target='gru.weight_hh_l0_reverse'
+p_gru_bias_ih_l0_reverse: PARAMETER target='gru.bias_ih_l0_reverse'
+p_gru_bias_hh_l0_reverse: PARAMETER target='gru.bias_hh_l0_reverse'
+p_head_1_weight: PARAMETER target='head.1.weight'
+p_head_1_bias: PARAMETER target='head.1.bias'
+b_trunk_layers_0_block_1_running_mean: BUFFER target='trunk.layers.0.block.1.running_mean' persistent=True
+b_trunk_layers_0_block_1_running_var: BUFFER target='trunk.layers.0.block.1.running_var' persistent=True
+b_trunk_layers_0_block_1_num_batches_tracked: BUFFER target='trunk.layers.0.block.1.num_batches_tracked' persistent=True
+b_trunk_layers_1_block_1_running_mean: BUFFER target='trunk.layers.1.block.1.running_mean' persistent=True
+b_trunk_layers_1_block_1_running_var: BUFFER target='trunk.layers.1.block.1.running_var' persistent=True
+b_trunk_layers_1_block_1_num_batches_tracked: BUFFER target='trunk.layers.1.block.1.num_batches_tracked' persistent=True
+b_trunk_layers_2_block_1_running_mean: BUFFER target='trunk.layers.2.block.1.running_mean' persistent=True
+b_trunk_layers_2_block_1_running_var: BUFFER target='trunk.layers.2.block.1.running_var' persistent=True
+b_trunk_layers_2_block_1_num_batches_tracked: BUFFER target='trunk.layers.2.block.1.num_batches_tracked' persistent=True
+x: USER_INPUT
+
+# outputs
+squeeze: USER_OUTPUT
+‚8
+2pkg.torch.export.ExportedProgram.range_constraints{}B
+ 

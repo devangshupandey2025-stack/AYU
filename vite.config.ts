@@ -26,7 +26,18 @@ export default defineConfig({
       },
     },
   ],
-  server: { host: '127.0.0.1', port: 5173, strictPort: true },
+  server: {
+    host: '127.0.0.1',
+    port: 5173,
+    strictPort: true,
+    // The Worker owns /api and /ingest. Proxying them keeps the dev frontend on a
+    // single origin, which is how production behaves (Worker and SPA share one),
+    // so same-origin fetch paths work unchanged in both.
+    proxy: {
+      '/api': { target: 'http://127.0.0.1:8787', changeOrigin: true },
+      '/ingest': { target: 'http://127.0.0.1:8787', changeOrigin: true },
+    },
+  },
   preview: { host: '127.0.0.1', port: 4173, strictPort: true },
   build: {
     rollupOptions: {

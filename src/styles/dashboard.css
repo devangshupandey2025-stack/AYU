@@ -1,0 +1,173 @@
+/**
+ * Console frame.
+ *
+ * One shell for every authenticated page: persistent navigation, a single place
+ * that reports device state, and a content area the pages fill. Previously each
+ * page carried its own header and its own idea of spacing, which is why the
+ * console read as a set of unrelated screens rather than one instrument.
+ *
+ * Register: product, not marketing. Restraint over expression: no gradients, no
+ * decorative illustration, no oversized headings. An operator reads this screen
+ * daily and should be able to move without thinking.
+ */
+
+.console {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+@media (max-width: 860px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- navigation ---------------------------------------------------------- */
+
+.console-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 0.75rem;
+  border-right: 1px solid var(--color-border);
+  background: #0a121b;
+}
+
+@media (max-width: 860px) {
+  .console-nav {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+.console-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.5rem;
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.console-mark {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 5px;
+  background: var(--color-accent);
+  color: #04201c;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.console-nav nav {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.console-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 6px;
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: 0.85rem;
+  /* Hit area stays comfortable even though the label is small. */
+  min-height: 40px;
+}
+
+.console-link:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text);
+}
+
+.console-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.console-link--active {
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.console-foot {
+  margin: auto 0 0;
+  padding: 0.5rem 0.6rem 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+}
+
+/* ---- top bar ------------------------------------------------------------- */
+
+.console-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.console-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
+  background: #0a121b;
+}
+
+.console-top h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.console-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+/* State is never carried by colour alone: the dot is paired with its label. */
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.dot--live {
+  background: #30a46c;
+  box-shadow: 0 0 0 3px rgba(48, 164, 108, 0.18);
+}
+
+.dot--idle {
+  background: #6b7a8d;
+}
+
+.console-body {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+}
+
+/* Pages inside the shell own their content, not their frame. */
+.console-body > main {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}

@@ -188,8 +188,8 @@ app.post('/ecg', zValidator('json', ecgPayload), async (c) => {
   await ensureDevice(c.env, body.deviceId, now);
 
   await c.env.DB.prepare(
-    `INSERT INTO ecg_batches (session_id, device_id, patient_id, ts, sample_rate_hz, samples)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+    `INSERT INTO ecg_batches (session_id, device_id, patient_id, ts, sample_rate_hz, samples, seq)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
   )
     .bind(
       sessionId,
@@ -198,6 +198,7 @@ app.post('/ecg', zValidator('json', ecgPayload), async (c) => {
       now,
       body.sampleRateHz ?? null,
       JSON.stringify(body.samples),
+      body.seq ?? null,
     )
     .run();
 

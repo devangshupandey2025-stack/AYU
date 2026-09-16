@@ -20,8 +20,6 @@ export interface FlowVessel {
   onsetMs: number;
   particleCount: number;
   oxygenation: 'oxygenated' | 'deoxygenated' | 'pulmonary';
-  /** 1 = away from the heart (artery), -1 = toward the heart (vein). */
-  direction?: 1 | -1;
 }
 
 const POLYLINE_SAMPLES = 44;
@@ -41,8 +39,10 @@ interface VesselFlowProps {
  * at a velocity derived from the cardiac cycle, so flow surges during ejection and
  * stalls through the dicrotic notch instead of gliding at a constant rate.
  *
- * The `direction` flag reverses travel for veins — blood returns to the heart
- * rather than leaving it.
+ * Travel is always from the polyline's start to its end. That is flow order by
+ * construction — venous centrelines are authored from the capillary bed back to the
+ * heart — so no per-vessel direction flag is needed, and the one that used to live
+ * here ran venous blood the wrong way.
  */
 export function VesselFlow({
   vessel,
@@ -52,8 +52,6 @@ export function VesselFlow({
   peakUnitsPerSecond = 1.75,
   particleSize = 0.03,
 }: VesselFlowProps) {
-  const direction = vessel.direction ?? 1;
-
   const { geometry, positions, state } = useMemo(() => {
     const count = vessel.particleCount;
     const buffer = new Float32Array(count * 3);
@@ -129,7 +127,7 @@ export function VesselFlow({
     const localPhase = wrapPhase(clock.phase - vessel.onsetMs / clock.rrMs);
     const velocity = enabled ? flowVelocity(localPhase) : 0;
     const travel =
-      (velocity * peakUnitsPerSecond * direction) / Math.max(0.02, vessel.length);
+      (velocity * peakUnitsPerSecond) / Math.max(0.02, vessel.length);
 
     const { count, s, angle, radial, points, frames } = state;
 

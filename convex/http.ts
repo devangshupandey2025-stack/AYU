@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { httpAction } from "./_generated/server";
 import { api } from "./_generated/api";
+import { renderReport } from "./reportDocument";
 
 const http = httpRouter();
 
@@ -145,6 +146,7 @@ http.route({
   }),
 });
 
+
 /** Analysis worker output -> baselines + alerts */
 http.route({
   path: "/analyze",
@@ -216,6 +218,155 @@ http.route({
     }
 
     return json({ error: "unknown op" }, 400);
+  }),
+});
+
+/**
+ * Reports.
+ *
+ * Convex's router matches literal paths and prefixes only â€” there are no path
+ * parameters â€” so these routes hang off a single `/api/` prefix and dispatch on
+ * the parsed pathname. That keeps the URLs the SPA already calls exactly as they
+ * were, which means the reports page needed no change at all when the backend
+ * moved from D1 to Convex.
+ *
+ * These are deliberately *not* behind `x-device-secret`: that secret authenticates
+ * hardware, and a report is requested by a person. Access control for patient
+ * reports belongs on the session, which is not wired here yet â€” see the note in
+ * `docs/reports.md`.
+ */
+
+/** Ceiling on an attached capture. A 3D render is tens of KB; a huge body is a bug. */
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+function decodeDataUrl(dataUrl: string): { bytes: Uint8Array<ArrayBuffer>; contentType: string } | null {
+  const match = /^data:([^;,]+);base64,([A-Za-z0-9+/=\s]+)$/.exec(dataUrl);
+  if (!match) return null;
+  try {
+    const binary = atob(match[2].replace(/\s+/g, ""));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return { bytes, contentType: match[1] };
+  } catch {
+    return null;
+  }
+}
+
+http.route({
+  pathPrefix: "/api/",
+  method: "GET",
+  handler: httpAction(async (ctx, request) => {
+    const segments = new URL(request.url).pathname.split("/").filter(Boolean);
+    // ["api", "patients", ":id", "reports"]
+    // ["api", "reports", ":id", "download" | "image"]
+    if (segments[0] !== "api") return json({ error: "not found" }, 404);
+
+    if (segments[1] === "patients" && segments[3] === "reports" && segments.length === 4) {
+      const patientId = decodeURIComponent(segments[2]);
+      const reports = await ctx.runQuery(api.reports.listForPatient, { patientId });
+      return json({ reports });
+    }
+
+    if (segments[1] === "reports" && segments.length === 4) {
+      const reportId = decodeURIComponent(segments[2]);
+      const action = segments[3];
+      const report = await ctx.runQuery(api.reports.getByReportId, { reportId });
+      if (!report) return json({ error: "report not found" }, 404);
+
+      if (action === "image") {
+        if (!report.imageId) return json({ error: "this report has no capture" }, 404);
+        const blob = await ctx.storage.get(report.imageId);
+        if (!blob) return json({ error: "capture has been pruned" }, 410);
+        return new Response(blob, {
+          headers: {
+            "content-type": blob.type || "image/png",
+            "cache-control": "private, max-age=3600",
+          },
+        });
+      }
+
+      if (action === "download") {
+        const imageUrl = report.imageId ? await ctx.storage.getUrl(report.imageId) : null;
+        const html = renderReport(
+          report as unknown as Parameters<typeof renderReport>[0],
+          imageUrl,
+        );
+        return new Response(html, {
+          headers: {
+            "content-type": "text/html; charset=utf-8",
+            "content-disposition": `attachment; filename="${reportId}.html"`,
+            "cache-control": "private, no-store",
+          },
+        });
+      }
+    }
+
+    return json({ error: "not found" }, 404);
+  }),
+});
+
+http.route({
+  pathPrefix: "/api/",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const segments = new URL(request.url).pathname.split("/").filter(Boolean);
+    if (segments[0] !== "api") return json({ error: "not found" }, 404);
+    if (segments[1] !== "patients" || segments[3] !== "reports" || segments.length !== 4) {
+      return json({ error: "not found" }, 404);
+    }
+
+    const patientId = decodeURIComponent(segments[2]);
+    if (!patientId.trim()) return json({ error: "patientId required" }, 400);
+
+    const body = await readBody(request);
+    if (!body) return json({ error: "invalid json" }, 400);
+
+    /**
+     * The capture is stored before the report so a failed upload cannot leave a
+     * report that claims to have an image it does not have. An unusable capture
+     * is dropped rather than failing the request: the numbers are the report,
+     * and losing them because a render failed would be the worse outcome.
+     */
+    let imageId: Awaited<ReturnType<typeof ctx.storage.store>> | undefined;
+    let imageNote: string | null = null;
+    const image = str(body.image);
+    if (image) {
+      const decoded = decodeDataUrl(image);
+      if (!decoded) {
+        imageNote = "the capture was not a valid base64 data URL and was not stored";
+      } else if (decoded.bytes.byteLength > MAX_IMAGE_BYTES) {
+        imageNote = `the capture exceeded ${MAX_IMAGE_BYTES} bytes and was not stored`;
+      } else {
+        imageId = await ctx.storage.store(
+          new Blob([decoded.bytes], { type: decoded.contentType }),
+        );
+      }
+    }
+
+    const kind = str(body.kind) ?? "cardiac";
+    const periodDays = num(body.periodDays) ?? 7;
+
+    const reportId = await ctx.runMutation(api.reports.create, {
+      patientId,
+      kind,
+      periodDays,
+      imageId,
+    });
+
+    const report = await ctx.runQuery(api.reports.getByReportId, { reportId });
+    if (imageNote) console.warn(`[reports] ${reportId}: ${imageNote}`);
+
+    return json({
+      report: {
+        id: reportId,
+        kind: report?.kind ?? kind,
+        title: report?.title ?? "Clinical report",
+        generatedAt: report?.generatedAt ?? Date.now(),
+        periodStart: report?.periodStart ?? 0,
+        periodEnd: report?.periodEnd ?? 0,
+        hasImage: report?.imageId !== undefined,
+      },
+    });
   }),
 });
 

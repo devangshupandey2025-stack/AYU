@@ -26,23 +26,14 @@ import {
   type HaemodynamicResult,
   type StenosisState,
 } from '../../lib/physiology/index';
-import type { CardiacClockState } from '../twin/cardiac';
+import { clamp, flowVelocity, type CardiacClockState } from '../twin/cardiac';
 
-export type BodyLayer =
-  | 'skin'
-  | 'muscles'
-  | 'skeleton'
-  | 'organs'
-  | 'arteries'
-  | 'veins'
-  | 'flow';
+export type BodyLayer = 'skeleton' | 'organs' | 'arteries' | 'veins' | 'flow';
 
 export const DEFAULT_LAYERS: Record<BodyLayer, boolean> = {
-  // No skin surface is shipped: the archive's skin mesh is deliberately excluded,
-  // along with the reproductive organs. `skeleton` and `organs` are what the
-  // model actually contains.
-  skin: false,
-  muscles: false,
+  // Only the layers the model actually contains. `skin` and `muscles` were removed
+  // rather than left as toggles that control nothing: the GLB ships skeleton and
+  // heart only, with the skin surface and reproductive organs excluded by design.
   skeleton: true,
   organs: true,
   arteries: true,
@@ -51,8 +42,6 @@ export const DEFAULT_LAYERS: Record<BodyLayer, boolean> = {
 };
 
 export const BODY_LAYER_LABELS: Record<BodyLayer, string> = {
-  skin: 'Skin',
-  muscles: 'Muscles',
   skeleton: 'Skeleton',
   organs: 'Organs',
   arteries: 'Arteries',
@@ -126,6 +115,28 @@ const FLOW_VESSEL_IDS = [
   'left-common-femoral-vein',
 ];
 
+/**
+ * How many packet-lengths the blood column advances per beat.
+ *
+ * `flowVelocity` integrates to roughly 0.2 over one cycle — systolic ejection
+ * minus the early diastolic reversal — so five puts the pattern about one band
+ * forward per beat: fast enough to read as flow, slow enough that individual
+ * packets stay legible rather than blurring into a scroll.
+ */
+const FLOW_CYCLES_PER_BEAT = 5;
+
+/**
+ * How much the invisible pick proxies are inflated over the drawn vessels.
+ *
+ * Chosen against the actual geometry: at full-body zoom the aorta is a couple of
+ * pixels across and a digital artery is a fraction of one, so ray-casting the
+ * drawn tubes makes most of the tree unclickable — which defeats the point of
+ * being able to select a vessel at all. At this scale the proxies overlap slightly
+ * at neighbouring branches, which is the right trade: picking a vessel you aimed
+ * at beats missing it entirely.
+ */
+const PICK_RADIUS_SCALE = 2.6;
+
 interface BodySceneProps {
   cameraRef: React.RefObject<THREE.PerspectiveCamera | null>;
   clockRef: React.RefObject<CardiacClockState>;
@@ -134,7 +145,16 @@ interface BodySceneProps {
   resetToken: number;
   selectedVesselId: string | null;
   onSelectVessel: (vesselId: string | null) => void;
+  /** Mesh name of the selected bone, e.g. `"Left femur [FJ3259]"`. */
+  selectedStructure?: string | null;
+  onSelectStructure?: (meshName: string | null) => void;
   stenoses: Record<string, StenosisState>;
+  /**
+   * Current heart rate, from live hardware when a device is connected. The solver
+   * derives cardiac output from it, so every flow and pressure in the vessel panel
+   * scales with the patient's actual rate rather than a textbook resting value.
+   */
+  heartRateBpm?: number;
   pulseEnabled?: boolean;
   onHaemodynamics: (result: HaemodynamicResult) => void;
   onBodyAvailability?: (state: BodyAvailability) => void;
@@ -148,7 +168,10 @@ export function BodyScene({
   resetToken,
   selectedVesselId,
   onSelectVessel,
+  selectedStructure,
+  onSelectStructure,
   stenoses,
+  heartRateBpm,
   pulseEnabled = true,
   onHaemodynamics,
   onBodyAvailability,
@@ -159,17 +182,22 @@ export function BodyScene({
 
   const network = useMemo(() => getVascularNetwork(), []);
   const vascular = useMemo(() => buildVascularGeometry(), []);
+  // The same tree, fattened and never drawn. Built from the same network walk, so
+  // its vessel ids line up index-for-index with the visible set.
+  const pickVascular = useMemo(() => buildVascularGeometry(PICK_RADIUS_SCALE), []);
   const particleTexture = useMemo(() => createCircleParticleTexture(32), []);
   const uniforms = useMemo(() => createArterialUniforms(), []);
 
   const bodyLayers = useMemo<Record<AnatomyLayer, boolean>>(
     () => ({
-      skin: layers.skin,
-      muscles: layers.muscles,
+      // The scene has no skin or muscle meshes; these stay false for the loader,
+      // which still understands all four anatomical layers.
+      skin: false,
+      muscles: false,
       skeleton: layers.skeleton,
       organs: layers.organs,
     }),
-    [layers.skin, layers.muscles, layers.skeleton, layers.organs],
+    [layers.skeleton, layers.organs],
   );
 
   const materials = useMemo(
@@ -180,19 +208,37 @@ export function BodyScene({
         opacity: 0.95,
       }),
       arteryLumen: createArterialLumenMaterial(uniforms, {
-        core: 0xff2f55,
-        glow: 0xffccd4,
-        strength: 0.42,
+        core: 0x8e0f26,
+        glow: 0xff5a72,
+        strength: 0.5,
+        bands: 3.4,
+        base: 0.07,
+        pulseAmount: 1,
       }),
       veinWall: createArterialWallMaterial(uniforms, {
         color: 0x1b2a5e,
         glow: 0x4d7cff,
         opacity: 0.95,
       }),
+      // Venous flow is steadier and slower. It does *not* need reversing: venous
+      // polylines are authored from the capillary bed toward the heart, so blood
+      // already travels start -> end. Only the fill gradient inverts.
       veinLumen: createArterialLumenMaterial(uniforms, {
-        core: 0x3f6bff,
-        glow: 0xc6daff,
-        strength: 0.38,
+        core: 0x16306b,
+        glow: 0x6f9dff,
+        strength: 0.46,
+        bands: 2.4,
+        base: 0.06,
+        pulseAmount: 0.3,
+        heartAtFarEnd: true,
+      }),
+      // Invisible hit-target for the pick proxies: draws nothing (colorWrite off)
+      // while staying fully raycastable.
+      pick: new THREE.MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        transparent: true,
+        opacity: 0,
       }),
       highlight: new THREE.MeshBasicMaterial({
         color: new THREE.Color(0xffe066),
@@ -208,10 +254,11 @@ export function BodyScene({
   useEffect(
     () => () => {
       disposeVascularGeometry(vascular);
+      disposeVascularGeometry(pickVascular);
       for (const material of Object.values(materials)) material.dispose();
       particleTexture.dispose();
     },
-    [vascular, materials, particleTexture],
+    [vascular, pickVascular, materials, particleTexture],
   );
 
   useEffect(() => {
@@ -256,17 +303,35 @@ export function BodyScene({
   }, [camera, preset, resetToken]);
 
   // --- circulation -----------------------------------------------------------
-  const haemodynamics = useMemo(() => solveHaemodynamics({ stenoses }), [stenoses]);
+  // Re-solved when the rate changes by a whole beat per minute or a blockage is
+  // set, rather than on every readout tick.
+  const haemodynamics = useMemo(
+    () => solveHaemodynamics({ stenoses, heartRateBpm }),
+    [stenoses, heartRateBpm],
+  );
   useEffect(() => {
     onHaemodynamics(haemodynamics);
   }, [haemodynamics, onHaemodynamics]);
 
-  useFrame(() => {
+  // Blood does not scroll at a constant rate. It advances with the instantaneous
+  // flow velocity, so the column surges during systolic ejection and settles —
+  // briefly reversing, as it genuinely does in the aorta — between beats. The
+  // step is a fraction of a beat rather than a fixed number of seconds, so the
+  // visible rate tracks the patient's own heart rate.
+  const flowPhase = useRef(0);
+
+  useFrame((_, delta) => {
     const clock = clockRef.current;
     uniforms.uPhase.value = clock.phase;
     uniforms.uRrMs.value = clock.rrMs;
     uniforms.uExpansion.value = pulseEnabled ? 1 : 0;
-    uniforms.uGlowStrength.value = pulseEnabled ? 0.6 : 0.26;
+    uniforms.uGlowStrength.value = pulseEnabled ? 0.3 : 0.14;
+
+    const velocity = flowVelocity(clock.phase);
+    const beatFraction = (delta * 1000) / Math.max(1, clock.rrMs);
+    flowPhase.current += velocity * beatFraction * FLOW_CYCLES_PER_BEAT;
+    uniforms.uFlowPhase.value = flowPhase.current;
+    uniforms.uFlowSpeed.value = clamp(Math.abs(velocity), 0, 1.4);
   });
 
   // --- flow columns ----------------------------------------------------------
@@ -289,8 +354,10 @@ export function BodyScene({
         length: vessel.lengthCm,
         onsetMs: vessel.onsetMs,
         particleCount: Math.max(8, Math.min(40, Math.round(vessel.lengthCm * 0.5))),
-        oxygenation: vessel.kind === 'vein' ? 'deoxygenated' : 'oxygenated',
-        direction: vessel.kind === 'vein' ? -1 : 1,
+        oxygenation:
+          vessel.kind === 'vein' || vessel.territory.startsWith('pulmonary')
+            ? 'deoxygenated'
+            : 'oxygenated',
       });
     }
     return list;
@@ -313,7 +380,15 @@ export function BodyScene({
         return;
       }
       const index = faceMap[face];
-      onSelectVessel(index === undefined ? null : (vascular.vesselIds[index] ?? null));
+      const vesselId = index === undefined ? null : (vascular.vesselIds[index] ?? null);
+
+      // Stop the event once a vessel is picked. The scene also carries a
+      // full-screen backdrop that clears the selection on pointer-up, and without
+      // this it receives the same event immediately afterwards and undoes the
+      // selection — which is why clicking an artery appeared to do nothing.
+      if (vesselId) event.stopPropagation();
+
+      onSelectVessel(vesselId);
     },
     [onSelectVessel, vascular.vesselIds],
   );
@@ -375,8 +450,16 @@ export function BodyScene({
       <group name="HumanBody" position={[0, -BODY.landmarks.floor * CM_TO_UNITS, 0]} scale={CM_TO_UNITS}>
         {/* Licensed anatomical model. Renders nothing until one is installed —
             a procedural humanoid cannot look like a real human. */}
-        <AnatomicalBody layers={bodyLayers} onAvailability={onBodyAvailability} />
+        <AnatomicalBody
+          layers={bodyLayers}
+          onAvailability={onBodyAvailability}
+          selectedStructure={selectedStructure}
+          onSelectStructure={onSelectStructure}
+        />
 
+        {/* Drawn vessels. They no longer ray-cast: hit-testing goes through the
+            pick proxies below, and letting the drawn tubes intercept the ray as
+            well would only produce misses. */}
         {layers.arteries && vascular.arteries && (
           <>
             <mesh
@@ -385,8 +468,7 @@ export function BodyScene({
               geometry={vascular.arteries}
               material={materials.arteryWall}
               renderOrder={2}
-              onPointerDown={beginDrag}
-              onPointerUp={(event) => selectFromEvent(event, vascular.arteryFaceMap)}
+              raycast={() => null}
             />
             <mesh
               geometry={vascular.arteries}
@@ -405,8 +487,7 @@ export function BodyScene({
               geometry={vascular.veins}
               material={materials.veinWall}
               renderOrder={2}
-              onPointerDown={beginDrag}
-              onPointerUp={(event) => selectFromEvent(event, vascular.veinFaceMap)}
+              raycast={() => null}
             />
             <mesh
               geometry={vascular.veins}
@@ -423,8 +504,7 @@ export function BodyScene({
               geometry={vascular.lungs}
               material={materials.veinWall}
               renderOrder={2}
-              onPointerDown={beginDrag}
-              onPointerUp={(event) => selectFromEvent(event, vascular.lungFaceMap)}
+              raycast={() => null}
             />
             <mesh
               geometry={vascular.lungs}
@@ -433,6 +513,38 @@ export function BodyScene({
               raycast={() => null}
             />
           </>
+        )}
+
+        {/* Invisible, fattened copies of the same tree, drawn with colorWrite off.
+            These exist purely so a vessel can be clicked at full-body zoom. */}
+        {layers.arteries && pickVascular.arteries && (
+          <mesh
+            name="artery-pick"
+            geometry={pickVascular.arteries}
+            material={materials.pick}
+            onPointerDown={beginDrag}
+            onPointerUp={(event) => selectFromEvent(event, pickVascular.arteryFaceMap)}
+          />
+        )}
+
+        {layers.veins && pickVascular.veins && (
+          <mesh
+            name="vein-pick"
+            geometry={pickVascular.veins}
+            material={materials.pick}
+            onPointerDown={beginDrag}
+            onPointerUp={(event) => selectFromEvent(event, pickVascular.veinFaceMap)}
+          />
+        )}
+
+        {layers.veins && pickVascular.lungs && (
+          <mesh
+            name="lung-pick"
+            geometry={pickVascular.lungs}
+            material={materials.pick}
+            onPointerDown={beginDrag}
+            onPointerUp={(event) => selectFromEvent(event, pickVascular.lungFaceMap)}
+          />
         )}
 
         {layers.flow &&

@@ -1,0 +1,17 @@
+# Exported model artifacts are data, not source.
+#
+# The LightGBM boosters under model/models/gbm/ are read back byte-exactly, and
+# with core.autocrlf=true a checkout rewrites their line endings to CRLF.
+# LightGBM then rejects them outright:
+#
+#   [LightGBM] [Fatal] Model format error, expect a tree here. met ...
+#
+# because it reads the first line as "tree\r" and never matches "tree". The
+# manifest and the ONNX sidecar JSON are in the same boat: they parse either way,
+# but a byte-exact comparison against the trained artifact should not depend on
+# how the file was checked out.
+#
+# Marking these paths -text disables line-ending conversion in both directions.
+model/models/** -text
+model/data/** -text
+model/reports/** -text

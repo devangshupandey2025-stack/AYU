@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cardiosentinel",
+  "account_id": "ad2c367acc8bfb105b4671e84daac7e2",
   "compatibility_date": "2025-06-01",
 
   // Hono API + hardware ingest. Non-API traffic falls through to the built SPA.
@@ -20,12 +21,12 @@
   },
 
   // Structured application and simulation metadata.
-  // Create once with: wrangler d1 create cardiosentinel
+  // Created with: wrangler d1 create cardiosentinel  (region APAC)
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "cardiosentinel",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "99d8e1d6-5176-476b-81ea-612275759fce",
       "migrations_dir": "worker/migrations"
     }
   ],
@@ -63,14 +64,71 @@
   },
 
   // Non-secret configuration. Secrets are set out-of-band:
-  //   wrangler secret put DEVICE_SECRET   (hardware ingest)
-  //   wrangler secret put ADMIN_TOKEN     (anatomy asset upload)
+  //   wrangler secret put DEVICE_SECRET              (hardware ingest)
+  //   wrangler secret put ADMIN_TOKEN                (anatomy asset upload)
+  //   wrangler secret put GOOGLE_HEALTH_CLIENT_SECRET (wearable OAuth)
+  //   wrangler secret put TOKEN_ENCRYPTION_KEY       (base64 32-byte AES-GCM key)
   "vars": {
     "ENVIRONMENT": "production",
     "ANATOMY_VERSION": "authored-2026.09",
     "MAX_ECG_SAMPLES": "5000",
     // In production the SPA and the API share an origin, so no browser origin needs
     // CORS. Set this only when the frontend is served from somewhere else.
-    "ALLOWED_ORIGINS": ""
+    "ALLOWED_ORIGINS": "",
+    // The Worker's own public origin. Twilio fetches the call's TwiML from it and posts
+    // the keypad result back, so this is what makes an alert call interactive rather
+    // than a one-shot recording.
+    "PUBLIC_BASE_URL": "https://cardiosentinel.lrkevindaniel.workers.dev",
+    // Google Health API. The client id and redirect URI are public by design; the
+    // secret half is a Worker secret. Both must be set per deployment.
+    // GOOGLE_HEALTH_BASE_URL is deliberately absent: it has a code default, and an
+    // empty string would override it and produce relative request URLs.
+    // The client id stays empty until the Google Cloud OAuth client exists; until
+    // then the connect endpoint answers 503 rather than pretending to work.
+    // The redirect URI must match the browser origin exactly, and the same value
+    // must be registered as an authorised redirect on the OAuth client.
+    "GOOGLE_HEALTH_CLIENT_ID": "",
+    "GOOGLE_HEALTH_REDIRECT_URI": "https://cardiosentinel.lrkevindaniel.workers.dev/api/integrations/google-health/callback",
+    // Clerk issuer used to verify session tokens. The JWKS URL is derived from it
+    // in development; set CLERK_JWKS_URL explicitly if the issuer is custom.
+    // Decoded from VITE_CLERK_PUBLISHABLE_KEY in .env.local.
+    "CLERK_ISSUER": "https://intense-primate-9283.clerk.accounts.dev",
+    "CLERK_JWKS_URL": "https://intense-primate-9283.clerk.accounts.dev/.well-known/jwks.json",
+    // Never enabled in production. Only honoured alongside ENVIRONMENT=development.
+    "DEV_AUTH_BYPASS": "false",
+    // How long a high-severity alert may go unacknowledged before the escalation pass
+    // repeats it. One minute is the enforced floor; five is the default when unset.
+    "ESCALATE_AFTER_MS": "300000",
+    // Local model services (see model/deploy/*). Empty means that head is not
+    // scored at all — a deployment that has not been pointed at a model must not
+    // behave as though it has one. Locally, `npm run dev:worker` picks these up
+    // from .dev.vars.
+    // Deployed model services. The anomaly (tCNN) detector is not deployed, so
+    // its URL stays empty and that head is skipped — which is consistent with it
+    // being held back from alerting anyway.
+    "ECG_MODEL_URL": "https://cnn-cardio.onrender.com",
+    "GBM_MODEL_URL": "https://gbm-cardio.onrender.com",
+    "REGION_MODEL_URL": "https://terri-aqk9.onrender.com",
+    "ANOMALY_MODEL_URL": "",
+    // Model services take longer than a localhost call, especially on a host that
+    // spins down when idle. 1.5 s was tuned for localhost and would time out.
+    "ECG_MODEL_TIMEOUT_MS": "20000",
+    // Probability above which an ECG detection raises an alert. A starting point,
+    // not a calibrated operating point: the models have not been evaluated on this
+    // device's own recordings, and the shipped labels measure 0.38-0.60
+    // sensitivity at 90% specificity. Raise it, loudly, if it fires constantly.
+    "ECG_ESCALATE_THRESHOLD": "0.9",
+    // How long a detection holds its episode open before a quiet pass may resolve
+    // it. Stops a score oscillating around the threshold from resolving and
+    // re-raising - and therefore notifying - on consecutive minutes.
+    "ECG_EPISODE_HOLD_MS": "300000",
+    // Minimum device-reported ECG signal quality before the anomaly detector may
+    // raise. Without it the detector alerts on loose electrodes and mains hum.
+    "ECG_QUALITY_FLOOR": "0.5",
+    // Convex, where model detections live. Used for two things: mirroring a
+    // detection into `anomalies`, and reading detections back for the console
+    // through /api/detections. No credential is needed — `anomalies:ingestAnomaly`
+    // is a public mutation, and queries are public by default.
+    "CONVEX_SITE_URL": "https://fleet-canary-548.convex.site"
   }
 }

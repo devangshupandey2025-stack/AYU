@@ -39,6 +39,24 @@ export interface VesselDef {
   territory: string;
   /** Emit a mirrored left-sided copy. */
   mirrored?: boolean;
+  /**
+   * Which frame `points` is written in.
+   *
+   * `'authored'` (the default) is the idealised 175 cm figure, which the resolver
+   * registers onto the measured skeleton. Use it for anything you author by
+   * anatomical proportion.
+   *
+   * `'model'` means the points are already in the drawn body frame — the same space
+   * the skeleton occupies, centimetres, feet at y = 0, +x toward the patient's left,
+   * +z anterior. Use it where a vessel has to sit on a *specific* piece of measured
+   * geometry and anatomical proportion is not good enough, as in the hand: the
+   * authored hand is 7.4 cm long against a measured 15.2, so no amount of
+   * registration could put a digital vessel on a finger.
+   *
+   * `MODEL_HAND` in `landmarks.ts` carries the measured phalanx positions to author
+   * against, and `toBodyFrame` converts raw measurements into this frame.
+   */
+  frame?: 'authored' | 'model';
   /** Not drawn in the default view — kept for the solver's completeness. */
   minor?: boolean;
   note?: string;
@@ -496,7 +514,9 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Internal jugular vein',
     abbr: 'IJV',
     kind: 'vein',
-    parent: null,
+    // Drains into the brachiocephalic vein. Previously a root, so the cerebral venous
+    // return was disconnected from the circulation entirely.
+    parent: 'right-brachiocephalic-vein',
     diameterMm: 10,
     diameterEndMm: 8,
     territory: 'cerebral',
@@ -607,18 +627,28 @@ export const VESSELS: readonly VesselDef[] = [
     serves: 'skeletal-muscle',
     mirrored: true,
     minor: true,
+    frame: 'model',
+    // Measured hand frame. The first vertex is the radial artery's terminus at the
+    // wrist, so the branch snap is a no-op; the rest sits on the metacarpal heads,
+    // one vertex per digit, which is where the digital arteries leave it.
     points: [
-      [-23.5, 82, 1],
-      [-23.5, 80, -1],
-      [-22.5, 80, -2],
+      [-23.87, 89.89, 1.0],
+      [-29.6, 85.3, 3.9],
+      [-28.2, 81.1, 3.0],
+      [-26.7, 81.3, 2.7],
+      [-25.2, 81.7, 2.9],
+      [-23.9, 82.5, 3.2],
     ],
+    note: 'Runs across the metacarpal heads, fed from the radial side. Re-authored against measured bone bounds: it previously sat at the wrist, 8 cm proximal of the palm, which left every digital artery hanging in the forearm.',
   },
   {
     id: 'right-cephalic-vein',
     name: 'Cephalic vein',
     abbr: 'CV',
     kind: 'vein',
-    parent: null,
+    // Drains into the axillary vein. It was previously a root, which left the whole
+    // upper-limb venous tree hanging off nothing.
+    parent: 'right-axillary-vein',
     diameterMm: 4,
     territory: 'upper-limb',
     serves: 'skin',
@@ -635,7 +665,9 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Basilic vein',
     abbr: 'BV',
     kind: 'vein',
-    parent: null,
+    // Joins the axillary vein at the lower border of teres major, alongside the
+    // brachial veins. Previously a root — the digital veins drained into a dead end.
+    parent: 'right-axillary-vein',
     diameterMm: 4,
     territory: 'upper-limb',
     serves: 'skin',
@@ -652,7 +684,10 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Axillary vein',
     abbr: 'AXV',
     kind: 'vein',
-    parent: 'right-cephalic-vein',
+    // Continues as the subclavian vein. This previously pointed the other way, at the
+    // cephalic vein, so the axillary looked like a tributary of the wrist vein and the
+    // chain ran distal-ward from the shoulder instead of toward the heart.
+    parent: 'right-subclavian-vein',
     diameterMm: 9,
     diameterEndMm: 10,
     territory: 'upper-limb',
@@ -668,7 +703,7 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Subclavian vein',
     abbr: 'SV',
     kind: 'vein',
-    parent: 'right-axillary-vein',
+    parent: 'right-brachiocephalic-vein',
     diameterMm: 10,
     territory: 'upper-limb',
     mirrored: true,
@@ -683,7 +718,8 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Brachiocephalic vein',
     abbr: 'BCV',
     kind: 'vein',
-    parent: 'right-subclavian-vein',
+    // Formed by the subclavian and internal jugular veins, and drains into the SVC.
+    parent: 'superior-vena-cava',
     diameterMm: 12,
     territory: 'systemic',
     mirrored: true,
@@ -698,7 +734,11 @@ export const VESSELS: readonly VesselDef[] = [
     name: 'Superior vena cava',
     abbr: 'SVC',
     kind: 'vein',
-    parent: 'right-brachiocephalic-vein',
+    // A venous root, alongside the IVC: it empties into the right atrium, so nothing
+    // is upstream of it. It previously named the right brachiocephalic vein as its
+    // parent, which put the SVC downstream of its own tributary and left the upper
+    // body's entire venous return terminating in the wrist.
+    parent: null,
     diameterMm: 20,
     diameterEndMm: 18,
     territory: 'systemic',
@@ -1261,10 +1301,12 @@ export const VESSELS: readonly VesselDef[] = [
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.4, 80.5, 0],
-    [-22.8, 78, 1.8],
-    [-22.4, 75.8, 2.4],
+    [-29.6, 85.3, 3.9],
+    [-30.6, 83.2, 4.9],
+    [-31.5, 82.0, 5.7],
+    [-32.27, 81.14, 6.52],
   ],
 },
 {
@@ -1279,10 +1321,12 @@ export const VESSELS: readonly VesselDef[] = [
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.4, 80.5, 0],
-    [-23.9, 77.5, 1.2],
-    [-24.2, 74.8, 1.6],
+    [-28.2, 81.1, 3.0],
+    [-29.5, 78.5, 5.0],
+    [-30.4, 76.8, 6.5],
+    [-31.15, 75.33, 7.84],
   ],
 },
 {
@@ -1297,10 +1341,12 @@ export const VESSELS: readonly VesselDef[] = [
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.4, 80.5, 0],
-    [-24.2, 77.5, 0.2],
-    [-24.5, 74.6, 0.3],
+    [-26.7, 81.3, 2.7],
+    [-27.5, 78.3, 5.0],
+    [-28.0, 76.3, 7.0],
+    [-28.1, 74.43, 8.76],
   ],
 },
 {
@@ -1315,10 +1361,12 @@ export const VESSELS: readonly VesselDef[] = [
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.4, 80.5, 0],
-    [-24.2, 77.5, -0.8],
-    [-24.5, 74.8, -0.9],
+    [-25.2, 81.7, 2.9],
+    [-25.5, 78.6, 5.0],
+    [-25.4, 76.9, 7.0],
+    [-25.35, 75.64, 8.76],
   ],
 },
 {
@@ -1333,10 +1381,12 @@ export const VESSELS: readonly VesselDef[] = [
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.4, 80.5, 0],
-    [-23.8, 77.8, -1.6],
-    [-23.9, 75.4, -1.9],
+    [-23.9, 82.5, 3.2],
+    [-23.4, 79.7, 5.0],
+    [-23.0, 78.0, 6.4],
+    [-22.7, 76.86, 7.53],
   ],
 },
 {
@@ -1430,21 +1480,49 @@ export const VESSELS: readonly VesselDef[] = [
   ],
 },
 {
+  id: 'right-palmar-venous-arch',
+  name: 'Palmar venous arch',
+  abbr: 'PVA',
+  kind: 'vein',
+  parent: 'right-basilic-vein',
+  diameterMm: 2.4,
+  diameterEndMm: 2,
+  territory: 'upper-limb',
+  serves: 'right-upper-limb',
+  mirrored: true,
+  minor: true,
+  frame: 'model',
+  // One vertex per digit, sitting 1.4 cm anterior (superficial) to the arterial
+  // arch, then running to the wrist. Lymph and venous return both lie superficial
+  // to the artery they accompany, and this is what gives the digital veins a
+  // correctly placed parent instead of reaching into the forearm.
+  points: [
+    [-29.6, 85.3, 5.3],
+    [-28.2, 81.1, 4.4],
+    [-26.7, 81.3, 4.1],
+    [-25.2, 81.7, 4.3],
+    [-23.9, 82.5, 4.6],
+    [-23.4, 91.0, -1.0],
+  ],
+},
+{
   id: 'right-digital-vein-middle',
   name: 'Digital vein of middle finger',
   abbr: 'DV3',
   kind: 'vein',
-  parent: 'right-basilic-vein',
+  parent: 'right-palmar-venous-arch',
   diameterMm: 1.6,
   diameterEndMm: 1.2,
   territory: 'upper-limb',
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-24.5, 74.6, 0.3],
-    [-24.2, 77.5, 0.2],
-    [-23.4, 80.5, 0],
+    [-28.1, 74.43, 8.76],
+    [-28.0, 76.3, 7.1],
+    [-27.4, 78.4, 5.3],
+    [-26.7, 81.3, 4.1],
   ],
 },
 {
@@ -1466,25 +1544,26 @@ export const VESSELS: readonly VesselDef[] = [
   ],
 },
 // Remaining digital veins: every digit drains, so the venous tree mirrors the
-// arterial tree digit for digit. Hand digits drain dorsally to the cephalic
-// (thumb, index) or palmarly to the basilic (middle, ring, little); all foot
-// digits drain to the great saphenous.
+// arterial tree digit for digit. The hand digits drain into the palmar venous arch,
+// which continues to the basilic vein; the foot digits drain to the great saphenous.
 {
   id: 'right-digital-vein-thumb',
   name: 'Digital vein of thumb',
   abbr: 'DV1',
   kind: 'vein',
-  parent: 'right-cephalic-vein',
+  parent: 'right-palmar-venous-arch',
   diameterMm: 1.6,
   diameterEndMm: 1.2,
   territory: 'upper-limb',
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-22.4, 75.8, 2.4],
-    [-22.8, 78, 1.8],
-    [-23.4, 80.5, 0],
+    [-32.27, 81.14, 6.52],
+    [-31.6, 82.0, 6.0],
+    [-30.6, 83.5, 5.7],
+    [-29.6, 85.3, 5.3],
   ],
 },
 {
@@ -1492,17 +1571,19 @@ export const VESSELS: readonly VesselDef[] = [
   name: 'Digital vein of index finger',
   abbr: 'DV2',
   kind: 'vein',
-  parent: 'right-cephalic-vein',
+  parent: 'right-palmar-venous-arch',
   diameterMm: 1.6,
   diameterEndMm: 1.2,
   territory: 'upper-limb',
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-24.2, 74.8, 1.6],
-    [-23.9, 77.5, 1.2],
-    [-23.4, 80.5, 0],
+    [-31.15, 75.33, 7.84],
+    [-30.4, 76.9, 6.6],
+    [-29.4, 78.5, 5.2],
+    [-28.2, 81.1, 4.4],
   ],
 },
 {
@@ -1510,17 +1591,19 @@ export const VESSELS: readonly VesselDef[] = [
   name: 'Digital vein of ring finger',
   abbr: 'DV4',
   kind: 'vein',
-  parent: 'right-basilic-vein',
+  parent: 'right-palmar-venous-arch',
   diameterMm: 1.6,
   diameterEndMm: 1.2,
   territory: 'upper-limb',
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-24.5, 74.8, -0.9],
-    [-24.2, 77.5, -0.8],
-    [-23.4, 80.5, 0],
+    [-25.35, 75.64, 8.76],
+    [-25.4, 77.0, 7.1],
+    [-25.3, 78.7, 5.3],
+    [-25.2, 81.7, 4.3],
   ],
 },
 {
@@ -1528,17 +1611,19 @@ export const VESSELS: readonly VesselDef[] = [
   name: 'Digital vein of little finger',
   abbr: 'DV5',
   kind: 'vein',
-  parent: 'right-basilic-vein',
+  parent: 'right-palmar-venous-arch',
   diameterMm: 1.4,
   diameterEndMm: 1.1,
   territory: 'upper-limb',
   serves: 'right-upper-limb',
   mirrored: true,
   minor: true,
+  frame: 'model',
   points: [
-    [-23.9, 75.4, -1.9],
-    [-23.8, 77.8, -1.6],
-    [-23.4, 80.5, 0],
+    [-22.7, 76.86, 7.53],
+    [-23.0, 78.1, 6.5],
+    [-23.5, 79.9, 5.2],
+    [-23.9, 82.5, 4.6],
   ],
 },
 {

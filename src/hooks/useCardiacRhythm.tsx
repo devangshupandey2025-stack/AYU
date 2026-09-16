@@ -15,6 +15,15 @@ import {
 const READOUT_INTERVAL_MS = 200;
 const RR_HISTORY_LENGTH = 24;
 
+/**
+ * Physiological bounds for a cardiac interval, in milliseconds: 240 bpm down to
+ * 30 bpm. Anything outside these is a sensor fault, not a rhythm.
+ */
+const MIN_RR_MS = 250;
+const MAX_RR_MS = 2000;
+const BPM_FROM_MIN_RR = 60_000 / MAX_RR_MS;
+const BPM_FROM_MAX_RR = 60_000 / MIN_RR_MS;
+
 export type RhythmSource = 'live' | 'simulated';
 
 export interface DeviceOption {
@@ -107,8 +116,21 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
   const liveArgs = useMemo(() => (deviceId ? { deviceId } : ('skip' as const)), [deviceId]);
   const liveState = useQuery(api.monitor.getLiveState, liveArgs);
 
+  /**
+   * A device is live when it is online, fresh, and reporting *something* we can
+   * time a beat from.
+   *
+   * Requiring `lastBeatMs` here was too strict: a device publishing vitals but
+   * not the heartbeat topic has a real heart rate and no R-peak timestamp, so it
+   * was treated as absent and the twin fell through to the simulator. Showing a
+   * made-up rhythm while a real device is connected is worse than showing a real
+   * rate with a locally-derived phase.
+   */
   const liveAvailable =
-    !simulationForced && Boolean(liveState?.online) && !isStale(liveState?.lastSeenMs);
+    !simulationForced &&
+    Boolean(liveState?.online) &&
+    !isStale(liveState?.lastSeenMs) &&
+    (liveState?.lastBeatMs !== undefined || liveState?.heartRate !== undefined);
 
   const clockRef = useRef<CardiacClockState>({
     phase: 0,
@@ -145,12 +167,29 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
     }
 
     const bpm = liveState.heartRate ?? 0;
-    const rrMs =
-      liveState.rrMs && liveState.rrMs > 200 ? liveState.rrMs : bpm > 0 ? bpmToRrMs(bpm) : 0;
+
+    /**
+     * A rate has to be physiologically possible before it drives anything.
+     *
+     * The live device reports `rrMs: 203.999`, about 294 bpm, and the deployment
+     * itself marks it `signalState: "poor"`. Rendering that is worse than
+     * rendering nothing: it turns a measurement error into a rhythm, and a
+     * clinician has no way to tell the difference. Out-of-range values are
+     * discarded rather than clamped, so a broken beat detector cannot quietly
+     * become a plausible-looking number.
+     */
+    const reportedRr = liveState.rrMs;
+    const reportedRrUsable =
+      typeof reportedRr === 'number' && reportedRr >= MIN_RR_MS && reportedRr <= MAX_RR_MS;
+    const bpmUsable = bpm >= BPM_FROM_MAX_RR && bpm <= BPM_FROM_MIN_RR;
+
+    const rrMs = reportedRrUsable ? reportedRr : bpmUsable ? bpmToRrMs(bpm) : 0;
 
     liveRef.current = {
-      active: rrMs > 0 && Boolean(liveState.lastBeatMs),
-      bpm,
+      // Nothing plausible means no beat. A heart that keeps time from a broken
+      // sensor is a lie the animation tells convincingly.
+      active: rrMs > 0,
+      bpm: bpmUsable ? bpm : rrMs > 0 ? rrMsToBpm(rrMs) : 0,
       rrMs,
       lastBeatMs: liveState.lastBeatMs ?? 0,
     };
@@ -241,6 +280,26 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
       if (now - lastReadout >= READOUT_INTERVAL_MS) {
         lastReadout = now;
         const meta = metaRef.current;
+
+        /**
+         * Placeholder numbers are for the no-device case only.
+         *
+         * With a device selected, anything the database does not report shows as
+         * blank rather than as a plausible value. Inventing a SpO2 of 97.6 beside
+         * a real patient's id is the worst kind of demo data: it is
+         * indistinguishable from a measurement.
+         */
+        const noDevice = meta.deviceId === null;
+
+        /**
+         * Two separate questions, and conflating them mislabels the rhythm.
+         *
+         * `noDevice` decides whether placeholders may appear. `simulated` says
+         * where the rhythm on screen came from: `clock.measured` is set only when
+         * a device's own rate drove the clock. Tying `simulated` to `noDevice`
+         * meant that a device reporting an unusable rate - as this one does, at
+         * 204 ms - fell back to the simulator while still being labelled live.
+         */
         const simulated = !clock.measured;
 
         setReadout({
@@ -249,15 +308,13 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
           variabilityMs: interBeatVariability(rrHistoryRef.current),
           source: simulated ? 'simulated' : 'live',
           beats: clock.beatIndex,
-          spo2: simulated ? 97.6 + 0.9 * Math.sin(clock.beatIndex * 0.7) : meta.spo2,
-          perfusion: simulated
-            ? 1.18 + 0.16 * Math.sin(clock.beatIndex * 0.41)
-            : meta.perfusion,
-          signalQuality: simulated
+          spo2: noDevice ? 97.6 + 0.9 * Math.sin(clock.beatIndex * 0.7) : meta.spo2,
+          perfusion: noDevice ? 1.18 + 0.16 * Math.sin(clock.beatIndex * 0.41) : meta.perfusion,
+          signalQuality: noDevice
             ? 0.91 + 0.05 * Math.sin(clock.beatIndex * 1.3)
             : meta.signalQuality,
           deviceId: meta.deviceId,
-          patientId: simulated ? 'SIM-0001' : meta.patientId,
+          patientId: meta.patientId,
           lastSeenMs: meta.lastSeenMs,
           sinceBeatMs: clock.msIntoBeat,
         });
