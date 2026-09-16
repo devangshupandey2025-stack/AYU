@@ -20,6 +20,7 @@ import {
   CHAMBER_MOTION_CONFIG,
   DEFAULT_STORY_TIMING,
   DIRECT_FOCUS_VISUAL_CONFIG,
+  getExploreScrollY,
   INTERNAL_DISSOLVE_CONFIG,
   HERO_TOP_EPSILON,
   isAtHeroTop,
@@ -379,7 +380,10 @@ export function HeartModel({
     const viewportHeight =
       scrollSnapshotRef?.current?.viewportHeight ??
       (typeof window !== 'undefined' ? window.innerHeight : 800);
-    const isSnapshotReady = Boolean(scrollSnapshotRef?.current?.ready);
+    const scrollSnapshot = scrollSnapshotRef?.current;
+    const isSnapshotReady = Boolean(scrollSnapshot?.ready);
+    const exploreOffset = scrollSnapshot?.ready ? scrollSnapshot.hero.documentTop : 0;
+    const exploreScrollY = getExploreScrollY(scrollY, exploreOffset);
 
     // Story plane setup (facing camera through story target plane point)
     camera.getWorldDirection(scratch.camWorldDir);
@@ -482,7 +486,7 @@ export function HeartModel({
           const rawProgress = inverseLerpSafe(
             INTERNAL_DISSOLVE_CONFIG.fadeStartScroll,
             INTERNAL_DISSOLVE_CONFIG.fadeEndScroll,
-            scrollY
+            exploreScrollY
           );
           const p = smoothstep(0, 1, rawProgress);
           const opacity = Math.max(0.0, Math.min(1.0, 1.0 - p));
@@ -527,7 +531,7 @@ export function HeartModel({
 
     // Interaction fade: hover and selection offsets gracefully fade to 0 when story is active
     const interactionFactor =
-      1.0 - smoothstep(HERO_TOP_EPSILON, DEFAULT_STORY_TIMING.handoffEndScroll, scrollY);
+      1.0 - smoothstep(HERO_TOP_EPSILON, DEFAULT_STORY_TIMING.handoffEndScroll, exploreScrollY);
 
     // Update each registered chamber
     for (const chamber of chamberRegistryRef.current.values()) {
@@ -647,7 +651,7 @@ export function HeartModel({
       }
 
       // --- 4. Scroll-Driven Chamber Choreography (Deterministic Multi-Segment Transform) ---
-      if (prefersReducedMotion || (isAtHeroTop(scrollY) && directFocusProgress <= 0.001)) {
+      if (prefersReducedMotion || (isAtHeroTop(scrollY, exploreOffset) && directFocusProgress <= 0.001)) {
         chamber.scrollGroup.position.set(0, 0, 0);
         chamber.scrollGroup.quaternion.identity();
         chamber.scrollGroup.scale.set(1, 1, 1);
@@ -791,7 +795,7 @@ export function HeartModel({
           }
 
           // Development invariant check at hero (Section 30)
-          if (import.meta.env.DEV && isAtHeroTop(scrollY) && directFocusProgress <= 0.001) {
+          if (import.meta.env.DEV && isAtHeroTop(scrollY, exploreOffset) && directFocusProgress <= 0.001) {
             const posErr = chamber.scrollGroup.position.length();
             const quatErr = Math.abs(1.0 - chamber.scrollGroup.quaternion.w);
             const scaleErr = chamber.scrollGroup.scale.distanceTo(scratch.targetHoverOffset.set(1, 1, 1));
@@ -817,7 +821,7 @@ export function HeartModel({
         const detachProgress = prefersReducedMotion
           ? 0
           : getDetachProgress(
-              scrollY,
+              exploreScrollY,
               DEFAULT_STORY_TIMING.detachStartScroll,
               DEFAULT_STORY_TIMING.detachEndScroll
             );
@@ -828,7 +832,7 @@ export function HeartModel({
           : smoothstep(
               DEFAULT_STORY_TIMING.clearanceStartScroll,
               DEFAULT_STORY_TIMING.clearanceEndScroll,
-              scrollY
+              exploreScrollY
             );
 
         // Stage 4 & 5: Wait State & Travel toward Chamber Dock
@@ -841,7 +845,10 @@ export function HeartModel({
         if (isSnapshotReady && dockSnapshot && dockSnapshot.height > 0) {
           const dockDocTop = dockSnapshot.documentTop;
           const rawTravelStart = dockDocTop - viewportHeight * motionConfig.travelStartFactor;
-          const travelStartScroll = Math.max(DEFAULT_STORY_TIMING.clearanceEndScroll, rawTravelStart);
+          const travelStartScroll = Math.max(
+            exploreOffset + DEFAULT_STORY_TIMING.clearanceEndScroll,
+            rawTravelStart
+          );
           let travelEndScroll = dockDocTop - viewportHeight * motionConfig.travelEndFactor;
           if (travelEndScroll <= travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance) {
             travelEndScroll = travelStartScroll + DEFAULT_STORY_TIMING.minTravelDistance;

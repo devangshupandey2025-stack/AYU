@@ -159,14 +159,17 @@ export function useChamberFocusNavigation({
 
       const currentMode = scrollSnapshotRef.current?.navigationMode ?? navigationMode;
       const currentChamber = scrollSnapshotRef.current?.focusedChamber ?? focusedChamber;
+      const exploreOffset = scrollSnapshotRef.current?.ready
+        ? scrollSnapshotRef.current.hero.documentTop
+        : 0;
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
       if (prefersReducedMotion) {
-        window.scrollTo(0, 0);
-        syncSnapshot('natural-scroll', null, 0, 0);
+        window.scrollTo(0, exploreOffset);
+        syncSnapshot('natural-scroll', null, exploreOffset, exploreOffset);
         setNavigationMode('natural-scroll');
         setFocusedChamber(null);
         onExitDirectFocus?.();
@@ -175,9 +178,9 @@ export function useChamberFocusNavigation({
       }
 
       if (currentMode === 'direct-focus' && currentChamber) {
-        // Direct-focus reset: keep direct-focus active while returning to top
+        // Direct-focus reset: keep direct-focus active while returning to the Explore hero
         const startY = window.scrollY;
-        const targetScrollY = 0;
+        const targetScrollY = exploreOffset;
         const distance = Math.abs(targetScrollY - startY);
         const duration = Math.min(1800, Math.max(900, 800 + distance * 0.35));
         const startTime = performance.now();
@@ -199,14 +202,14 @@ export function useChamberFocusNavigation({
 
           window.scrollTo(0, currentY);
 
-          if (progress < 1.0 && currentY > HERO_TOP_EPSILON) {
+          if (progress < 1.0 && currentY > exploreOffset + HERO_TOP_EPSILON) {
             rafId.current = requestAnimationFrame(step);
           } else {
-            window.scrollTo(0, 0);
+            window.scrollTo(0, exploreOffset);
             programmaticScrollActive.current = false;
             rafId.current = null;
             removeInterruptionListeners();
-            syncSnapshot('natural-scroll', null, 0, 0);
+            syncSnapshot('natural-scroll', null, exploreOffset, exploreOffset);
             setNavigationMode('natural-scroll');
             setFocusedChamber(null);
             onExitDirectFocus?.();
@@ -216,9 +219,9 @@ export function useChamberFocusNavigation({
 
         rafId.current = requestAnimationFrame(step);
       } else {
-        // Natural-scroll reset: standard smooth scroll to top
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        syncSnapshot('natural-scroll', null, 0, 0);
+        // Natural-scroll reset: standard smooth scroll to the Explore hero
+        window.scrollTo({ top: exploreOffset, behavior: 'smooth' });
+        syncSnapshot('natural-scroll', null, exploreOffset, exploreOffset);
         setNavigationMode('natural-scroll');
         setFocusedChamber(null);
         onComplete?.();
@@ -240,7 +243,10 @@ export function useChamberFocusNavigation({
   useEffect(() => {
     const handlePassiveScroll = () => {
       const scrollY = window.scrollY;
-      if (isAtHeroTop(scrollY)) {
+      const exploreOffset = scrollSnapshotRef.current?.ready
+        ? scrollSnapshotRef.current.hero.documentTop
+        : 0;
+      if (isAtHeroTop(scrollY, exploreOffset)) {
         if (!programmaticScrollActive.current) {
           if (scrollSnapshotRef.current?.navigationMode === 'direct-focus') {
             const startY = scrollSnapshotRef.current.focusStartScrollY;

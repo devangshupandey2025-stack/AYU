@@ -16,7 +16,7 @@ export function Navbar() {
 
   const isLandingPage = location.pathname === '/';
   const isDashboardPage = location.pathname.startsWith('/dashboard');
-  const isAboutPage = location.pathname === '/about';
+  const isExploreExperience = isLandingPage;
   const isTwinPage = location.pathname.startsWith('/twin');
 
   // Lightweight passive scroll listener for navbar background opacity
@@ -54,24 +54,28 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen]);
 
-  // Explore the Heart: Smooth scroll to top if already on landing page, otherwise navigate to /
   const handleExploreClick = useCallback(
-    (e: React.MouseEvent) => {
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
       e.preventDefault();
       setMobileOpen(false);
-
-      if (isLandingPage) {
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth',
-        });
-      } else {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        navigate('/');
-      }
+      navigate('/#explore', {
+        state: {
+          homeSectionScrollBehavior: isLandingPage ? 'smooth' : 'auto',
+        },
+      });
     },
     [isLandingPage, navigate]
   );
+
+  const handleBrandClick = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    navigate('/', {
+      state: {
+        homeSectionScrollBehavior: isLandingPage ? 'smooth' : 'auto',
+      },
+    });
+  }, [isLandingPage, navigate]);
 
   const handleDashboardClick = useCallback(
     (e: React.MouseEvent) => {
@@ -91,25 +95,11 @@ export function Navbar() {
     [navigate]
   );
 
-  const handleAboutClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    if (isAboutPage) {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth',
-      });
-    } else {
-      navigate('/about');
-    }
-  }, [isAboutPage, navigate]);
-
   const handleTwinClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
     navigate('/twin');
   }, [navigate]);
-
   const handleLoginClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
     setMobileOpen(false);
@@ -160,10 +150,10 @@ export function Navbar() {
         aria-label="Main navigation"
       >
         {/* Brand: OccluSense (Pure White) */}
-        <button
-          type="button"
+        <a
+          href="/"
           className="occlusense-brand"
-          onClick={handleExploreClick}
+          onClick={handleBrandClick}
           aria-label="OccluSense home"
         >
           <span className="occlusense-brand-icon" aria-hidden="true">
@@ -179,18 +169,18 @@ export function Navbar() {
             </svg>
           </span>
           <span className="occlusense-brand-text">OccluSense</span>
-        </button>
+        </a>
 
         {/* Center Navigation Links */}
         <ul className="occlusense-nav-center">
           <li className="occlusense-nav-item">
-            <button
-              type="button"
-              className={`occlusense-nav-link ${isLandingPage ? 'is-active' : ''}`}
+            <a
+              href="/#explore"
+              className={`occlusense-nav-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >
-              Explore the Heart
-            </button>
+              Explore
+            </a>
           </li>
           <li className="occlusense-nav-item">
             <button
@@ -219,15 +209,6 @@ export function Navbar() {
             >
               <HeartPulse size={15} strokeWidth={2} aria-hidden="true" />
               Digital twin
-            </button>
-          </li>
-          <li className="occlusense-nav-item">
-            <button
-              type="button"
-              className={`occlusense-nav-link ${isAboutPage ? 'is-active' : ''}`}
-              onClick={handleAboutClick}
-            >
-              About
             </button>
           </li>
         </ul>
@@ -283,13 +264,13 @@ export function Navbar() {
       >
         <ul className="occlusense-mobile-links">
           <li>
-            <button
-              type="button"
-              className={`occlusense-mobile-link ${isLandingPage ? 'is-active' : ''}`}
+            <a
+              href="/#explore"
+              className={`occlusense-mobile-link ${isExploreExperience ? 'is-active' : ''}`}
               onClick={handleExploreClick}
             >
-              Explore the Heart
-            </button>
+              Explore
+            </a>
           </li>
           <li>
             <button
@@ -312,10 +293,12 @@ export function Navbar() {
           <li>
             <button
               type="button"
-              className={`occlusense-mobile-link ${isAboutPage ? 'is-active' : ''}`}
-              onClick={handleAboutClick}
+              className={`occlusense-mobile-link ${isTwinPage ? 'is-active' : ''}`}
+              onClick={handleTwinClick}
+              aria-current={isTwinPage ? 'page' : undefined}
             >
-              About
+              <HeartPulse size={15} strokeWidth={2} aria-hidden="true" />
+              Digital twin
             </button>
           </li>
         </ul>

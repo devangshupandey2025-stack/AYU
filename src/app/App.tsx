@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
-import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from '../pages/LandingPage';
 import { PatientDashboard } from '../pages/PatientDashboard';
 import { DigitalTwinPage } from '../pages/DigitalTwinPage';
-import { AboutPage } from '../pages/AboutPage';
 import { TermsPage } from '../pages/TermsPage';
 import { PrivacyPage } from '../pages/PrivacyPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -92,7 +91,7 @@ export function App() {
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="twin" element={<DigitalTwinPage />} />
-        <Route path="about" element={<AboutPage />} />
+        <Route path="about" element={<Navigate to="/" replace />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="privacy" element={<PrivacyPage />} />
         <Route path="login" element={<LoginPage />} />

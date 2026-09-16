@@ -25,8 +25,12 @@ export interface LandingScrollSnapshot {
 
 export const HERO_TOP_EPSILON = 6;
 
-export function isAtHeroTop(scrollY: number): boolean {
-  return scrollY <= HERO_TOP_EPSILON;
+export function getExploreScrollY(scrollY: number, exploreOffset = 0): number {
+  return Math.max(0, scrollY - exploreOffset);
+}
+
+export function isAtHeroTop(scrollY: number, exploreOffset = 0): boolean {
+  return getExploreScrollY(scrollY, exploreOffset) <= HERO_TOP_EPSILON;
 }
 
 export interface CardAnchor {
