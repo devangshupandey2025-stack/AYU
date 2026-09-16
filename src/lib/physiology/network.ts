@@ -118,6 +118,24 @@ export interface ResolvedVessel {
   diameterMm: number;
   diameterEndMm: number;
   areaCm2: number;
+  /**
+   * Which end of `points` lies nearer the heart.
+   *
+   * Every vessel is authored in its own **flow order** — `points[0]` is where blood
+   * enters, `points[n-1]` where it leaves — so flow always runs start to end, for
+   * arteries and veins alike. That is the one fact every renderer should read
+   * instead of re-deriving direction from `kind`.
+   *
+   * It is *not* the same as the proximal end. For an artery, start = proximal
+   * (aorta → periphery). For a vein, start = distal, because venous blood is
+   * authored flowing from the capillary bed back toward the heart. Both the flow
+   * column and the lumen shader need this distinction to tint and taper correctly,
+   * and both previously guessed it from `kind` — which is how venous flow ended up
+   * running backwards.
+   */
+  heartEnd: 'start' | 'end';
+  /** Unit vector along `points` in the direction blood travels. */
+  flowDirection: Point3;
   /** Distance from the root along the parent chain, cm. */
   rootDistanceCm: number;
   /** Pulse arrival at the proximal end, ms after the R-peak. */
@@ -182,17 +200,36 @@ function resolveVessels(pwvMS: number): Map<string, ResolvedVessel> {
     const parent = def.parent ? resolve(def.parent) : null;
     // Authored centrelines live in an idealised 175 cm frame; register them to the
     // measured skeleton so the vessels sit in the model's actual tissue planes.
-    const points: Point3[] = def.points.map((p) => registerToModel([p[0], p[1], p[2]]));
+    // Vessels marked `frame: 'model'` are already in the drawn frame — they were
+    // authored against measured bone bounds because proportion was not good enough
+    // (the hand), and running them through the registration would move them back off
+    // the geometry they were placed on.
+    const points: Point3[] =
+      def.frame === 'model'
+        ? def.points.map((p) => [p[0], p[1], p[2]] as Point3)
+        : def.points.map((p) => registerToModel([p[0], p[1], p[2]]));
+
+    // Which end of the polyline is the heart end. Needed *before* the branch snap,
+    // because that is the end which meets the parent.
+    const heartEnd: 'start' | 'end' = def.kind === 'artery' ? 'start' : 'end';
+    const heartIndex = heartEnd === 'start' ? 0 : points.length - 1;
 
     let rootDistanceCm = 0;
     let onsetMs = 0;
 
     if (parent) {
-      // Snap the proximal end onto the parent's centreline. This both guarantees
-      // the tree is visually connected and gives the branch fraction the pulse
-      // delay needs.
-      const branch = closestFraction(parent.points, points[0]);
-      points[0] = branch.point;
+      // Snap the **proximal** end onto the parent's centreline. This both guarantees
+      // the tree is visually connected and gives the branch fraction the pulse delay
+      // needs.
+      //
+      // It must be the proximal end, not simply the first point. An artery is
+      // authored proximal-first, so for it those coincide. A vein is not: its
+      // polyline begins at the capillary bed, so snapping `points[0]` grabbed the
+      // *distal* tip and dragged it onto the parent — a digital vein authored at the
+      // fingertip was yanked 9 cm up into the forearm, which is why the hand veins
+      // appeared to terminate in the wrong place and detached from their branches.
+      const branch = closestFraction(parent.points, points[heartIndex]);
+      points[heartIndex] = branch.point;
       rootDistanceCm = parent.rootDistanceCm + parent.lengthCm * branch.fraction;
       onsetMs = parent.onsetMs + parent.travelMs * branch.fraction;
     }
@@ -201,6 +238,20 @@ function resolveVessels(pwvMS: number): Map<string, ResolvedVessel> {
     const radiusM = def.diameterMm / 2000;
     const poiseuille =
       (8 * BLOOD_VISCOSITY_PA_S * (lengthCm / 100)) / (Math.PI * Math.pow(radiusM, 4));
+
+    // Flow runs start -> end by construction, so the direction vector is simply the
+    // polyline's own axis. No per-kind special case is needed or correct.
+    const first = points[0];
+    const last = points[points.length - 1];
+    const span = Math.hypot(last[0] - first[0], last[1] - first[1], last[2] - first[2]);
+    const flowDirection: Point3 =
+      span > 1e-6
+        ? [
+            (last[0] - first[0]) / span,
+            (last[1] - first[1]) / span,
+            (last[2] - first[2]) / span,
+          ]
+        : [0, -1, 0];
 
     const vessel: ResolvedVessel = {
       id: def.id,
@@ -216,6 +267,8 @@ function resolveVessels(pwvMS: number): Map<string, ResolvedVessel> {
       diameterMm: def.diameterMm,
       diameterEndMm: def.diameterEndMm ?? def.diameterMm,
       areaCm2: Math.PI * Math.pow(def.diameterMm / 20, 2),
+      heartEnd,
+      flowDirection,
       rootDistanceCm,
       onsetMs,
       travelMs: (lengthCm / cmPerSecond) * 1000,

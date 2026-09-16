@@ -39,11 +39,28 @@ const STENOSIS_RESISTANCE_COEFFICIENT = 0.004;
 /** Discharge coefficient for the effective orifice used in the velocity estimate. */
 const DISCHARGE_COEFFICIENT = 0.8;
 
+/**
+ * What is narrowing the vessel.
+ *
+ * These are separate diseases with separate mechanisms, and the model keeps them
+ * apart rather than calling all of them "blockage": a plaque thickens the intima from
+ * inside the wall, an external mass displaces the whole wall from outside, and an
+ * occlusion is a lumen that has closed. They narrow the same artery for entirely
+ * different reasons, and the geometry that draws them is driven by this value.
+ */
+export type VesselPathology =
+  | 'none'
+  | 'atherosclerotic_plaque'
+  | 'external_compression'
+  | 'occlusion';
+
 export interface StenosisState {
-  /** Diameter reduction, 0..0.95. */
+  /** Diameter reduction, 0..1. At 1 the vessel is occluded. */
   diameterReduction: number;
   source: 'manual' | 'inferred';
   confidence?: number;
+  /** Mechanism. Defaults to atherosclerosis, the commonest cause of stenosis. */
+  pathology?: VesselPathology;
 }
 
 /**

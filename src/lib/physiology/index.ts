@@ -55,6 +55,7 @@ export {
   flowDeficit,
   type StenosisState,
   type StenosisReading,
+  type VesselPathology,
 } from './stenosis';
 
 export {

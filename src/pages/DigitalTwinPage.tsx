@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import './DigitalTwinPage.css';
 import { HeartCanvas } from '../components/heart/HeartCanvas';
@@ -9,55 +9,22 @@ import {
   type CameraPreset,
 } from '../components/body/BodyScene';
 import { VesselDetailPanel } from '../components/body/VesselDetailPanel';
+import { StructureDetailPanel } from '../components/body/StructureDetailPanel';
+import { structureLabel } from '../lib/anatomy/skeletalRegions';
 import { TwinHud } from '../components/twin/TwinHud';
 import { CardiacRhythmProvider, useCardiacRhythm } from '../hooks/useCardiacRhythm';
-import { getVascularNetwork, type HaemodynamicResult, type StenosisState } from '../lib/physiology/index';
+import { getVascularNetwork, type HaemodynamicResult, type StenosisState, type VesselPathology } from '../lib/physiology/index';
 
 /**
- * Blockages are the one piece of state the backend owns: manual overrides are
- * persisted so they survive a reload, and inferred ones arrive from the analysis
- * pass. Local state is the source of truth for rendering so the scene stays
- * responsive; the network is written best-effort behind it.
+ * Blockages are page-local.
+ *
+ * They used to be fetched from the Cloudflare Worker's `/api` while `patientId`
+ * came from Convex — two backends that share no rows, so the read could only
+ * ever come back empty and the write could only ever be lost. Worse, both paths
+ * failed silently, so a persisted blockage looked identical to a fresh one.
+ * The simulation below is correct and local; persistence comes back when a
+ * single backend owns it.
  */
-const API_BASE = '/api';
-
-async function loadBlockages(patientId: string): Promise<Record<string, StenosisState>> {
-  try {
-    const response = await fetch(`${API_BASE}/patients/${patientId}/blockages`);
-    if (!response.ok) return {};
-    const body = (await response.json()) as {
-      blockages?: Array<{ vessel_id: string; blockage_percent: number; source: string; confidence: number | null }>;
-    };
-    const result: Record<string, StenosisState> = {};
-    for (const row of body.blockages ?? []) {
-      result[row.vessel_id] = {
-        diameterReduction: Math.min(0.95, row.blockage_percent / 100),
-        source: row.source === 'manual' ? 'manual' : 'inferred',
-        confidence: row.confidence ?? undefined,
-      };
-    }
-    return result;
-  } catch {
-    // Offline or the Worker isn't running — the simulation still works locally.
-    return {};
-  }
-}
-
-async function persistBlockage(patientId: string, vesselId: string, percent: number) {
-  try {
-    if (percent <= 0) {
-      await fetch(`${API_BASE}/patients/${patientId}/blockages/${vesselId}`, { method: 'DELETE' });
-      return;
-    }
-    await fetch(`${API_BASE}/patients/${patientId}/blockages/${vesselId}`, {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ blockagePercent: percent }),
-    });
-  } catch {
-    // Best effort: a failed write must not break the interaction.
-  }
-}
 
 export function DigitalTwinPage() {
   return (
@@ -80,23 +47,11 @@ function TwinExperience() {
   const [resetToken, setResetToken] = useState(0);
   const [labelsVisible, setLabelsVisible] = useState(true);
   const [selectedVesselId, setSelectedVesselId] = useState<string | null>(null);
+  /** Mesh name of the picked bone, e.g. `"Left femur [FJ3259]"`. */
+  const [selectedStructure, setSelectedStructure] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [stenoses, setStenoses] = useState<Record<string, StenosisState>>({});
   const [haemodynamics, setHaemodynamics] = useState<HaemodynamicResult | null>(null);
-
-  const patientId = readout.patientId ?? null;
-
-  // Pull persisted blockages for the selected patient, if the backend is reachable.
-  useEffect(() => {
-    if (!patientId) return;
-    let cancelled = false;
-    loadBlockages(patientId).then((loaded) => {
-      if (!cancelled && Object.keys(loaded).length > 0) setStenoses(loaded);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [patientId]);
 
   const handleToggleLayer = useCallback((layer: BodyLayer) => {
     setLayers((previous) => ({ ...previous, [layer]: !previous[layer] }));
@@ -108,6 +63,16 @@ function TwinExperience() {
   const handleSelectVessel = useCallback((vesselId: string | null) => {
     setSelectedVesselId(vesselId);
     setExpanded(false);
+    // One detail panel at a time: picking a vessel dismisses a picked bone.
+    if (vesselId) setSelectedStructure(null);
+  }, []);
+
+  const handleSelectStructure = useCallback((meshName: string | null) => {
+    setSelectedStructure(meshName);
+    if (meshName) {
+      setSelectedVesselId(null);
+      setExpanded(false);
+    }
   }, []);
 
   // Stable identity: BodyScene calls this from an effect keyed on the solve result.
@@ -115,20 +80,54 @@ function TwinExperience() {
     setHaemodynamics(result);
   }, []);
 
-  const handleSetBlockage = useCallback(
-    (vesselId: string, percent: number) => {
-      setStenoses((previous) => {
-        const next = { ...previous };
-        if (percent <= 0) delete next[vesselId];
-        else next[vesselId] = { diameterReduction: percent / 100, source: 'manual', confidence: 1 };
-        return next;
-      });
-      if (patientId) void persistBlockage(patientId, vesselId, percent);
-    },
-    [patientId],
-  );
+  const handleSetBlockage = useCallback((vesselId: string, percent: number) => {
+    setStenoses((previous) => {
+      const next = { ...previous };
+      if (percent <= 0) delete next[vesselId];
+      else {
+        // Keep the mechanism: changing how narrow the vessel is does not change what
+        // is narrowing it.
+        next[vesselId] = {
+          ...(previous[vesselId] ?? { source: 'manual' as const }),
+          diameterReduction: percent / 100,
+          source: 'manual',
+          confidence: 1,
+        };
+      }
+      return next;
+    });
+  }, []);
 
-  const selectedName = selectedVesselId ? network.vessels.get(selectedVesselId)?.name : null;
+  /**
+   * Selecting a mechanism is selecting a disease, so it also has to give the vessel a
+   * severity to show — otherwise choosing "external compression" on a healthy vessel
+   * would select a pathology that renders nothing. Occlusion is total by definition.
+   */
+  const handleSetPathology = useCallback((vesselId: string, pathology: VesselPathology) => {
+    setStenoses((previous) => {
+      const next = { ...previous };
+      if (pathology === 'none') {
+        delete next[vesselId];
+        return next;
+      }
+
+      const existing = previous[vesselId];
+      next[vesselId] = {
+        ...(existing ?? { source: 'manual' as const }),
+        diameterReduction: pathology === 'occlusion' ? 1 : (existing?.diameterReduction || 0.4),
+        pathology,
+        source: 'manual',
+        confidence: 1,
+      };
+      return next;
+    });
+  }, []);
+
+  const selectedName = selectedVesselId
+    ? network.vessels.get(selectedVesselId)?.name
+    : selectedStructure
+      ? structureLabel(selectedStructure)
+      : null;
 
   return (
     <main id="main-content" className="twin-page" tabIndex={-1}>
@@ -144,7 +143,12 @@ function TwinExperience() {
             resetToken={resetToken}
             selectedVesselId={selectedVesselId}
             onSelectVessel={handleSelectVessel}
+            selectedStructure={selectedStructure}
+            onSelectStructure={handleSelectStructure}
             stenoses={stenoses}
+            // Rounded so the solver re-runs when the rate actually moves, not on
+            // every readout tick. From live hardware this is the patient's own rate.
+            heartRateBpm={Math.round(readout.bpm)}
             pulseEnabled={pulseEnabled}
             onHaemodynamics={handleHaemodynamics}
           />
@@ -163,6 +167,15 @@ function TwinExperience() {
             onClose={() => handleSelectVessel(null)}
             onExpand={() => setExpanded((value) => !value)}
             onSetBlockage={handleSetBlockage}
+            onSetPathology={handleSetPathology}
+          />
+        )}
+
+        {selectedStructure && (
+          <StructureDetailPanel
+            meshName={selectedStructure}
+            onClose={() => handleSelectStructure(null)}
+            onSelectVessel={handleSelectVessel}
           />
         )}
 

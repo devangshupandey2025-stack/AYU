@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useUser, useClerk } from '@clerk/react';
 import { ProfileMenu } from './ProfileMenu';
+import { HeartPulse } from 'lucide-react';
 import './Navbar.css';
 
 export function Navbar() {
@@ -16,6 +17,7 @@ export function Navbar() {
   const isLandingPage = location.pathname === '/';
   const isDashboardPage = location.pathname.startsWith('/dashboard');
   const isAboutPage = location.pathname === '/about';
+  const isTwinPage = location.pathname.startsWith('/twin');
 
   // Lightweight passive scroll listener for navbar background opacity
   useEffect(() => {
@@ -80,11 +82,14 @@ export function Navbar() {
     [navigate]
   );
 
-  const handleReportsClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    console.info('[OccluSense Navbar] Reports clicked — route scheduled for future integration.');
-  }, []);
+  const handleReportsClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      setMobileOpen(false);
+      navigate('/reports');
+    },
+    [navigate]
+  );
 
   const handleAboutClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -98,6 +103,12 @@ export function Navbar() {
       navigate('/about');
     }
   }, [isAboutPage, navigate]);
+
+  const handleTwinClick = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    navigate('/twin');
+  }, [navigate]);
 
   const handleLoginClick = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -197,6 +208,17 @@ export function Navbar() {
               onClick={handleReportsClick}
             >
               Reports
+            </button>
+          </li>
+          <li className="occlusense-nav-item">
+            <button
+              type="button"
+              className={`occlusense-nav-link ${isTwinPage ? 'is-active' : ''}`}
+              onClick={handleTwinClick}
+              aria-current={isTwinPage ? 'page' : undefined}
+            >
+              <HeartPulse size={15} strokeWidth={2} aria-hidden="true" />
+              Digital twin
             </button>
           </li>
           <li className="occlusense-nav-item">

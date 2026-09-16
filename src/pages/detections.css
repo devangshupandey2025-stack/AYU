@@ -1,0 +1,422 @@
+/**
+ * Detections inspector.
+ *
+ * One screen, no hiding: a scannable feed on the left, and the selected
+ * detection's full model output on the right. Both columns scroll independently
+ * so the header stays put.
+ */
+
+.det-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+  color: var(--color-text);
+}
+
+.det-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.det-bar h1 {
+  margin: 0.2rem 0 0;
+  font-size: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.68rem;
+  color: var(--color-accent);
+}
+
+.det-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--color-muted);
+}
+
+.det-stats strong {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.btn {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--color-accent);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.small {
+  font-size: 0.76rem;
+}
+
+.notice {
+  margin: 1.25rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  color: var(--color-muted);
+}
+
+.notice--bad {
+  border-style: solid;
+  border-color: rgba(229, 72, 77, 0.45);
+  background: rgba(229, 72, 77, 0.08);
+  color: #ffb4b8;
+}
+
+/* ---- split: feed + inspector ------------------------------------------- */
+
+.det-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 1000px) {
+  .det-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  max-height: calc(100vh - 13rem);
+  overflow-y: auto;
+}
+
+.feed-row {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr 3.6rem 2.6rem auto;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.feed-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.feed-row--active {
+  border-color: var(--color-accent);
+  background: rgba(94, 234, 212, 0.07);
+}
+
+.feed-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.feed-time,
+.feed-score {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.feed-dev {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-label {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-score {
+  text-align: right;
+}
+
+/* ---- inspector ---------------------------------------------------------- */
+
+.detail {
+  min-width: 0;
+  max-height: calc(100vh - 13rem);
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.insp {
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.insp-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.insp-head h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.insp-score {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.insp h3 {
+  margin: 1.4rem 0 0.6rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.insp h3.sub {
+  margin-top: 1rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.facts dt {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.insp-summary {
+  margin: 1rem 0 0.6rem;
+  line-height: 1.55;
+}
+
+.insp-evidence {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+}
+
+/* ---- model predictions --------------------------------------------------- */
+
+.preds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.pred {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.pred-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+}
+
+.pred-risk {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.pred-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.pred-list li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Labels outside the shipped set are dimmed: scored, never promoted. */
+.pred-row--muted {
+  opacity: 0.5;
+}
+
+.pred-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pred-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pred-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.pred-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* ---- tags ---------------------------------------------------------------- */
+
+.tag {
+  justify-self: start;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tag--high {
+  background: rgba(229, 72, 77, 0.18);
+  color: #ff9aa0;
+}
+
+.tag--medium {
+  background: rgba(245, 166, 35, 0.18);
+  color: #ffcd7a;
+}
+
+.tag--low {
+  background: rgba(48, 164, 108, 0.18);
+  color: #6ee7a8;
+}
+
+.tag--muted {
+  background: rgba(166, 182, 201, 0.16);
+  color: var(--color-muted);
+}
+
+/* ---- in-app detection pop-ups ------------------------------------------- */
+
+.det-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: grid;
+  gap: 0.6rem;
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.det-toast {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.det-toast--high {
+  border-color: rgba(229, 72, 77, 0.55);
+  background: #180f11;
+}
+
+.det-toast-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.det-toast-head strong {
+  font-size: 0.9rem;
+}
+
+.det-toast-body {
+  margin: 0.4rem 0 0;
+  font-size: 0.84rem;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.det-toast-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  font-size: 0.78rem;
+}
+
+.det-toast-actions button {
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}

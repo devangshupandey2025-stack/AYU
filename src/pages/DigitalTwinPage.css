@@ -987,3 +987,378 @@
   }
 }
 
+/* =================================================== structure detail panel */
+
+/* Shares the vessel panel shell — same placement, animation and section rhythm —
+   because both answer the same question about a different kind of structure, and
+   only one of them is ever open. Only the parts specific to a bone are new. */
+
+.structure-label {
+  margin: 0.7rem 0 0.35rem;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(127, 151, 163, 0.9);
+}
+
+.structure-vessels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Vessels are buttons: selecting one here moves the selection into the scene. */
+.structure-vessel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.4rem 0.55rem;
+  text-align: left;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.025);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.structure-vessel:hover,
+.structure-vessel:focus-visible {
+  border-color: rgba(59, 240, 196, 0.45);
+  background: rgba(59, 240, 196, 0.07);
+  outline: none;
+}
+
+.structure-vessel__name {
+  font-size: 0.76rem;
+  font-weight: 550;
+}
+
+.structure-vessel__meta {
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.62rem;
+  color: rgba(127, 151, 163, 0.95);
+}
+
+.structure-empty {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: rgba(127, 151, 163, 0.95);
+}
+
+/* Stated plainly rather than hidden: "no artery here" is the finding. */
+.structure-avascular {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border-left: 2px solid var(--danger, #ff5f6d);
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: rgba(255, 95, 109, 0.07);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: rgba(255, 197, 202, 0.95);
+}
+
+.structure-count {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.7rem;
+  background: rgba(59, 240, 196, 0.14);
+  color: var(--accent, #3bf0c4);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0;
+}
+
+.structure-tissue {
+  margin-bottom: 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+}
+
+.structure-tissue__summary {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.structure-tissue__summary::-webkit-details-marker {
+  display: none;
+}
+
+.structure-tissue__summary::before {
+  content: '▸';
+  display: inline-block;
+  width: 0.9rem;
+  color: var(--accent, #3bf0c4);
+  transition: transform 0.15s ease;
+}
+
+.structure-tissue[open] > .structure-tissue__summary::before {
+  transform: rotate(90deg);
+}
+
+.structure-tissue__detail {
+  margin: 0;
+  padding: 0 0.6rem 0.5rem;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: rgba(178, 196, 206, 0.92);
+}
+
+.structure-cells {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0 0.6rem 0.55rem;
+  list-style: none;
+}
+
+.structure-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding-left: 0.55rem;
+  border-left: 1px solid rgba(59, 240, 196, 0.25);
+}
+
+.structure-cell__name {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(226, 240, 246, 0.98);
+}
+
+.structure-cell__role {
+  font-size: 0.64rem;
+  line-height: 1.45;
+  color: rgba(127, 151, 163, 0.95);
+}
+
+.structure-note {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: rgba(196, 214, 222, 0.94);
+}
+
+/* ================================================ vessel cutaway (inside the artery) */
+
+/* The canvas needs a parent with a resolved height, and a wide one reads as a
+   pipe rather than a vessel, so it is kept tall enough to look into. */
+.cutaway {
+  position: relative;
+  width: 100%;
+  height: 15rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 30% 15%, rgba(70, 32, 34, 0.55), rgba(6, 9, 14, 0.96) 70%),
+    #05070b;
+}
+
+.cutaway canvas {
+  display: block;
+  touch-action: none;
+}
+
+.cutaway-caption {
+  margin: 0 0 0.7rem;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: rgba(127, 151, 163, 0.95);
+}
+
+.cutaway-caption strong {
+  color: var(--accent, #3bf0c4);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+}
+
+.cutaway-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cutaway-layer {
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Matches the colour the coat is drawn in, so the list keys into the model. */
+.cutaway-layer__swatch {
+  flex: none;
+  width: 0.5rem;
+  border-radius: 0.15rem;
+}
+
+.cutaway-layer__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.cutaway-layer__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.2rem;
+}
+
+.cutaway-layer__name {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(230, 242, 247, 0.98);
+}
+
+.cutaway-layer__share {
+  flex: none;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.58rem;
+  color: rgba(127, 151, 163, 0.95);
+}
+
+.cutaway-layer__detail {
+  margin: 0 0 0.4rem;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: rgba(178, 196, 206, 0.92);
+}
+
+.cutaway-plaque {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.65rem 0.7rem;
+  /* Amber, matching the lipid in the cutaway. The colour is how the panel and the
+     model refer to the same thing, so it is not a decorative choice. */
+  border-left: 2px solid #e3c25c;
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: rgba(227, 194, 92, 0.07);
+}
+
+.cutaway-plaque__title {
+  margin: 0 0 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: #f0d98a;
+}
+
+.cutaway-plaque .vessel-meta {
+  margin: 0 0 0.7rem;
+}
+
+.cutaway-plaque .structure-label {
+  margin-top: 0;
+  color: rgba(240, 217, 138, 0.95);
+}
+
+/* Mechanism selector. Four different diseases, so four separate controls — one
+   "blockage" slider would have implied they were the same thing. */
+.pathology-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+  margin-bottom: 0.7rem;
+}
+
+.pathology-option {
+  padding: 0.42rem 0.5rem;
+  font: inherit;
+  font-size: 0.64rem;
+  line-height: 1.25;
+  text-align: left;
+  color: rgba(178, 196, 206, 0.9);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 0.3rem;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pathology-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8f2f5;
+}
+
+.pathology-option.is-active {
+  color: #05100d;
+  background: var(--accent, #3bf0c4);
+  border-color: var(--accent, #3bf0c4);
+  font-weight: 650;
+}
+
+/* The axial cut. Square, because a cross-section is one. */
+.cross-section {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 15rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.4rem;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 68%);
+  overflow: hidden;
+}
+
+/* Anatomy callouts. Small, toned to the structure they name, and boxed so they stay
+   legible where they cross a bright surface. */
+.callout {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.57rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: rgba(6, 12, 16, 0.84);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+/* What the vessel is doing where the cross-section is reading. */
+.section-character {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(178, 196, 206, 0.95);
+}
+
+.section-character em {
+  font-style: normal;
+  font-weight: 400;
+  color: rgba(127, 151, 163, 0.9);
+}
+
+.section-character[data-character='normal'] {
+  color: var(--accent, #3bf0c4);
+}
+
+.section-character[data-character='lesion-entry'],
+.section-character[data-character='exit'] {
+  color: #e3c25c;
+}
+
+.section-character[data-character='maximum-stenosis'] {
+  color: #ffb454;
+}
+

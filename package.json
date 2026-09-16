@@ -26,6 +26,7 @@
     "@react-three/fiber": "^9.7.0",
     "convex": "^1.17.0",
     "hono": "^4.13.7",
+    "lucide-react": "^1.46.0",
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
     "react-router-dom": "^7.18.3",

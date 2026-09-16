@@ -1,0 +1,282 @@
+[
+  {
+    "mode": "multilead",
+    "detection": {
+      "OMI": 0.9295435547828674,
+      "AMI": 0.9593753218650818,
+      "STEMI": 0.9810482263565063,
+      "NSTEMI": 0.41929614543914795,
+      "CTO": 0.21557371318340302,
+      "VF_VT": 0.7481441497802734,
+      "Paced": 0.000244432216277346,
+      "UA": 0.11121822893619537,
+      "PCI": 0.7547702193260193,
+      "Prior_PCI": 0.5371590256690979
+    },
+    "risk": 0.9810482263565063,
+    "region": {
+      "primary": "LAD",
+      "display": "Anterior / septal",
+      "confidence": 0.8835976845393608,
+      "margin": 0.8186613298757535,
+      "probabilities": {
+        "LAD": 0.8835976845393607,
+        "LCX": 0.06493635466360732,
+        "RCA": 0.05146596079703189
+      },
+      "arteries": [
+        "LAD",
+        "Diagonal branches"
+      ],
+      "anatomy": [
+        "anterior wall",
+        "interventricular septum",
+        "apex"
+      ],
+      "leads": [
+        "V1",
+        "V2",
+        "V3",
+        "V4"
+      ],
+      "mesh_labels": [
+        "lad_territory",
+        "anterior_wall",
+        "septum",
+        "apex"
+      ],
+      "color": "#e5484d",
+      "alternatives": [
+        {
+          "territory": "LCX",
+          "confidence": 0.06493635466360734,
+          "display": "Lateral",
+          "mesh_labels": [
+            "lcx_territory",
+            "lateral_wall",
+            "posterolateral_wall"
+          ],
+          "color": "#0090ff"
+        },
+        {
+          "territory": "RCA",
+          "confidence": 0.0514659607970319,
+          "display": "Inferior",
+          "mesh_labels": [
+            "rca_territory",
+            "inferior_wall",
+            "posterior_wall"
+          ],
+          "color": "#30a46c"
+        }
+      ]
+    },
+    "record": "13233.npy",
+    "source_territory": "LAD"
+  },
+  {
+    "mode": "multilead",
+    "detection": {
+      "OMI": 0.647212028503418,
+      "AMI": 0.7330999970436096,
+      "STEMI": 0.6424884796142578,
+      "NSTEMI": 0.7679084539413452,
+      "CTO": 0.3329378068447113,
+      "VF_VT": 0.608022928237915,
+      "Paced": 4.6262372052296996e-05,
+      "UA": 0.3034452795982361,
+      "PCI": 0.40943318605422974,
+      "Prior_PCI": 0.14179827272891998
+    },
+    "risk": 0.7330999970436096,
+    "region": {
+      "primary": "RCA",
+      "display": "Inferior",
+      "confidence": 0.867563884456926,
+      "margin": 0.7848083420263415,
+      "probabilities": {
+        "LAD": 0.04968057311248944,
+        "LCX": 0.0827555424305845,
+        "RCA": 0.867563884456926
+      },
+      "arteries": [
+        "RCA",
+        "Posterior descending artery"
+      ],
+      "anatomy": [
+        "inferior wall",
+        "posterior wall",
+        "right ventricle"
+      ],
+      "leads": [
+        "II",
+        "III",
+        "aVF"
+      ],
+      "mesh_labels": [
+        "rca_territory",
+        "inferior_wall",
+        "posterior_wall"
+      ],
+      "color": "#30a46c",
+      "alternatives": [
+        {
+          "territory": "LCX",
+          "confidence": 0.0827555424305845,
+          "display": "Lateral",
+          "mesh_labels": [
+            "lcx_territory",
+            "lateral_wall",
+            "posterolateral_wall"
+          ],
+          "color": "#0090ff"
+        },
+        {
+          "territory": "LAD",
+          "confidence": 0.04968057311248944,
+          "display": "Anterior / septal",
+          "mesh_labels": [
+            "lad_territory",
+            "anterior_wall",
+            "septum",
+            "apex"
+          ],
+          "color": "#e5484d"
+        }
+      ]
+    },
+    "record": "03061.npy",
+    "source_territory": "LCX"
+  },
+  {
+    "mode": "multilead",
+    "detection": {
+      "OMI": 0.8023281693458557,
+      "AMI": 0.8952599167823792,
+      "STEMI": 0.7913377285003662,
+      "NSTEMI": 0.902614951133728,
+      "CTO": 0.4200846254825592,
+      "VF_VT": 0.8523973226547241,
+      "Paced": 5.5819741646701004e-06,
+      "UA": 0.17929278314113617,
+      "PCI": 0.39753398299217224,
+      "Prior_PCI": 0.08615361899137497
+    },
+    "risk": 0.8952599167823792,
+    "region": {
+      "primary": "RCA",
+      "display": "Inferior",
+      "confidence": 0.9263455238315422,
+      "margin": 0.8854493422868367,
+      "probabilities": {
+        "LAD": 0.04089618154470551,
+        "LCX": 0.03275829462375233,
+        "RCA": 0.9263455238315422
+      },
+      "arteries": [
+        "RCA",
+        "Posterior descending artery"
+      ],
+      "anatomy": [
+        "inferior wall",
+        "posterior wall",
+        "right ventricle"
+      ],
+      "leads": [
+        "II",
+        "III",
+        "aVF"
+      ],
+      "mesh_labels": [
+        "rca_territory",
+        "inferior_wall",
+        "posterior_wall"
+      ],
+      "color": "#30a46c",
+      "alternatives": [
+        {
+          "territory": "LAD",
+          "confidence": 0.04089618154470551,
+          "display": "Anterior / septal",
+          "mesh_labels": [
+            "lad_territory",
+            "anterior_wall",
+            "septum",
+            "apex"
+          ],
+          "color": "#e5484d"
+        },
+        {
+          "territory": "LCX",
+          "confidence": 0.03275829462375233,
+          "display": "Lateral",
+          "mesh_labels": [
+            "lcx_territory",
+            "lateral_wall",
+            "posterolateral_wall"
+          ],
+          "color": "#0090ff"
+        }
+      ]
+    },
+    "record": "16145.npy",
+    "source_territory": "RCA"
+  },
+  {
+    "mode": "single_lead",
+    "detection": {
+      "OMI": 0.9295435547828674,
+      "AMI": 0.9593753218650818,
+      "STEMI": 0.9810482263565063,
+      "NSTEMI": 0.41929614543914795,
+      "CTO": 0.21557371318340302,
+      "VF_VT": 0.7481441497802734,
+      "Paced": 0.000244432216277346,
+      "UA": 0.11121822893619537,
+      "PCI": 0.7547702193260193,
+      "Prior_PCI": 0.5371590256690979
+    },
+    "risk": 0.9810482263565063,
+    "region": null,
+    "record": "13233.npy",
+    "source_territory": "LAD"
+  },
+  {
+    "mode": "single_lead",
+    "detection": {
+      "OMI": 0.647212028503418,
+      "AMI": 0.7330999970436096,
+      "STEMI": 0.6424884796142578,
+      "NSTEMI": 0.7679084539413452,
+      "CTO": 0.3329378068447113,
+      "VF_VT": 0.608022928237915,
+      "Paced": 4.6262372052296996e-05,
+      "UA": 0.3034452795982361,
+      "PCI": 0.40943318605422974,
+      "Prior_PCI": 0.14179827272891998
+    },
+    "risk": 0.7330999970436096,
+    "region": null,
+    "record": "03061.npy",
+    "source_territory": "LCX"
+  },
+  {
+    "mode": "single_lead",
+    "detection": {
+      "OMI": 0.8023281693458557,
+      "AMI": 0.8952599167823792,
+      "STEMI": 0.7913377285003662,
+      "NSTEMI": 0.902614951133728,
+      "CTO": 0.4200846254825592,
+      "VF_VT": 0.8523973226547241,
+      "Paced": 5.5819741646701004e-06,
+      "UA": 0.17929278314113617,
+      "PCI": 0.39753398299217224,
+      "Prior_PCI": 0.08615361899137497
+    },
+    "risk": 0.8952599167823792,
+    "region": null,
+    "record": "16145.npy",
+    "source_territory": "RCA"
+  }
+]

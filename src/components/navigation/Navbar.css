@@ -111,7 +111,16 @@
   align-items: center;
 }
 
+/* Leading icon support: nav links may carry a Lucide icon before the label. */
+.occlusense-nav-link > svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
 .occlusense-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   position: relative;
   background: none;
   border: none;

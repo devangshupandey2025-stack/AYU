@@ -79,6 +79,19 @@ The cron needs `wrangler dev --test-scheduled` and `GET /__scheduled?cron=*%2F1+
 The handler defers through `ctx.waitUntil`, so the endpoint returns *before* the pass
 finishes — allow a moment before asserting.
 
+**In practice that does not work with the pinned toolchain.** `wrangler dev
+--test-scheduled` does not intercept `/__scheduled` (the request falls through to the
+SPA fallback and returns `index.html`), and `/cdn-cgi/handler/scheduled` answers
+`500 exception`. So use the admin route instead, which runs the same pass and awaits
+it, so the response *is* the result:
+
+```bash
+curl -X POST "$BASE/api/admin/analysis-pass" -H "Authorization: Bearer $ADMIN_TOKEN"
+# {"ok":true,"result":{"devices":7,"alerts":0,"inferred":0,"ecg":1,"pruned":0,"escalated":0}}
+```
+
+The `ecg` count is the number of ECG model detections raised on that pass.
+
 ## Production deployment
 
 ```bash

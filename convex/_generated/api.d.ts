@@ -12,6 +12,8 @@ import type * as crons from "../crons.js";
 import type * as ecg from "../ecg.js";
 import type * as http from "../http.js";
 import type * as monitor from "../monitor.js";
+import type * as reportDocument from "../reportDocument.js";
+import type * as reports from "../reports.js";
 
 import type {
   ApiFromModules,
@@ -24,6 +26,8 @@ declare const fullApi: ApiFromModules<{
   ecg: typeof ecg;
   http: typeof http;
   monitor: typeof monitor;
+  reportDocument: typeof reportDocument;
+  reports: typeof reports;
 }>;
 
 /**
