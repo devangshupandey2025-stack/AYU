@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '@clerk/react';
+import { useSearchParams } from 'react-router-dom';
 import { Activity, Loader2, Moon, RefreshCw, Unlink, Watch } from 'lucide-react';
 import { useApiToken } from '../hooks/useApiToken';
 import {
@@ -67,7 +66,8 @@ function latestWithData(days: WearableDay[]): WearableDay | null {
  * the two are never presented as the same kind of thing.
  */
 export function IntegrationsPage() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const isLoaded = true;
+  const isSignedIn = false;
   const getToken = useApiToken();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -203,10 +203,7 @@ export function IntegrationsPage() {
         </header>
         <section className="wearable-card">
           <p className="wearable-empty">
-            <Link className="wearable-link" to="/login">
-              Sign in
-            </Link>{' '}
-            to connect a Fitbit or Pixel Watch.
+            Wearable connections are unavailable in demo mode.
           </p>
         </section>
       </div>

@@ -79,18 +79,68 @@ export interface Detection {
   heads: DetectionHead[] | null;
 }
 
+export interface EcgModelScore {
+  deviceId: string;
+  patientId: string;
+  scoredAt: number;
+  signalQuality: number | null;
+  windowStartedAt: number;
+  windowEndedAt: number;
+  verifiedBy: 'seq' | 'timestamp';
+  heads: DetectionHead[];
+}
+
+export interface DemoModelFlag {
+  deviceId: string;
+  patientId: string;
+  raisedAt: number;
+  lastSeenAt: number;
+  risk: number;
+  signalQuality: number | null;
+}
+
 export interface DetectionsResponse {
   detections: Detection[];
+  modelScores: EcgModelScore[];
+  modelFlags: DemoModelFlag[];
   /** False when the Worker has no Convex deployment configured. */
   convexConfigured: boolean;
+  demoMode: boolean;
+  convexError?: string;
+}
+
+function isDetectionsResponse(value: unknown): value is DetectionsResponse {
+  if (typeof value !== 'object' || value === null) return false;
+  const body = value as {
+    detections?: unknown;
+    modelScores?: unknown;
+    modelFlags?: unknown;
+    convexConfigured?: unknown;
+    demoMode?: unknown;
+    convexError?: unknown;
+  };
+  return (
+    Array.isArray(body.detections) &&
+    Array.isArray(body.modelScores) &&
+    Array.isArray(body.modelFlags) &&
+    typeof body.convexConfigured === 'boolean' &&
+    typeof body.demoMode === 'boolean' &&
+    (body.convexError === undefined || typeof body.convexError === 'string')
+  );
 }
 
 export async function fetchDetections(limit = 40): Promise<DetectionsResponse> {
   const response = await fetch(`/api/detections?limit=${encodeURIComponent(limit)}`);
   if (!response.ok) {
-    throw new Error(`${response.status} ${response.statusText}`);
+    const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+    const detail = typeof body?.error === 'string' ? `: ${body.error}` : '';
+    throw new Error(`${response.status} ${response.statusText}${detail}`);
   }
-  return (await response.json()) as DetectionsResponse;
+  const body: unknown = await response.json().catch(() => null);
+  if (!isDetectionsResponse(body)) {
+    throw new Error('The detections API returned an invalid response.');
+  }
+  return body;
 }
 
 export interface MetricRow {

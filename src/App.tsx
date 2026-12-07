@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { CardiacRhythmProvider, useCardiacRhythm } from "./hooks/useCardiacRhythm";
+import { normalizeCardiacRate } from "./components/twin/cardiac";
 import { AlertsPanel } from "./components/AlertsPanel";
 import { BaselinePanel } from "./components/BaselinePanel";
 import { DeviceBar } from "./components/DeviceBar";
@@ -11,9 +13,22 @@ import { VitalsCards } from "./components/VitalsCards";
 import { formatAgo, isStale } from "./lib/format";
 
 export default function App() {
+  return (
+    <CardiacRhythmProvider>
+      <MonitoringDashboard />
+    </CardiacRhythmProvider>
+  );
+}
+
+function MonitoringDashboard() {
+  const { deviceId: rhythmDeviceId, readout, selectDevice } = useCardiacRhythm();
   const devices = useQuery(api.monitor.listDevices);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const deviceId = selectedId ?? devices?.[0]?.deviceId ?? null;
+
+  useEffect(() => {
+    if (deviceId !== rhythmDeviceId) selectDevice(deviceId);
+  }, [deviceId, rhythmDeviceId, selectDevice]);
 
   const stateArgs = useMemo(() => (deviceId ? { deviceId } : ("skip" as const)), [deviceId]);
   const listArgs = useMemo(
@@ -35,7 +50,9 @@ export default function App() {
   const ecg = useQuery(api.ecg.getRecentEcg, ecgArgs);
 
   const online = Boolean(state?.online) && !isStale(state?.lastSeenMs);
-  const hrSeries = (vitals ?? []).map((v) => v.bpm);
+  const hrSeries = (vitals ?? [])
+    .map((v) => normalizeCardiacRate(v.bpm, undefined).bpm)
+    .filter((bpm): bpm is number => bpm !== null);
   const spo2Series = (vitals ?? [])
     .map((v) => v.spo2)
     .filter((v): v is number => typeof v === "number");
@@ -62,12 +79,16 @@ export default function App() {
       <main className="dashboard">
         <section className="top-row">
           <HeartbeatHeart
-            beatSeq={state?.beatSeq}
-            rrMs={state?.rrMs}
-            bpm={state?.heartRate}
-            live={online}
+            beatSeq={readout.source === "live" ? state?.beatSeq : undefined}
+            rrMs={readout.rrMs}
+            bpm={state ? readout.bpm : undefined}
+            live={readout.source === "live"}
           />
-          <VitalsCards state={state} />
+          <VitalsCards
+            state={state}
+            heartRate={state ? readout.bpm : null}
+            heartRateSource={readout.source}
+          />
         </section>
 
         <section className="panel">
@@ -110,7 +131,11 @@ export default function App() {
         </section>
 
         <section className="bottom-row">
-          <BaselinePanel baseline={baseline} state={state} />
+          <BaselinePanel
+            baseline={baseline}
+            state={state}
+            currentHeartRate={readout.source === "live" ? readout.bpm : null}
+          />
           <AlertsPanel alerts={alerts} />
         </section>
 

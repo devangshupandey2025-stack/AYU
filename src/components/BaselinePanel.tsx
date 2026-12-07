@@ -4,6 +4,7 @@ import { formatAgo } from "../lib/format";
 interface BaselinePanelProps {
   baseline: Doc<"baselines"> | undefined | null;
   state: Doc<"liveDeviceState"> | undefined | null;
+  currentHeartRate?: number | null;
 }
 
 function deviation(value: number | undefined, mean: number, std: number) {
@@ -43,7 +44,7 @@ function DeviationRow({
   );
 }
 
-export function BaselinePanel({ baseline, state }: BaselinePanelProps) {
+export function BaselinePanel({ baseline, state, currentHeartRate }: BaselinePanelProps) {
   if (!baseline || baseline.sampleCount < 10) {
     return (
       <div className="panel">
@@ -69,7 +70,7 @@ export function BaselinePanel({ baseline, state }: BaselinePanelProps) {
 
       <DeviationRow
         label="Heart rate"
-        current={state?.heartRate}
+        current={currentHeartRate === undefined ? state?.heartRate : currentHeartRate ?? undefined}
         mean={baseline.heartRateMean}
         std={baseline.heartRateStd}
         unit=" bpm"

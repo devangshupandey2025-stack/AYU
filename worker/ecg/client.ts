@@ -237,6 +237,14 @@ export async function scoreHeads(
   gbm: HeadScore | null;
   anomaly: HeadScore | null;
 }> {
+  if (env.ECG_SCORE_DEMO_MODE === 'true') {
+    return {
+      cnn: null,
+      gbm: null,
+      anomaly: await scoreHead(env, 'anomaly', samples),
+    };
+  }
+
   const [cnn, gbm, anomaly] = await Promise.all([
     scoreHead(env, 'cnn', samples),
     scoreHead(env, 'gbm', samples),

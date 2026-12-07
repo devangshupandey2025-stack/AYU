@@ -614,6 +614,7 @@ See [`docs/cloudflare.md`](docs/cloudflare.md).
 | [`docs/reports.md`](docs/reports.md) | Report generation, the frozen-snapshot model, and the document format |
 | [`docs/anatomy-sources.md`](docs/anatomy-sources.md) | Every anatomical asset, its source, its licence and its attribution |
 | [`docs/cloudflare.md`](docs/cloudflare.md) | Cloudflare bindings, local development and deployment |
+| [`docs/local-demo.md`](docs/local-demo.md) | Starting and stopping the local ESP32, MQTT, Worker, model and web-app demo |
 | `PROJECT_BRIEF.md` | The problem statement, the approach, and the state of the build |
 
 ---

@@ -3,6 +3,8 @@ import { clamp } from "../lib/format";
 
 interface VitalsCardsProps {
   state: Doc<"liveDeviceState"> | undefined | null;
+  heartRate?: number | null;
+  heartRateSource?: "live" | "simulated";
 }
 
 function qualityLabel(sqi: number | undefined): string {
@@ -12,8 +14,8 @@ function qualityLabel(sqi: number | undefined): string {
   return "poor";
 }
 
-export function VitalsCards({ state }: VitalsCardsProps) {
-  const hr = state?.heartRate;
+export function VitalsCards({ state, heartRate, heartRateSource }: VitalsCardsProps) {
+  const hr = heartRate !== undefined ? heartRate : state?.heartRate;
   const spo2 = state?.spo2;
   const rr = state?.rrMs;
   const sqi = state?.ecgSqi;
@@ -25,7 +27,9 @@ export function VitalsCards({ state }: VitalsCardsProps) {
       <div className="vital-card">
         <span className="card-label">Heart rate</span>
         <span className="vital-value">{hr != null ? Math.round(hr) : "--"}<em>bpm</em></span>
-        <span className="vital-hint">from ECG R-peaks</span>
+        <span className="vital-hint">
+          {heartRateSource === "simulated" ? "simulated · sensor rate unavailable" : "from ECG R-peaks"}
+        </span>
       </div>
 
       <div className="vital-card">

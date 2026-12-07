@@ -3,7 +3,6 @@ import { dispatchAlert } from './notifications';
 import { loadModelManifest, scoreHeads, type HeadScore } from './ecg/client';
 import { BATCHES_PER_WINDOW, stitchWindow, type EcgBatch } from './ecg/window';
 import { submitAnomaly } from './anomalySink';
-import { convexQuery } from './convexApi';
 import {
   inferPerfusion,
   type PerfusionBaseline,
@@ -399,38 +398,36 @@ async function analyseDevice(
 }
 
 /**
- * Recent ECG for a device, oldest-first, read from Convex.
- *
- * Convex is where the device's ECG actually lands (`ecgData`), so this reads the
- * single source of truth instead of keeping a second copy in D1. Forwarding
- * Convex into D1 would perform exactly these same reads and then also write a
- * duplicate that can drift and needs idempotency — the same work, plus a copy.
- *
- * The hardware path is unchanged by this: the session id comes from the device's
- * live state, which `ingestVitals` keeps current. `ecgData` is keyed by session,
- * not device, which is why that lookup is required.
+ * Recent ECG for a device, oldest-first, read from the Worker's local D1 store.
  */
 async function recentEcgBatches(env: Env, deviceId: string, limit: number): Promise<EcgBatch[]> {
-  const live = await convexQuery(env, 'monitor:getLiveState', { deviceId });
-  const sessionId = typeof live?.sessionId === 'string' ? live.sessionId : null;
-  if (!sessionId) return [];
-
-  const rows = await convexQuery(env, 'ecg:getRecentEcg', { sessionId, limit });
-  if (!Array.isArray(rows)) return [];
+  const rows = await env.DB.prepare(
+    `SELECT ts, seq, samples FROM ecg_batches
+     WHERE device_id = ?1 ORDER BY ts DESC LIMIT ?2`,
+  )
+    .bind(deviceId, limit)
+    .all<{ ts: number; seq: number | null; samples: string }>();
 
   const out: EcgBatch[] = [];
-  for (const row of rows) {
-    const samples = row?.samples;
-    if (!Array.isArray(samples)) {
-      console.error(`[analysis] ${deviceId}: ecg row carries no samples array`);
+  for (const row of [...(rows.results ?? [])].reverse()) {
+    let samples: unknown;
+    try {
+      samples = JSON.parse(row.samples);
+    } catch (error) {
+      console.error(`[analysis] ${deviceId}: invalid ECG batch JSON:`, error);
       continue;
     }
+    if (
+      !Array.isArray(samples) ||
+      !samples.every((sample): sample is number => typeof sample === 'number' && Number.isFinite(sample))
+    ) {
+      console.error(`[analysis] ${deviceId}: ECG batch contains invalid samples`);
+      continue;
+    }
+
     out.push({
-      ts: typeof row.timestamp === 'number' ? row.timestamp : 0,
-      // `ecgData` has no sequence number, so contiguity can only be judged from
-      // arrival cadence here. That is weaker — it cannot see a stall-and-flush —
-      // and the stitcher records which check it used.
-      seq: null,
+      ts: row.ts,
+      seq: row.seq,
       samples,
     });
   }
@@ -443,8 +440,7 @@ async function recentEcgBatches(env: Env, deviceId: string, limit: number): Prom
  * Log loudly when the stream's implied sample rate is not the 250 Hz every model
  * was trained at.
  *
- * The rate is implied by samples-per-batch over seconds-between-batches, which is
- * the only way to see it: `ecgData` carries no sample-rate field. This catches
+ * The rate is implied by samples-per-batch over seconds-between-batches. This catches
  * the failure that otherwise appears only as "the model detects nothing" — a
  * firmware sampling at 500 Hz, or sending 500 samples every two seconds — and
  * without it that costs a day to find.
@@ -501,6 +497,8 @@ function episodeHoldMs(env: Env): number {
  * "something is abnormal", which a noisy strip cannot support.
  */
 const DEFAULT_ECG_QUALITY_FLOOR = 0.5;
+const DEMO_MODEL_FLAG_THRESHOLD = 0.75;
+const DEMO_MODEL_FLAG_HOLD_MS = 5 * 60 * 1000;
 
 function ecgQualityFloor(env: Env): number {
   const parsed = Number(env.ECG_QUALITY_FLOOR ?? '');
@@ -532,7 +530,7 @@ function ecgQualityFloor(env: Env): number {
  * flag can go back on.
  */
 function anomalyHeadAlerts(env: Env): boolean {
-  return env.ECG_ANOMALY_HEAD_ALERTS === 'true';
+  return env.ECG_SCORE_DEMO_MODE !== 'true' && env.ECG_ANOMALY_HEAD_ALERTS === 'true';
 }
 
 /**
@@ -550,7 +548,7 @@ function anomalyHeadAlerts(env: Env): boolean {
 async function analyseEcg(env: Env, device: ActiveDevice): Promise<number> {
   // Either head alone is worth running, so requiring only one URL keeps a
   // half-configured deployment useful rather than silent.
-  if (!env.ECG_MODEL_URL && !env.GBM_MODEL_URL) return 0;
+  if (!env.ECG_MODEL_URL && !env.GBM_MODEL_URL && !env.ANOMALY_MODEL_URL) return 0;
 
   const batches = await recentEcgBatches(env, device.device_id, BATCHES_PER_WINDOW + 2);
   const stitched = stitchWindow(batches);
@@ -572,7 +570,7 @@ async function analyseEcg(env: Env, device: ActiveDevice): Promise<number> {
     return 0;
   }
 
-  const manifest = await loadModelManifest(env);
+  const manifest = env.ECG_SCORE_DEMO_MODE === 'true' ? null : await loadModelManifest(env);
   const shipped = manifest?.shippedTargets ?? [];
   const threshold = escalateThreshold(env);
 
@@ -615,6 +613,73 @@ async function analyseEcg(env: Env, device: ActiveDevice): Promise<number> {
    * a gate that always rejects it is indistinguishable from a dead detector.
    */
   const quality = await latestEcgSqi(env, device.device_id);
+  if (env.ECG_SCORE_DEMO_MODE === 'true') {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO ecg_model_scores (
+           device_id, patient_id, scored_at, signal_quality,
+           window_started_at, window_ended_at, verified_by, heads
+         ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+         ON CONFLICT(device_id) DO UPDATE SET
+           patient_id = excluded.patient_id,
+           scored_at = excluded.scored_at,
+           signal_quality = excluded.signal_quality,
+           window_started_at = excluded.window_started_at,
+           window_ended_at = excluded.window_ended_at,
+           verified_by = excluded.verified_by,
+           heads = excluded.heads`,
+      )
+        .bind(
+          device.device_id,
+          device.patient_id,
+          Date.now(),
+          quality,
+          stitched.startedAt,
+          stitched.endedAt,
+          stitched.verifiedBy,
+          JSON.stringify(heads),
+        )
+        .run();
+
+      const anomalyScore = heads.find((head) => head.head === 'anomaly');
+      if (anomalyScore && anomalyScore.risk > DEMO_MODEL_FLAG_THRESHOLD) {
+        const now = Date.now();
+        await env.DB.prepare(
+          `INSERT INTO ecg_demo_flags (
+             device_id, patient_id, raised_at, last_seen_at, risk, signal_quality, heads
+           ) VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6)
+           ON CONFLICT(device_id) DO UPDATE SET
+             patient_id = excluded.patient_id,
+             raised_at = CASE
+               WHEN excluded.last_seen_at - ecg_demo_flags.last_seen_at > ?7
+               THEN excluded.raised_at
+               ELSE ecg_demo_flags.raised_at
+             END,
+             last_seen_at = excluded.last_seen_at,
+             risk = excluded.risk,
+             signal_quality = excluded.signal_quality,
+             heads = excluded.heads`,
+        )
+          .bind(
+            device.device_id,
+            device.patient_id,
+            now,
+            anomalyScore.risk,
+            quality,
+            JSON.stringify(heads),
+            DEMO_MODEL_FLAG_HOLD_MS,
+          )
+          .run();
+      }
+    } catch (error) {
+      console.error(
+        `[analysis] ${device.device_id}: could not save demo model score:`,
+        error instanceof Error ? error.message : error,
+      );
+    }
+    return 0;
+  }
+
   const qualityFloor = ecgQualityFloor(env);
   const qualityOk = quality !== null && quality >= qualityFloor;
   const anomalyAlertsEnabled = anomalyHeadAlerts(env);
@@ -987,13 +1052,32 @@ export async function runAnalysisPass(
     `SELECT d.device_id,
             d.kind,
             d.last_seen_ms,
-            (SELECT r.patient_id FROM sensor_readings r
-              WHERE r.device_id = d.device_id
-              ORDER BY r.ts DESC LIMIT 1) AS patient_id
+            COALESCE(
+              (SELECT r.patient_id FROM sensor_readings r
+                WHERE r.device_id = d.device_id
+                ORDER BY r.ts DESC LIMIT 1),
+              (SELECT c.patient_id FROM device_connections c
+                WHERE c.device_id = d.device_id AND c.disconnected_at IS NULL
+                ORDER BY c.connected_at DESC LIMIT 1)
+            ) AS patient_id
      FROM devices d
      ORDER BY d.last_seen_ms DESC
      LIMIT 200`,
   ).all<DeviceRow>();
+
+  if (env.ECG_SCORE_DEMO_MODE === 'true') {
+    let considered = 0;
+    for (const device of devices.results ?? []) {
+      if (!device.patient_id) continue;
+      considered += 1;
+      try {
+        await analyseEcg(env, { ...device, patient_id: device.patient_id });
+      } catch (error) {
+        console.error(`[analysis] ${device.device_id} demo score failed:`, error);
+      }
+    }
+    return { devices: considered, alerts: 0, inferred: 0, ecg: 0, pruned: 0, escalated: 0 };
+  }
 
   let alerts = 0;
   let inferred = 0;

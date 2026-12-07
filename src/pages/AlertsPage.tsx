@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '@clerk/react';
 import { AlertTriangle, Loader2, Mail, Phone, PhoneCall, RefreshCw } from 'lucide-react';
 import { useApiToken } from '../hooks/useApiToken';
 import {
@@ -12,6 +10,7 @@ import {
   type ChannelDiagnostics,
   type LogEntry,
 } from '../lib/alerts/client';
+import { fetchDetections, type DemoModelFlag } from '../lib/detections/client';
 import './AlertsPage.css';
 
 const CHANNEL_META: Record<ChannelName, { label: string; icon: typeof Mail; blurb: string }> = {
@@ -51,7 +50,8 @@ function outcomeTone(outcome: string): Tone {
 }
 
 export function AlertsPage() {
-  const { isLoaded, isSignedIn } = useAuth();
+  const isLoaded = true;
+  const isSignedIn = false;
   const getToken = useApiToken();
 
   const [diagnostics, setDiagnostics] = useState<ChannelDiagnostics | null>(null);
@@ -60,6 +60,9 @@ export function AlertsPage() {
   const [busy, setBusy] = useState<ChannelName | null>(null);
   const [results, setResults] = useState<Partial<Record<ChannelName, ChannelReport>>>({});
   const [error, setError] = useState<string | null>(null);
+  const [demoFlags, setDemoFlags] = useState<DemoModelFlag[]>([]);
+  const [demoFlagsLoading, setDemoFlagsLoading] = useState(true);
+  const [demoFlagsError, setDemoFlagsError] = useState<string | null>(null);
 
   const load = useCallback(
     async (quiet = false) => {
@@ -94,6 +97,32 @@ export function AlertsPage() {
     void load();
   }, [isLoaded, load]);
 
+  useEffect(() => {
+    let active = true;
+    const refreshDemoFlags = async () => {
+      try {
+        const response = await fetchDetections(60);
+        if (active) {
+          setDemoFlags(response.demoMode ? response.modelFlags : []);
+          setDemoFlagsError(null);
+        }
+      } catch (caught) {
+        if (active) {
+          setDemoFlagsError(caught instanceof Error ? caught.message : 'Could not load model flags.');
+        }
+      } finally {
+        if (active) setDemoFlagsLoading(false);
+      }
+    };
+
+    void refreshDemoFlags();
+    const timer = window.setInterval(() => void refreshDemoFlags(), 20_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
   const test = useCallback(
     async (channel: ChannelName) => {
       setBusy(channel);
@@ -126,14 +155,50 @@ export function AlertsPage() {
     return (
       <div className="alerts-page">
         <header className="alerts-head">
+          <p className="alerts-sub">
+            External alert channels are disabled in demo mode. High local anomaly scores appear here
+            as experimental in-app flags only.
+          </p>
         </header>
         <section className="alerts-card">
+          <div className="alerts-card-head">
+            <h2><AlertTriangle size={16} /> Experimental model flags</h2>
+            <span className="alerts-pill alerts-pill--warn">In-app only</span>
+          </div>
           <p className="alerts-note">
-            <Link className="alerts-link" to="/login">
-              Sign in
-            </Link>{' '}
-            to inspect and test the alert channels.
+            A local anomaly score above 0.75 creates an in-app flag. The model is not validated on
+            this device; this is not a diagnosis and does not send SMS, email, or calls.
           </p>
+          {demoFlagsError ? (
+            <p className="alerts-status alerts-status--error">{demoFlagsError}</p>
+          ) : demoFlagsLoading ? (
+            <p className="alerts-note">Checking for a current model flag…</p>
+          ) : demoFlags.length > 0 ? (
+            <div className="alerts-channels">
+              {demoFlags.map((flag) => (
+                <article className="alerts-channel" key={flag.deviceId}>
+                  <div className="alerts-channel-head">
+                    <AlertTriangle size={15} />
+                    <h3>High anomaly score</h3>
+                    <span className="alerts-pill alerts-pill--warn">Experimental</span>
+                  </div>
+                  <dl className="alerts-meta">
+                    <div><dt>Patient</dt><dd>{flag.patientId}</dd></div>
+                    <div><dt>Device</dt><dd>{flag.deviceId}</dd></div>
+                    <div><dt>Model score</dt><dd>{flag.risk.toFixed(3)}</dd></div>
+                    <div><dt>Raised</dt><dd>{formatStamp(flag.raisedAt)}</dd></div>
+                    <div><dt>Last high score</dt><dd>{formatStamp(flag.lastSeenAt)}</dd></div>
+                    <div>
+                      <dt>Signal quality</dt>
+                      <dd>{flag.signalQuality === null ? 'not reported' : flag.signalQuality.toFixed(2)}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="alerts-note">No current in-app model flags (score &gt; 0.75).</p>
+          )}
         </section>
       </div>
     );

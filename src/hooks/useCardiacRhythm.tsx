@@ -6,6 +6,7 @@ import {
   bpmToRrMs,
   clamp,
   interBeatVariability,
+  normalizeCardiacRate,
   rrMsToBpm,
   wrapPhase,
   type CardiacClockState,
@@ -14,15 +15,6 @@ import {
 /** How often the numeric readout is allowed to re-render the HUD. */
 const READOUT_INTERVAL_MS = 200;
 const RR_HISTORY_LENGTH = 24;
-
-/**
- * Physiological bounds for a cardiac interval, in milliseconds: 240 bpm down to
- * 30 bpm. Anything outside these is a sensor fault, not a rhythm.
- */
-const MIN_RR_MS = 250;
-const MAX_RR_MS = 2000;
-const BPM_FROM_MIN_RR = 60_000 / MAX_RR_MS;
-const BPM_FROM_MAX_RR = 60_000 / MIN_RR_MS;
 
 export type RhythmSource = 'live' | 'simulated';
 
@@ -166,8 +158,6 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
       return;
     }
 
-    const bpm = liveState.heartRate ?? 0;
-
     /**
      * A rate has to be physiologically possible before it drives anything.
      *
@@ -178,19 +168,14 @@ export function CardiacRhythmProvider({ children }: { children: React.ReactNode 
      * discarded rather than clamped, so a broken beat detector cannot quietly
      * become a plausible-looking number.
      */
-    const reportedRr = liveState.rrMs;
-    const reportedRrUsable =
-      typeof reportedRr === 'number' && reportedRr >= MIN_RR_MS && reportedRr <= MAX_RR_MS;
-    const bpmUsable = bpm >= BPM_FROM_MAX_RR && bpm <= BPM_FROM_MIN_RR;
-
-    const rrMs = reportedRrUsable ? reportedRr : bpmUsable ? bpmToRrMs(bpm) : 0;
+    const { bpm, rrMs } = normalizeCardiacRate(liveState.heartRate, liveState.rrMs);
 
     liveRef.current = {
       // Nothing plausible means no beat. A heart that keeps time from a broken
       // sensor is a lie the animation tells convincingly.
-      active: rrMs > 0,
-      bpm: bpmUsable ? bpm : rrMs > 0 ? rrMsToBpm(rrMs) : 0,
-      rrMs,
+      active: rrMs !== null,
+      bpm: bpm ?? 0,
+      rrMs: rrMs ?? 0,
       lastBeatMs: liveState.lastBeatMs ?? 0,
     };
     metaRef.current = {

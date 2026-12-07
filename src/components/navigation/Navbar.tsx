@@ -1,15 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useUser, useClerk } from '@clerk/react';
-import { ProfileMenu } from './ProfileMenu';
 import { HeartPulse } from 'lucide-react';
 import './Navbar.css';
 
 export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -100,49 +96,6 @@ export function Navbar() {
     setMobileOpen(false);
     navigate('/twin');
   }, [navigate]);
-  const handleLoginClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    navigate('/login');
-  }, [navigate]);
-
-  const handleSignupClick = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    setMobileOpen(false);
-    navigate('/signup');
-  }, [navigate]);
-
-  const handleMobileSignOut = useCallback(async () => {
-    setMobileOpen(false);
-    try {
-      await signOut({ redirectUrl: '/' });
-    } catch {
-      navigate('/', { replace: true });
-    }
-  }, [signOut, navigate]);
-
-  // Derive mobile profile details
-  const userFullName =
-    user?.fullName ||
-    [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
-    'OccluSense User';
-
-  const userEmail =
-    user?.primaryEmailAddress?.emailAddress ||
-    user?.emailAddresses?.[0]?.emailAddress ||
-    '';
-
-  const userImageUrl = user?.imageUrl;
-
-  const userInitials =
-    user?.firstName && user?.lastName
-      ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
-      : user?.firstName
-        ? user.firstName.slice(0, 2).toUpperCase()
-        : userEmail
-          ? userEmail.slice(0, 2).toUpperCase()
-          : 'OS';
-
   return (
     <div className="occlusense-navbar-root">
       <nav
@@ -213,30 +166,9 @@ export function Navbar() {
           </li>
         </ul>
 
-        {/* Right Auth Group: Auth-aware */}
+        {/* Demo label */}
         <div className="occlusense-auth-group">
-          {!isLoaded ? (
-            <div className="occlusense-auth-placeholder" aria-hidden="true" />
-          ) : isSignedIn ? (
-            <ProfileMenu />
-          ) : (
-            <>
-              <button
-                type="button"
-                className="occlusense-btn-pill occlusense-btn-login"
-                onClick={handleLoginClick}
-              >
-                <span className="occlusense-btn-text">Log in</span>
-              </button>
-              <button
-                type="button"
-                className="occlusense-btn-pill occlusense-btn-signup"
-                onClick={handleSignupClick}
-              >
-                <span className="occlusense-btn-text">Sign up</span>
-              </button>
-            </>
-          )}
+          <span className="occlusense-demo-badge">DEMO</span>
         </div>
 
         {/* Mobile Toggle Button */}
@@ -305,59 +237,9 @@ export function Navbar() {
 
         <div className="occlusense-mobile-divider" aria-hidden="true" />
 
-        {/* Mobile Auth: Auth-aware */}
+        {/* Mobile demo label */}
         <div className="occlusense-mobile-auth">
-          {!isLoaded ? (
-            <div className="occlusense-mobile-auth-placeholder" aria-hidden="true" />
-          ) : isSignedIn ? (
-            <div className="occlusense-mobile-profile-card">
-              <div className="occlusense-mobile-profile-header">
-                <div className="occlusense-mobile-profile-avatar" aria-hidden="true">
-                  {userImageUrl ? (
-                    <img src={userImageUrl} alt="" className="occlusense-avatar-img" />
-                  ) : (
-                    <span className="occlusense-avatar-initials">{userInitials}</span>
-                  )}
-                </div>
-                <div className="occlusense-mobile-profile-info">
-                  <div className="occlusense-mobile-profile-name" title={userFullName}>
-                    {userFullName}
-                  </div>
-                  {userEmail && (
-                    <div className="occlusense-mobile-profile-email" title={userEmail}>
-                      {userEmail}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="occlusense-mobile-profile-actions">
-                <button
-                  type="button"
-                  className="occlusense-btn-pill occlusense-btn-login"
-                  onClick={handleMobileSignOut}
-                >
-                  <span className="occlusense-btn-text">Sign out</span>
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="occlusense-btn-pill occlusense-btn-signup"
-                onClick={handleSignupClick}
-              >
-                <span className="occlusense-btn-text">Sign up</span>
-              </button>
-              <button
-                type="button"
-                className="occlusense-btn-pill occlusense-btn-login"
-                onClick={handleLoginClick}
-              >
-                <span className="occlusense-btn-text">Log in</span>
-              </button>
-            </>
-          )}
+          <span className="occlusense-demo-badge">DEMO MODE · AUTH OFF</span>
         </div>
       </div>
     </div>

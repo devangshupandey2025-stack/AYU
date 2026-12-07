@@ -184,6 +184,20 @@
   gap: 12px;
 }
 
+.occlusense-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border: 1px solid rgba(140, 155, 170, 0.38);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+}
+
 /* Outlined Transparent Pill Base */
 .occlusense-btn-pill {
   position: relative;
@@ -609,6 +623,10 @@
 }
 
 .occlusense-mobile-auth .occlusense-btn-pill {
+  width: 100%;
+}
+
+.occlusense-mobile-auth .occlusense-demo-badge {
   width: 100%;
 }
 

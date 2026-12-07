@@ -64,7 +64,9 @@ export function HeartbeatHeart({ beatSeq, rrMs, bpm, live }: HeartbeatHeartProps
         <span className="heart-bpm">{bpm != null ? Math.round(bpm) : "--"}</span>
         <span className="heart-unit">BPM</span>
       </div>
-      <div className="heart-hint">{live ? "beating from live R-peaks" : "no signal"}</div>
+      <div className="heart-hint">
+        {live ? "beating from live R-peaks" : bpm != null ? "simulated rhythm" : "no signal"}
+      </div>
     </div>
   );
 }

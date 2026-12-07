@@ -13,9 +13,77 @@ const KINDS = ["heartbeat", "vitals", "ecg", "status"];
 
 // The edge sends sessionId only on status/ecg, so remember it per device.
 const sessionByDevice = new Map();
+const lastWorkerSkipAt = new Map();
 
 const numOrUndefined = (value) =>
   typeof value === "number" && isFinite(value) ? value : undefined;
+
+async function ingestWorker(path, payload) {
+  const base = process.env.WORKER_INGEST_URL?.replace(/\/+$/, "");
+  const secret = process.env.WORKER_DEVICE_SECRET;
+  if (!base || !secret) return;
+
+  let workerPayload = payload;
+  if (path === "/ingest/vitals") {
+    const bpm = payload.bpm ?? payload.heartRate;
+    if (typeof bpm !== "number" || bpm < 20 || bpm > 260) {
+      warnWorkerSkip(path, "skipped out-of-range heart-rate sample");
+      return;
+    }
+  }
+  if (path === "/ingest/heartbeat") {
+    if (typeof payload.rrMs !== "number" || payload.rrMs < 200 || payload.rrMs > 3000) {
+      warnWorkerSkip(path, "skipped out-of-range RR interval");
+      return;
+    }
+
+    const bpm = payload.heartRate ?? payload.bpm;
+    if (typeof bpm !== "number" || bpm < 20 || bpm > 260) {
+      const { heartRate, bpm: pulseRate, ...validPayload } = payload;
+      workerPayload = validPayload;
+      warnWorkerSkip(path, "ignored out-of-range reported heart rate; using RR interval");
+    }
+  }
+
+  const response = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-device-secret": secret,
+    },
+    body: JSON.stringify(workerPayload),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    throw new Error(`${path} -> Worker HTTP ${response.status} ${detail.slice(0, 200)}`);
+  }
+}
+
+function warnWorkerSkip(path, message) {
+  const now = Date.now();
+  if (now - (lastWorkerSkipAt.get(path) ?? 0) < 60_000) return;
+  lastWorkerSkipAt.set(path, now);
+  console.warn(`[bridge] Worker ${path}: ${message}`);
+}
+
+async function ingestBoth(path, payload) {
+  const destinations = [
+    ["Convex", () => ingest(path, payload)],
+    ...(process.env.WORKER_INGEST_URL
+      ? [["Worker", () => ingestWorker(path, payload)]]
+      : []),
+  ];
+
+  await Promise.all(
+    destinations.map(async ([name, write]) => {
+      try {
+        await write();
+      } catch (err) {
+        console.error(`[bridge] ${name} ${path}:`, err.message);
+      }
+    }),
+  );
+}
 
 export function startMqttBridge() {
   if (!process.env.MQTT_URL) {
@@ -77,7 +145,7 @@ async function handleMessage(topic, payload) {
   switch (kind) {
     case "heartbeat":
       if (typeof msg.heartRate !== "number" || typeof msg.rrMs !== "number") return;
-      await ingest("/ingest/heartbeat", {
+      await ingestBoth("/ingest/heartbeat", {
         deviceId,
         patientId,
         sessionId: sessionId || undefined,
@@ -91,7 +159,7 @@ async function handleMessage(topic, payload) {
 
     case "vitals":
       if (typeof msg.heartRate !== "number") return;
-      await ingest("/ingest/vitals", {
+      await ingestBoth("/ingest/vitals", {
         deviceId,
         patientId,
         sessionId,
@@ -107,15 +175,19 @@ async function handleMessage(topic, payload) {
     case "ecg":
       if (!Array.isArray(msg.samples) || msg.samples.length === 0) return;
       // The edge sends t0 (millis since boot); the server stamps real time.
-      await ingest("/ingest/ecg", {
+      await ingestBoth("/ingest/ecg", {
+        deviceId,
+        patientId,
         sessionId: sessionId || deviceId,
         timestamp: Date.now(),
+        sampleRateHz: numOrUndefined(msg.fs),
+        seq: typeof msg.seq === "number" ? msg.seq : undefined,
         samples: msg.samples,
       });
       break;
 
     case "status":
-      await ingest("/ingest/status", {
+      await ingestBoth("/ingest/status", {
         deviceId,
         patientId,
         online: msg.online === true,

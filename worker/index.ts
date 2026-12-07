@@ -113,14 +113,121 @@ app.route('/api/anatomy', anatomyRoutes);
 app.get('/api/detections', async (c) => {
   const raw = Number(c.req.query('limit') ?? '');
   const limit = Number.isFinite(raw) && raw > 0 ? Math.min(Math.round(raw), 100) : 40;
+  const demoMode = c.env.ECG_SCORE_DEMO_MODE === 'true';
+  const convexConfigured = convexApiBase(c.env) !== null;
 
-  const [anomalies, assessments] = await Promise.all([
-    convexQuery(c.env, 'anomalies:listRecentAnomalies', { limit }),
-    convexQuery(c.env, 'assessments:listRecent', { limit }),
-  ]);
+  let modelScores: Array<{
+    deviceId: string;
+    patientId: string;
+    scoredAt: number;
+    signalQuality: number | null;
+    windowStartedAt: number;
+    windowEndedAt: number;
+    verifiedBy: string;
+    heads: unknown[];
+  }> = [];
+  let modelFlags: Array<{
+    deviceId: string;
+    patientId: string;
+    raisedAt: number;
+    lastSeenAt: number;
+    risk: number;
+    signalQuality: number | null;
+  }> = [];
+  if (c.env.ECG_SCORE_DEMO_MODE === 'true') {
+    try {
+      const rows = await c.env.DB.prepare(
+        `SELECT device_id, patient_id, scored_at, signal_quality,
+                window_started_at, window_ended_at, verified_by, heads
+         FROM ecg_model_scores ORDER BY scored_at DESC LIMIT ?1`,
+      )
+        .bind(limit)
+        .all<{
+          device_id: string;
+          patient_id: string;
+          scored_at: number;
+          signal_quality: number | null;
+          window_started_at: number;
+          window_ended_at: number;
+          verified_by: string;
+          heads: string;
+        }>();
+
+      modelScores = (rows.results ?? []).flatMap((row) => {
+        try {
+          const heads: unknown = JSON.parse(row.heads);
+          if (!Array.isArray(heads)) throw new Error('heads is not an array');
+          return [{
+            deviceId: row.device_id,
+            patientId: row.patient_id,
+            scoredAt: row.scored_at,
+            signalQuality: row.signal_quality,
+            windowStartedAt: row.window_started_at,
+            windowEndedAt: row.window_ended_at,
+            verifiedBy: row.verified_by,
+            heads,
+          }];
+        } catch (error) {
+          console.error(`[detections] unreadable demo scores for ${row.device_id}:`, error);
+          return [];
+        }
+      });
+
+      const flags = await c.env.DB.prepare(
+        `SELECT device_id, patient_id, raised_at, last_seen_at, risk, signal_quality
+         FROM ecg_demo_flags
+         WHERE last_seen_at >= ?1
+         ORDER BY last_seen_at DESC LIMIT ?2`,
+      )
+        .bind(Date.now() - 5 * 60 * 1000, limit)
+        .all<{
+          device_id: string;
+          patient_id: string;
+          raised_at: number;
+          last_seen_at: number;
+          risk: number;
+          signal_quality: number | null;
+        }>();
+      modelFlags = (flags.results ?? []).map((flag) => ({
+        deviceId: flag.device_id,
+        patientId: flag.patient_id,
+        raisedAt: flag.raised_at,
+        lastSeenAt: flag.last_seen_at,
+        risk: flag.risk,
+        signalQuality: flag.signal_quality,
+      }));
+    } catch (error) {
+      console.error(
+        '[detections] demo model scores unavailable:',
+        error instanceof Error ? error.message : error,
+      );
+      return c.json({ error: 'Local model-score storage is unavailable; apply Worker D1 migrations.' }, 502);
+    }
+  }
+
+  let anomalies: unknown[] = [];
+  let assessments: unknown[] = [];
+  let convexError: string | undefined;
+
+  if (convexConfigured && !demoMode) {
+    const [anomalyResult, assessmentResult] = await Promise.all([
+      convexQuery(c.env, 'anomalies:listRecentAnomalies', { limit }),
+      convexQuery(c.env, 'assessments:listRecent', { limit }),
+    ]);
+
+    if (!Array.isArray(anomalyResult) || !Array.isArray(assessmentResult)) {
+      if (modelScores.length === 0) {
+        return c.json({ error: 'Could not read detections from Convex.' }, 502);
+      }
+      convexError = 'Convex detections are unavailable; showing local demo model scores only.';
+    } else {
+      anomalies = anomalyResult;
+      assessments = assessmentResult;
+    }
+  }
 
   const byAnomaly = new Map<string, unknown>();
-  for (const assessment of Array.isArray(assessments) ? assessments : []) {
+  for (const assessment of assessments) {
     const id = (assessment as { anomalyId?: unknown }).anomalyId;
     if (typeof id === 'string') byAnomaly.set(id, assessment);
   }
@@ -156,7 +263,7 @@ app.get('/api/detections', async (c) => {
     );
   }
 
-  const detections = (Array.isArray(anomalies) ? anomalies : []).map((anomaly) => {
+  const detections = anomalies.map((anomaly) => {
     const record = anomaly as { _id?: unknown; clusterId?: unknown };
     const assessment =
       typeof record._id === 'string' ? (byAnomaly.get(record._id) ?? null) : null;
@@ -169,8 +276,11 @@ app.get('/api/detections', async (c) => {
 
   return c.json({
     detections,
-    /** False when no Convex deployment is configured, so the page can say why. */
-    convexConfigured: convexApiBase(c.env) !== null,
+    modelScores,
+    modelFlags,
+    convexConfigured,
+    demoMode,
+    ...(convexError ? { convexError } : {}),
   });
 });
 

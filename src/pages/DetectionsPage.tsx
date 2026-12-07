@@ -4,6 +4,8 @@ import {
   fetchDetections,
   type Detection,
   type DetectionHead,
+  type DemoModelFlag,
+  type EcgModelScore,
 } from '../lib/detections/client';
 import './detections.css';
 
@@ -221,9 +223,13 @@ function Inspector({ detection }: { detection: Detection }) {
 
 export function DetectionsPage() {
   const [detections, setDetections] = useState<Detection[] | null>(null);
+  const [modelScores, setModelScores] = useState<EcgModelScore[]>([]);
+  const [modelFlags, setModelFlags] = useState<DemoModelFlag[]>([]);
+  const [convexError, setConvexError] = useState<string | undefined>();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [configured, setConfigured] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -233,7 +239,11 @@ export function DetectionsPage() {
       try {
         const body = await fetchDetections(60);
         setDetections(body.detections);
+        setModelScores(body.modelScores);
+        setModelFlags(body.modelFlags);
+        setConvexError(body.convexError);
         setConfigured(body.convexConfigured);
+        setDemoMode(body.demoMode);
         setUpdatedAt(Date.now());
         setError(null);
       } catch (cause) {
@@ -257,9 +267,47 @@ export function DetectionsPage() {
   }, [detections, selectedId]);
 
   const devices = useMemo(
-    () => new Set((detections ?? []).map((entry) => entry.anomaly.deviceId)).size,
-    [detections],
+    () =>
+      new Set([
+        ...(detections ?? []).map((entry) => entry.anomaly.deviceId),
+        ...modelScores.map((entry) => entry.deviceId),
+      ]).size,
+    [detections, modelScores],
   );
+
+  if (
+    error ||
+    (!configured && !demoMode && modelScores.length === 0) ||
+    (detections?.length === 0 && modelScores.length === 0)
+  ) {
+    const title = error
+      ? 'Detection service unavailable'
+      : !configured && !demoMode
+        ? 'Detection service is not configured'
+        : 'No model detections received';
+    const message = error
+      ? error.startsWith('502')
+        ? 'The detections API returned 502. In local development, start the Worker with npm run dev:worker and check its terminal for Convex errors.'
+        : `Could not load detections: ${error}`
+      : !configured && !demoMode
+        ? 'The Worker has no Convex deployment configured. Set CONVEX_SITE_URL for the Worker and retry.'
+        : demoMode
+          ? 'The local anomaly model is enabled, but no complete contiguous ECG window has been scored yet. Confirm the ESP32 is publishing and allow at least 10 one-second ECG batches to arrive.'
+        : 'The API is available, but no ML detections have been recorded. Check that the model pipeline has submitted data, then retry.';
+
+    return (
+      <main id="main-content" className="det-page" tabIndex={-1}>
+        <section className="det-error" role="alert">
+          <p className="eyebrow">Model output</p>
+          <h1>{title}</h1>
+          <p>{message}</p>
+          <button type="button" className="btn" onClick={() => void load()} disabled={busy}>
+            {busy ? 'Retrying…' : 'Retry'}
+          </button>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main id="main-content" className="det-page" tabIndex={-1}>
@@ -284,14 +332,69 @@ export function DetectionsPage() {
         </div>
       </header>
 
-      {!configured ? (
-        <p className="notice">This deployment has no Convex URL configured, so nothing can be read.</p>
-      ) : error ? (
-        <p className="notice notice--bad">Could not load detections: {error}</p>
-      ) : detections === null ? (
+      {convexError ? <p className="notice notice--bad">{convexError}</p> : null}
+
+      {modelScores.length > 0 ? (
+        <section className="demo-scores" aria-labelledby="demo-scores-title">
+          <div className="demo-scores-head">
+            <div>
+              <p className="eyebrow">Local inference · demo only</p>
+              <h2 id="demo-scores-title">Anomaly model scores</h2>
+            </div>
+            <span className="tag tag--medium">In-app flags only</span>
+          </div>
+          <p className="muted small">
+            Experimental, non-diagnostic scores from the local tCNN. This model has not been
+            validated on this device’s recordings. Scores above 0.75 create an in-app demo flag only;
+            they do not send external notifications.
+          </p>
+          <div className="demo-scores-grid">
+            {modelScores.map((score) => (
+              <article className="demo-score-card" key={score.deviceId}>
+                {modelFlags.some(
+                  (flag) => flag.deviceId === score.deviceId && flag.patientId === score.patientId,
+                ) ? (
+                  <div className="demo-score-flag" role="status">
+                    High model score — experimental in-app flag, not a clinical alert.
+                  </div>
+                ) : null}
+                <dl className="facts">
+                  <div>
+                    <dt>Device</dt>
+                    <dd>{score.deviceId}</dd>
+                  </div>
+                  <div>
+                    <dt>Patient</dt>
+                    <dd>{score.patientId}</dd>
+                  </div>
+                  <div>
+                    <dt>Scored</dt>
+                    <dd>{new Date(score.scoredAt).toLocaleString()}</dd>
+                  </div>
+                  <div>
+                    <dt>Signal quality</dt>
+                    <dd>{score.signalQuality === null ? 'not reported' : score.signalQuality.toFixed(2)}</dd>
+                  </div>
+                  <div>
+                    <dt>Window check</dt>
+                    <dd>{score.verifiedBy}-verified</dd>
+                  </div>
+                </dl>
+                <div className="preds">
+                  {score.heads.map((head) => (
+                    <PredictionPanel key={head.head} head={head} />
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {detections === null ? (
         <p className="muted">Loading detections…</p>
       ) : detections.length === 0 ? (
-        <p className="notice">No detections recorded.</p>
+        <p className="notice">No alert-level detections have been recorded. Local model scores, when available, are shown above.</p>
       ) : (
         <div className="det-split">
           <ul className="feed">

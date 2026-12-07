@@ -42,6 +42,11 @@ export interface Env {
    */
   ANOMALY_MODEL_URL?: string;
   /**
+   * Local-only mode: score ECG with the anomaly model, persist scores for the
+   * demo console, and skip hosted heads and all alert/notification work.
+   */
+  ECG_SCORE_DEMO_MODE?: string;
+  /**
    * Bearer token for the model services, when they are configured to require one.
    *
    * The services run open unless `MODEL_SECRET` is set on them. If it is set and

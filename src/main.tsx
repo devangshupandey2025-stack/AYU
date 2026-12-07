@@ -1,18 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { ClerkProvider } from '@clerk/react';
 import { ConvexProvider, ConvexReactClient } from 'convex/react';
 import { App } from './app/App';
 import './styles/tokens.css';
 import './styles/global.css';
 import './index.css';
-
-const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-
-if (!clerkPublishableKey) {
-  throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY');
-}
 
 /**
  * The fallback is kept so a build without the variable still runs, but it is the
@@ -34,12 +27,10 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <ClerkProvider publishableKey={clerkPublishableKey}>
-      <ConvexProvider client={client}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </ConvexProvider>
-    </ClerkProvider>
+    <ConvexProvider client={client}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ConvexProvider>
   </StrictMode>,
 )

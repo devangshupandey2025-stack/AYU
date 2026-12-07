@@ -23,6 +23,10 @@ export interface CardiacClockState {
 }
 
 export const MS_PER_MINUTE = 60000;
+export const MIN_PLAUSIBLE_RR_MS = 250;
+export const MAX_PLAUSIBLE_RR_MS = 2000;
+export const MIN_PLAUSIBLE_BPM = MS_PER_MINUTE / MAX_PLAUSIBLE_RR_MS;
+export const MAX_PLAUSIBLE_BPM = MS_PER_MINUTE / MIN_PLAUSIBLE_RR_MS;
 
 export function wrapPhase(value: number): number {
   return ((value % 1) + 1) % 1;
@@ -48,6 +52,31 @@ export function bpmToRrMs(bpm: number): number {
 
 export function rrMsToBpm(rrMs: number): number {
   return MS_PER_MINUTE / Math.max(1, rrMs);
+}
+
+/**
+ * Use the reported rate when plausible, otherwise derive it from a plausible RR.
+ * Invalid values are discarded rather than displayed as measured physiology.
+ */
+export function normalizeCardiacRate(
+  bpm: number | null | undefined,
+  rrMs: number | null | undefined,
+): { bpm: number | null; rrMs: number | null } {
+  const bpmUsable =
+    typeof bpm === 'number' &&
+    Number.isFinite(bpm) &&
+    bpm >= MIN_PLAUSIBLE_BPM &&
+    bpm <= MAX_PLAUSIBLE_BPM;
+  const rrUsable =
+    typeof rrMs === 'number' &&
+    Number.isFinite(rrMs) &&
+    rrMs >= MIN_PLAUSIBLE_RR_MS &&
+    rrMs <= MAX_PLAUSIBLE_RR_MS;
+
+  return {
+    bpm: bpmUsable ? bpm : rrUsable ? rrMsToBpm(rrMs) : null,
+    rrMs: rrUsable ? rrMs : bpmUsable ? bpmToRrMs(bpm) : null,
+  };
 }
 
 /** Shift `phase` back by `delayMs` of a cycle, staying in [0, 1). */
