@@ -339,14 +339,15 @@ export function DetectionsPage() {
           <div className="demo-scores-head">
             <div>
               <p className="eyebrow">Local inference · demo only</p>
-              <h2 id="demo-scores-title">Anomaly model scores</h2>
+              <h2 id="demo-scores-title">Local ECG model scores</h2>
             </div>
             <span className="tag tag--medium">In-app flags only</span>
           </div>
           <p className="muted small">
-            Experimental, non-diagnostic scores from the local tCNN. This model has not been
-            validated on this device’s recordings. Scores above 0.75 create an in-app demo flag only;
-            they do not send external notifications.
+            Experimental, non-diagnostic single-lead scores from the local tCNN and optional GBM.
+            These models are not validated on this device’s recordings and cannot localize an artery
+            from one lead. Only anomaly scores above 0.75 create an in-app demo flag; no external
+            notifications are sent.
           </p>
           <div className="demo-scores-grid">
             {modelScores.map((score) => (

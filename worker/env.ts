@@ -42,10 +42,12 @@ export interface Env {
    */
   ANOMALY_MODEL_URL?: string;
   /**
-   * Local-only mode: score ECG with the anomaly model, persist scores for the
-   * demo console, and skip hosted heads and all alert/notification work.
+   * Local-only mode: score ECG for the demo console and skip alert/notification
+   * work. The optional GBM demo head is separately opt-in and must use localhost.
    */
   ECG_SCORE_DEMO_MODE?: string;
+  /** Opt in to single-lead GBM scores in local demo mode; requires a loopback URL. */
+  ECG_SCORE_DEMO_GBM?: string;
   /**
    * Bearer token for the model services, when they are configured to require one.
    *

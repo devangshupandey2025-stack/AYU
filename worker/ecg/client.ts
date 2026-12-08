@@ -102,6 +102,16 @@ function baseUrl(raw: string | undefined): string | null {
   return raw.replace(/\/+$/, '');
 }
 
+function isLoopbackUrl(raw: string | undefined): boolean {
+  if (!raw) return false;
+  try {
+    const url = new URL(raw);
+    return url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Auth header for a model service, when one is configured.
  *
@@ -238,10 +248,18 @@ export async function scoreHeads(
   anomaly: HeadScore | null;
 }> {
   if (env.ECG_SCORE_DEMO_MODE === 'true') {
+    const gbmRequest =
+      env.ECG_SCORE_DEMO_GBM === 'true' && isLoopbackUrl(env.GBM_MODEL_URL)
+        ? scoreHead(env, 'gbm', samples)
+        : Promise.resolve(null);
+    const [gbm, anomaly] = await Promise.all([
+      gbmRequest,
+      scoreHead(env, 'anomaly', samples),
+    ]);
     return {
       cnn: null,
-      gbm: null,
-      anomaly: await scoreHead(env, 'anomaly', samples),
+      gbm,
+      anomaly,
     };
   }
 

@@ -19,6 +19,18 @@ Convex. The local demo analysis runs every 20 seconds. A continuous ECG window i
 the anomaly model can score it. Scores above `0.75` create experimental in-app flags only; this
 demo does not send SMS, email, or calls.
 
+## Single-lead localization limitation
+
+The ESP32 currently sends one ECG channel. The upstream `ivanho-git/gbm-cardio` repository
+provides a single-lead GBM detection API (`/predict`); it does not provide a culprit-territory
+localization endpoint or the missing lead signals. Its repository also declares no reuse license,
+so its model files are not copied into AYU. AYU's existing territory model requires all twelve
+measured leads and intentionally refuses a single-lead request.
+
+Do not synthesize twelve leads from the device's one channel and present the result as a measured
+localization. The optional GBM below adds only separate single-lead detection scores; artery
+localization remains unavailable until the hardware supplies a supported set of real leads.
+
 ## Prerequisites and configuration
 
 - Docker Desktop, Node.js, Python 3.11, Arduino IDE, and the ESP32 sketch.
@@ -30,6 +42,9 @@ Keep local credentials in ignored environment files; never commit them or paste 
 
 The root `.dev.vars` must include `DEVICE_SECRET`, `ADMIN_TOKEN`, and
 `ECG_SCORE_DEMO_MODE=true`. Set `ANOMALY_MODEL_URL` to `http://127.0.0.1:8003`.
+To include the optional local GBM detection head, also set
+`GBM_MODEL_URL=http://127.0.0.1:8001` and `ECG_SCORE_DEMO_GBM=true`. Leave the GBM option off
+unless its local service is running.
 
 The backend's `backend/.env` must be configured for the same demo:
 
@@ -94,7 +109,33 @@ Then start the API (repeat this command on later runs):
 
 Keep the terminal open. The API listens only on this PC at `127.0.0.1:8003`.
 
-### 4. Start the MQTT bridge and analysis loop
+### 4. Optional: start the single-lead GBM API
+
+The GBM returns experimental single-lead detection scores; it does not predict culprit arteries.
+To enable it, first configure the two optional `.dev.vars` settings above, then open another
+terminal at the repository root:
+
+```powershell
+Set-Location .\model\deploy\gbm
+```
+
+Set up the Python environment once:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Start the service:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Keep the terminal open. Demo mode calls this GBM only when its URL is a local loopback address.
+Its scores are displayed for exploration and do not create alerts.
+
+### 5. Start the MQTT bridge and analysis loop
 
 In another terminal opened at the repository root:
 
@@ -106,7 +147,7 @@ npm start
 Look for the MQTT subscription message and the local demo-analysis message. This backend process
 uses `backend/.env`; it is not the Vite website.
 
-### 5. Start the website
+### 6. Start the website
 
 In another terminal opened at the repository root:
 
@@ -118,7 +159,7 @@ Open <http://127.0.0.1:5173>. Keep the terminal open while using the app. A sepa
 process is not required for the local Worker detections page; the backend may still mirror data to
 the Convex deployment configured in `backend/.env`.
 
-### 6. Connect the ESP32
+### 7. Connect the ESP32
 
 Open your ESP32 `.ino` sketch in Arduino IDE, select the correct board and serial port, and upload it.
 Open Serial Monitor at **115200 baud**. Confirm that it reports Wi-Fi and MQTT connected. Leave
@@ -134,15 +175,23 @@ Invoke-RestMethod http://127.0.0.1:8003/health
 Invoke-RestMethod "http://127.0.0.1:8787/api/detections?limit=15"
 ```
 
-The Worker and model health endpoints should respond. The Detections page should begin showing
-local scores after ECG data arrives and is analyzed. Check each terminal for errors if a step
-does not work:
+When enabled, also check the GBM service:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8001/health
+```
+
+The Worker and started model health endpoints should respond. The Detections page should begin
+showing local scores after ECG data arrives and is analyzed. Check each terminal for errors if a
+step does not work:
 
 - **MQTT does not connect:** verify HiveMQ is running, the broker host/port and credentials match,
   and the ESP32 can reach the PC over Wi-Fi.
 - **Worker returns 502 in the app:** confirm `npm run dev:worker` is still running on port `8787`.
 - **No model scores:** confirm the model API is healthy on port `8003`, demo settings and tokens
   match, and the device is sending continuous ECG data.
+- **No GBM score:** confirm the optional GBM service is healthy on port `8001`, then restart the
+  Worker after setting the local URL and `ECG_SCORE_DEMO_GBM=true` in `.dev.vars`.
 - **No in-app flag:** the latest score must be strictly greater than `0.75`. Flags are experimental
   and remain visible for up to five minutes after the last qualifying score.
 
