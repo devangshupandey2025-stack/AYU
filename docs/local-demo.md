@@ -23,13 +23,14 @@ demo does not send SMS, email, or calls.
 
 The ESP32 currently sends one ECG channel. The upstream `ivanho-git/gbm-cardio` repository
 provides a single-lead GBM detection API (`/predict`); it does not provide a culprit-territory
-localization endpoint or the missing lead signals. Its repository also declares no reuse license,
-so its model files are not copied into AYU. AYU's existing territory model requires all twelve
-measured leads and intentionally refuses a single-lead request.
+localization endpoint or the missing lead signals. AYU's existing territory model requires all
+twelve measured leads and intentionally refuses a single-lead request.
 
 Do not synthesize twelve leads from the device's one channel and present the result as a measured
 localization. The optional GBM below adds only separate single-lead detection scores; artery
-localization remains unavailable until the hardware supplies a supported set of real leads.
+localization remains unavailable until the hardware supplies a supported set of real leads. The
+GBM weights are fetched from the upstream repository at a pinned commit and verified during setup;
+the model artifacts themselves remain ignored by git.
 
 ## Prerequisites and configuration
 
@@ -97,7 +98,7 @@ Set-Location .\model\deploy\anomaly
 Set up the Python environment once:
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
@@ -112,8 +113,14 @@ Keep the terminal open. The API listens only on this PC at `127.0.0.1:8003`.
 ### 4. Optional: start the single-lead GBM API
 
 The GBM returns experimental single-lead detection scores; it does not predict culprit arteries.
-To enable it, first configure the two optional `.dev.vars` settings above, then open another
-terminal at the repository root:
+Fetch and verify its model files once from the repository root:
+
+```powershell
+python model\scripts\fetch_gbm_weights.py
+```
+
+Then configure the two optional `.dev.vars` settings above and open another terminal at the
+repository root:
 
 ```powershell
 Set-Location .\model\deploy\gbm
@@ -122,7 +129,7 @@ Set-Location .\model\deploy\gbm
 Set up the Python environment once:
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 

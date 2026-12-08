@@ -51,6 +51,18 @@ REGION_MODEL_URL=http://127.0.0.1:8002
 With `ECG_MODEL_URL` unset the analysis pass simply does not score ECG. That is a
 supported state, not a failure.
 
+The single-lead GBM artifacts are fetched separately because large model files are
+ignored by git. From the repository root, run:
+
+```bash
+python model/scripts/fetch_gbm_weights.py
+```
+
+The downloader pins `ivanho-git/gbm-cardio` to commit
+`6f266f715ca237102508375680ccff8f5916604c` and verifies each Git blob hash. That
+release contains single-lead detection weights only; it does not include the
+twelve-lead territory weights.
+
 ### The CNN does not need PyTorch
 
 It serves `models/onnx/resnet1d_II.onnx` through `onnxruntime`. Exporting does need
